@@ -110,10 +110,22 @@ def check_readout_labels(rows, usage_counts, term_tech):
     return errors, warnings, out
 
 
+def cell(value):
+    """One CSV cell, with line endings normalised to \\n.
+
+    A quoted CSV field may span lines, and some do: three paper titles in citations.csv arrived from
+    the citation fetch with newlines inside them. Git stores those as LF and hands a Windows
+    checkout CRLF, so the same tables built on Windows and on Linux produced a different
+    docs/assay_db.json - the published file depended on who built it. Normalising here keeps the
+    build reproducible across machines, which is what CI compares.
+    """
+    return (value or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
 def read(name, path=None):
     path = path or os.path.join(DATA, name)
     with open(path, newline="", encoding="utf-8-sig") as f:
-        return [{k: (v or "").strip() for k, v in r.items() if k} for r in csv.DictReader(f)]
+        return [{k: cell(v) for k, v in r.items() if k} for r in csv.DictReader(f)]
 
 
 def lst(cell):

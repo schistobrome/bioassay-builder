@@ -19,13 +19,17 @@ Verify the current state at any time with:
 ```powershell
 py scripts\probes_from_portal.py                        # only if the Portal export is on this machine
 py tools\build_db.py                                    # must print 0 warnings
-py -m pytest tests -q                                   # 213 tests as of 2026-12-01
+py -m pytest tests -q                                   # 215 tests as of 2026-12-01
 py -I -c "import csv;A=list(csv.DictReader(open('data/assays.csv',newline='',encoding='utf-8-sig')));print(len(A),'rows,',sum('draft' in a['status'].lower() for a in A),'draft')"
 ```
 
 `tests/test_published_file.py` rebuilds the database and compares it with the committed
 `docs/assay_db.json`, so a failure there usually just means `py tools\build_db.py` has not been run
 since the last data edit. CI runs the same comparison.
+
+**The build must stay reproducible across machines**, or that comparison can never pass on both.
+`build_db.cell()` normalises line endings for exactly this reason — see 3.5. Anything new that reads
+a table must go through `build_db.read()`.
 
 ---
 
@@ -303,6 +307,22 @@ gained `--built-on YYYY-MM-DD` for that comparison, because `meta.built_on` is o
 field that changes between two builds of identical data. `tests/test_published_file.py` runs the
 same check locally and also pins that the build is reproducible and warning-free.
 
+**The first push failed this check, and it was right to.** The build was not reproducible across
+machines: a quoted CSV field may span lines, and three paper titles in `citations.csv` do (they came
+from the citation fetch with newlines inside them). Git stores LF and hands a Windows checkout CRLF,
+so those cells parsed as `a\r\nb` here and `a\nb` on the runner — which is why the two sections it
+named were `assays` and `citations`, the citation titles reaching `assays` through the DOI join. So
+the published file depended on who built it, and had done since those citations were added.
+
+`build_db.cell()` now normalises line endings for every cell of every table, which is the only
+reader in the file. Two tests pin it: no published string may contain a carriage return, and every
+`data/*.csv` must parse identically from an LF and a CRLF copy (that one fails loudly if no field
+spans lines any more, rather than passing while proving nothing). Verified by rebuilding from an
+LF-converted copy of the whole tree and matching the committed file exactly.
+
+Not done, and an alternative if this recurs for a file type `read()` does not cover: a
+`.gitattributes` marking the data tables `-text`, so git stops rewriting their line endings at all.
+
 ### 3.6 Gene symbols that are another protein's alias resolved wrongly — **fixed 2026-12-01**
 Far worse than this item recorded. `gene_exact:` matches a protein's **synonyms** as well as its
 primary gene name, and UniProt's relevance order does not put the protein actually called that
@@ -413,6 +433,10 @@ Not yet committed (2026-12-01):
   against a doctored copy of the database that fills `n_literature_*`, which is the only way to
   reach the paper half of the meter and of the readout ranking — every row in `data/` has those
   columns blank, which is what let both bugs sit there unnoticed. See 3.2-3.6.
+- **The build is now reproducible across machines.** The new CI check caught a real defect on its
+  first run: three citation titles contain newlines, so the published file differed depending on
+  whether it was built from a CRLF or an LF checkout. Fixed in `build_db.cell()`; 2 more tests
+  (215 in the suite). See 3.5.
 
 Committed in `6b8b7c7` (2026-12-01), which carried all three of the features below:
 

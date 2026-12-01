@@ -92,6 +92,70 @@ class TestThePublishedDatabase(unittest.TestCase):
     def test_the_schema_version_is_recorded(self):
         self.assertTrue(self.live["meta"].get("schema_version"), "meta.schema_version is missing")
 
+    def test_no_published_string_carries_a_carriage_return(self):
+        """The reason the first version of this check passed here and failed in CI.
+
+        A quoted CSV field can span lines, and three citation titles do. Git stores LF and gives a
+        Windows checkout CRLF, so those cells parsed as "a\\r\\nb" on Windows and "a\\nb" on Linux:
+        the assays and citations sections differed by machine, and the comparison above could never
+        pass on both. build_db.cell() now normalises line endings, and a CR anywhere in the
+        published file means something has started reading a CSV without it.
+        """
+        found = []
+
+        def walk(node, path):
+            if isinstance(node, str):
+                if "\r" in node:
+                    found.append(path)
+            elif isinstance(node, dict):
+                for key, value in node.items():
+                    walk(value, "%s.%s" % (path, key))
+            elif isinstance(node, list):
+                for i, value in enumerate(node):
+                    walk(value, "%s[%d]" % (path, i))
+
+        walk(self.live, "")
+        self.assertEqual(found, [], "carriage returns make the build depend on the checkout: %s"
+                         % ", ".join(found[:5]))
+
+
+class TestTheSameTablesReadTheSameOnEitherPlatform(unittest.TestCase):
+    """Reading a table must not depend on how git checked it out.
+
+    This is the layer that broke: git stores LF, hands a Windows checkout CRLF, and a quoted field
+    that spans lines therefore parses differently on the two. Rather than a full build, compare the
+    parsed rows from each CSV as committed with the same file converted to LF.
+    """
+
+    def test_every_data_csv_parses_identically_from_lf_and_crlf(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import build_db  # noqa: PLC0415
+
+        data = os.path.join(ROOT, "data")
+        names = sorted(n for n in os.listdir(data) if n.endswith(".csv"))
+        self.assertTrue(names, "no CSVs found in data/")
+        spanning = 0
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, tmp, ignore_errors=True)
+        for name in names:
+            with self.subTest(table=name):
+                raw = open(os.path.join(data, name), "rb").read()
+                lf = os.path.join(tmp, name)
+                with open(lf, "wb") as handle:
+                    handle.write(raw.replace(b"\r\n", b"\n"))
+                crlf = os.path.join(tmp, "crlf_" + name)
+                with open(crlf, "wb") as handle:
+                    handle.write(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+                as_lf = build_db.read(name, path=lf)
+                as_crlf = build_db.read(name, path=crlf)
+                self.assertEqual(as_lf, as_crlf, "%s parses differently from LF and CRLF" % name)
+                self.assertEqual(as_lf, build_db.read(name), "%s parses differently as committed" % name)
+                spanning += sum(1 for row in as_lf for v in row.values() if "\n" in (v or ""))
+        # If this ever reaches 0 the test still passes but has stopped proving anything, so say so.
+        self.assertGreater(spanning, 0,
+                           "no field spans lines any more; this test no longer exercises the case "
+                           "it was written for")
+
 
 if __name__ == "__main__":
     unittest.main()
