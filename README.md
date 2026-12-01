@@ -242,7 +242,7 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
 | 4. Plate formats and conditions | `py scripts\plate_formats.py` and `py scripts\conditions.py` | `build_cache\m1_data\` | `build_cache\plates\`, `build_cache\conditions\` |
 | 5. Aggregate and merge | `py scripts\build_database.py --aggregate-only --merge --replace-m2` | everything in `build_cache\`, `data\assays.csv` | `build_output\*.csv`, `data\usage_stats.csv`, `data\condition_stats.csv` (a backup goes to `data\backup\`) |
 | 5b. Chemical probes (optional) | `py scripts\probes_from_portal.py` | `data\public\chemical_probes_portal\ChemicalProbesPortal-*.csv`, `build_cache\m1_data\` | `data\probes.csv` |
-| 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` |
+| 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` and `docs\usage\` |
 | 7. Checks (optional) | `py scripts\equipment_scan.py`, `py tools\audit_gaps.py`, `py -m unittest discover -s tests` | `build_cache\`, `build_output\`, `data\` | `build_output\equipment_*.csv`, `build_output\audit\` |
 
 `scripts\build_pipeline.py` is an older name for step 2 and translates old options.
@@ -254,11 +254,20 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
 - *You edited `scripts\term_table.csv`:* the next run relabels without downloading. A new technology term also needs a row in `data\readout_labels.csv`; `tools\build_db.py` warns until it has one, and refuses to build once the relabel puts that label into the usage data.
 - *`data\usage_stats.csv` looks wrong after a merge:* copy the newest file from `data\backup\` back over it.
 - *`tools\build_db.py` says "Not built":* it lists each ERROR row. Fix that row in `data\` and rerun.
-- *A test says `docs\assay_db.json` is not what `data\` builds:* step 6 has not been run since the last
-  edit. Run `py tools\build_db.py` and commit the result. `docs\` is what GitHub Pages serves, so the
-  committed file is the database visitors get; CI compares the two and fails if they differ. It
-  rebuilds with `--built-on` set to the committed file's own date, since `meta.built_on` is otherwise
-  the one field that differs between two builds of identical data.
+- *A test says `docs\assay_db.json` or `docs\usage\` is not what `data\` builds:* step 6 has not been run
+  since the last edit. Run `py tools\build_db.py` and commit **both** the file and the folder. `docs\`
+  is what GitHub Pages serves, so what is committed there is the database visitors get; CI compares
+  it with a fresh build and fails if they differ. It rebuilds with `--built-on` set to the committed
+  file's own date, since `meta.built_on` is otherwise the one field that differs between two builds
+  of identical data.
+
+**How the site loads its data.** `docs\assay_db.json` (about 1.9 MB) holds the assay rows, kits,
+configuration, conditions, papers and probes, and is fetched when the page opens. The usage table is
+not in it: its 113,000 rows are written one file per scope under `docs\usage\gene\<GENE>.json` and
+`docs\usage\class\<class_id>.json`, and the page fetches only the scopes it reads once a protein has
+been looked up — that protein's own file plus the one to three function classes it matched, a few
+tens of KB. `assay_db.json` carries a `usage_index` listing which scopes exist, so a protein with no
+campaign data costs no request at all. Both schemas are in `schema\`.
 
 ## What "how standard" means
 For one gene or function class: of the unique HTS campaigns whose assay type could be determined, the share that used each assay.

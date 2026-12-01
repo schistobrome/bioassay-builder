@@ -1,0 +1,3 @@
+This file turns off Jekyll processing for the published site, which is plain static HTML and JSON
+and needs none of it. With the usage table sharded there are about 4,800 small JSON files under
+usage/, and skipping Jekyll keeps the GitHub Pages deploy a straight copy of this folder.

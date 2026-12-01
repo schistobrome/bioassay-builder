@@ -1,0 +1,62 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "usage_shard.schema.json",
+ "title": "Assay Builder usage shard (compiled)",
+ "description": "What one file under docs/usage/ must contain: the usage rows for a single scope - one gene in docs/usage/gene/<GENE>.json, or one function class in docs/usage/class/<class_id>.json. Until schema 0.5 all 113,054 rows sat in docs/assay_db.json as its 'usage_stats' key, which the page downloaded and expanded in full to show the ten or so rows a lookup reads; they are now fetched per scope after a protein is looked up. Source of truth is data/usage_stats.csv; tools/build_db.py write_usage_shards() writes these files and assay_db.json 'usage_index' lists which exist. The layout is unchanged from 'usage_stats', so the page expands a shard with the same code, except that 'sources' holds only the entries this shard's rows refer to and the 'source' column indexes into that shorter list.",
+ "type": "object",
+ "required": [
+  "columns",
+  "rows",
+  "source_columns",
+  "sources"
+ ],
+ "properties": {
+  "columns": {
+   "const": [
+    "entry_id",
+    "scope_type",
+    "scope_id",
+    "stage",
+    "effect",
+    "readout",
+    "plate",
+    "total",
+    "classifiable",
+    "using",
+    "lit_total",
+    "lit_using",
+    "score",
+    "level",
+    "low_confidence",
+    "source"
+   ],
+   "description": "entry_id; scope_type (gene | function_class); scope_id (gene symbol or class_id); stage; effect (any | inhibition | activation | inhibition_labeled | activation_with_unspecified); readout (technology name or null); plate (96 | 384 | 1536 | low or null); total = unique campaigns found; classifiable = denominator; using = numerator; lit_total, lit_using = literature counts or null; score = weighted share 0-1 or null; level = very_low..very_high or null; low_confidence = 1 when classifiable < min_campaigns_for_confidence; source = index into 'sources'"
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "minItems": 16,
+    "maxItems": 16
+   }
+  },
+  "source_columns": {
+   "const": [
+    "name",
+    "query",
+    "retrieved_on",
+    "method_version",
+    "notes"
+   ]
+  },
+  "sources": {
+   "type": "array",
+   "description": "Shared provenance text, stored once. method_version 'example' marks illustrative numbers.",
+   "items": {
+    "type": "array",
+    "minItems": 5,
+    "maxItems": 5
+   }
+  }
+ }
+}

@@ -3,7 +3,7 @@ CYP2D7,A0A087X1C5,cytochrome_p450,0,0,0,0,0,0
 UBA6,A0AVT1,e3_ligase,5,5,0,0,0,2
 ESYT2,A0FGR8,,1,0,0,0,1,0
 IRGM,A1A4Y4,autophagy; enzyme_other,1,0,0,0,1,0
-HACL2,A1L0T0,enzyme_other,1,0,0,0,1,0
+HACL2,A1L0T0,lyase,1,0,0,0,1,0
 PLEKHG3,A1L390,,1,0,0,0,1,0
 ELOVL7,A1L3X0,enzyme_other,1,1,0,0,0,0
 MACROD2,A1Z1Q3,enzyme_other,2,2,0,0,0,0
@@ -56,14 +56,14 @@ MEN1,O00255,,42,29,0,0,13,8
 CBX4,O00257,chromatin_reader; enzyme_other,9,2,0,0,7,0
 PGRMC1,O00264,,3,1,0,0,2,0
 GPR31,O00270,gpcr,2,0,0,0,2,2
-CLIC1,O00299,ion_channel; enzyme_other,2,0,0,0,2,1
+CLIC1,O00299,ion_channel; oxidoreductase,2,0,0,0,2,1
 EIF3F,O00303,dub,2,0,0,0,2,0
 CDC7,O00311,protein_kinase,56,48,0,0,8,2
 PIK3CD,O00329,lipid_kinase,619,574,1,6,38,38
 PDHX,O00330,,1,0,0,0,1,0
 SLC28A1,O00337,solute_carrier,4,3,0,0,1,2
 SULT1C2,O00338,enzyme_other,1,0,0,0,1,1
-QSOX1,O00391,enzyme_other,5,4,0,0,1,1
+QSOX1,O00391,oxidoreductase,5,4,0,0,1,1
 P2RY10,O00398,gpcr,5,0,2,0,3,5
 SLC33A1,O00400,,3,0,0,0,3,2
 PDE2A,O00408,phosphodiesterase,227,206,0,1,20,10
@@ -81,7 +81,7 @@ PIK3R2,O00459,ppi_domain,21,18,0,0,3,9
 GOLIM4,O00461,,1,0,0,0,1,0
 MANBA,O00462,enzyme_other,10,10,0,0,0,0
 AGRN,O00468,,1,0,0,0,1,0
-PLOD2,O00469,enzyme_other,1,1,0,0,0,0
+PLOD2,O00469,oxidoreductase,1,1,0,0,0,0
 MEIS1,O00470,transcription_factor,1,1,0,0,0,0
 BTN3A1,O00481,,10,0,5,2,3,2
 NR5A2,O00482,nuclear_receptor,27,7,12,4,4,5
@@ -100,7 +100,7 @@ DDX3X,O00571,dna_helicase,13,11,0,0,2,0
 CXCR6,O00574,gpcr,23,16,0,2,5,10
 ACKR2,O00590,gpcr,2,0,1,1,0,1
 SLC17A2,O00624,solute_carrier,1,1,0,0,0,1
-PIR,O00625,enzyme_other,4,3,0,0,1,1
+PIR,O00625,oxidoreductase,4,3,0,0,1,1
 CCL22,O00626,secreted_ligand,1,1,0,0,0,0
 KPNA4,O00629,,1,0,0,0,1,0
 PPP6C,O00743,protein_phosphatase,4,2,0,0,2,0
@@ -111,7 +111,7 @@ MAN2B1,O00754,enzyme_other,9,7,0,1,1,0
 UBE2C,O00762,e3_ligase,5,4,0,0,1,1
 ACACB,O00763,enzyme_other,71,62,0,0,9,18
 PDXK,O00764,enzyme_other,12,7,1,0,4,1
-SCD,O00767,enzyme_other,39,37,0,0,2,19
+SCD,O00767,oxidoreductase,39,37,0,0,2,19
 ARID1A,O14497,,2,1,0,0,1,2
 CDK2AP1,O14519,,2,2,0,0,0,1
 TRAFD1,O14545,,1,0,0,0,1,0
@@ -127,7 +127,7 @@ CHD1,O14646,dna_helicase; chromatin_reader,2,1,0,0,1,0
 KCNK3,O14649,ion_channel,21,15,3,1,2,15
 ADAM10,O14672,protease; ppi_domain,42,40,1,0,1,4
 EI24,O14681,autophagy,1,0,0,0,1,0
-PTGES,O14684,enzyme_other,106,101,0,0,5,23
+PTGES,O14684,oxidoreductase,106,101,0,0,5,23
 KMT2D,O14686,epigenetic_writer; e3_ligase,10,10,0,0,0,1
 TRDMT1,O14717,enzyme_other,4,3,0,0,1,1
 APAF1,O14727,ppi_domain,2,1,0,1,0,0
@@ -160,7 +160,7 @@ FFAR3,O14843,gpcr,39,5,24,6,4,22
 AIM2,O14862,,8,8,0,0,0,4
 BACH1,O14867,ppi_domain; transcription_factor,2,1,0,0,1,2
 BCKDK,O14874,protein_kinase; protein_phosphatase,5,5,0,0,0,0
-MGST3,O14880,enzyme_other,5,0,0,0,5,1
+MGST3,O14880,oxidoreductase; lyase,5,0,0,0,5,1
 TM4SF5,O14894,,1,0,0,1,0,0
 IKBKB,O14920,protein_kinase,572,518,3,2,49,52
 RGS12,O14924,ppi_domain,1,1,0,0,0,1
@@ -197,7 +197,7 @@ CHUK,O15111,protein_kinase,329,281,2,1,45,32
 FYB1,O15117,ppi_domain,1,1,0,0,0,1
 NPC1,O15118,,13,4,1,3,5,4
 AGPAT2,O15120,enzyme_other,5,4,0,0,1,4
-DEGS1,O15121,enzyme_other,6,5,0,0,1,4
+DEGS1,O15121,oxidoreductase,6,5,0,0,1,4
 ANGPT2,O15123,,0,0,0,0,0,0
 SCAMP2,O15127,,1,0,0,0,1,0
 ARPC1B,O15143,ppi_domain,3,1,0,0,2,1
@@ -215,18 +215,18 @@ GSTA4,O15217,enzyme_other,2,0,0,0,2,1
 ACKR5,O15218,gpcr,4,0,0,0,4,4
 NKRF,O15226,,1,1,0,0,0,0
 GNPAT,O15228,enzyme_other,1,1,0,0,0,0
-KMO,O15229,enzyme_other,17,16,0,0,1,3
+KMO,O15229,oxidoreductase,17,16,0,0,1,3
 VGF,O15240,secreted_ligand,1,0,0,0,1,0
 SLC22A2,O15244,solute_carrier,38,31,0,0,7,37
 SLC22A1,O15245,solute_carrier,38,29,1,1,7,34
-ACOX3,O15254,enzyme_other,2,1,0,0,1,0
+ACOX3,O15254,oxidoreductase,2,1,0,0,1,0
 RER1,O15258,,1,0,0,0,1,0
 SURF4,O15260,,2,1,0,0,1,1
 MAPK13,O15264,protein_kinase,294,243,2,1,48,28
 SPTLC1,O15269,enzyme_other,4,2,0,0,2,3
 SPTLC2,O15270,enzyme_other,5,3,0,0,2,3
 OGT,O15294,ppi_domain; enzyme_other,13,12,0,0,1,0
-ALOX15B,O15296,enzyme_other,23,21,0,0,2,4
+ALOX15B,O15296,oxidoreductase,23,21,0,0,2,4
 PPM1D,O15297,protein_phosphatase,12,10,0,0,2,4
 GRM6,O15303,gpcr,72,11,16,9,36,42
 PMM2,O15305,enzyme_other,3,3,0,0,0,0
@@ -250,7 +250,7 @@ ABCC4,O15439,abc_transporter; ppi_domain,19,15,0,0,4,15
 ABCC5,O15440,abc_transporter,8,6,0,0,2,7
 POLR1G,O15446,,1,0,0,0,1,0
 TLR3,O15455,,37,15,19,2,1,14
-P4HA2,O15460,ppi_domain; enzyme_other,1,1,0,0,0,0
+P4HA2,O15460,ppi_domain; oxidoreductase,1,1,0,0,0,0
 RGS16,O15492,,6,1,5,0,0,1
 PLA2G10,O15496,enzyme_other,18,16,0,0,2,4
 INSIG1,O15503,,1,0,0,0,1,0
@@ -268,13 +268,13 @@ MEFV,O15553,e3_ligase,1,1,0,0,0,0
 KCNN4,O15554,ion_channel,17,13,3,0,1,8
 DHX15,O43143,dna_helicase,4,2,0,0,2,1
 RNMT,O43148,enzyme_other,7,7,0,0,0,1
-TET3,O43151,enzyme_other,4,4,0,0,0,3
+TET3,O43151,oxidoreductase,4,4,0,0,0,3
 TTI1,O43156,,1,0,0,0,1,0
 ZBTB24,O43167,ppi_domain; transcription_factor,1,0,0,0,1,1
 CYB5B,O43169,,1,0,0,0,1,0
 PRPF4,O43172,ppi_domain,3,3,0,0,0,1
-CYP26A1,O43174,enzyme_other,23,19,0,1,3,14
-PHGDH,O43175,enzyme_other,24,18,0,0,6,2
+CYP26A1,O43174,oxidoreductase,23,19,0,1,3,14
+PHGDH,O43175,oxidoreductase,24,18,0,0,6,2
 ADAM12,O43184,protease; ppi_domain,3,2,0,0,1,2
 IRAK2,O43187,protein_kinase,3,0,1,0,2,0
 PHF1,O43189,chromatin_reader,3,3,0,0,0,1
@@ -306,7 +306,7 @@ PPIH,O43447,enzyme_other,3,1,0,0,2,1
 MGAM,O43451,enzyme_other,52,51,0,0,1,1
 SUV39H1,O43463,epigenetic_writer; chromatin_reader,48,46,0,0,2,4
 HTRA2,O43464,protease; ppi_domain,5,5,0,0,0,0
-AKR7A2,O43488,enzyme_other,1,0,0,0,1,0
+AKR7A2,O43488,oxidoreductase,1,0,0,0,1,0
 EPB41L2,O43491,,1,0,0,0,1,0
 TGOLN2,O43493,,1,0,0,0,1,0
 CACNA1G,O43497,ion_channel,54,50,1,0,3,10
@@ -318,7 +318,7 @@ KCNQ3,O43525,ion_channel,13,5,3,1,4,8
 KCNQ2,O43526,ion_channel,75,30,29,4,12,20
 TNFSF14,O43557,secreted_ligand,0,0,0,0,0,0
 LAT,O43561,,1,0,1,0,0,0
-CA12,O43570,enzyme_other,388,367,6,0,15,3
+CA12,O43570,lyase,388,367,6,0,15,3
 DENR,O43583,,2,1,0,0,1,1
 XPOT,O43592,,3,1,0,0,2,1
 DNPH1,O43598,enzyme_other,4,3,0,0,1,0
@@ -365,7 +365,7 @@ TLL1,O43897,protease,4,4,0,0,0,3
 ORC5,O43913,,2,2,0,0,0,1
 EFNA2,O43921,,2,2,0,0,0,0
 PDE6D,O43924,,15,7,0,0,8,2
-AKR1B10,O60218,enzyme_other,24,22,0,0,2,4
+AKR1B10,O60218,oxidoreductase,24,22,0,0,2,4
 ZNRD2,O60232,e3_ligase,1,0,1,0,0,0
 GMFG,O60234,secreted_ligand,1,0,0,0,1,0
 TMPRSS11D,O60235,protease,8,6,0,0,2,2
@@ -373,7 +373,7 @@ PLIN1,O60240,,6,6,0,0,0,6
 PRPSAP2,O60256,,1,1,0,0,0,0
 KLK8,O60259,protease,8,8,0,0,0,2
 SMARCA5,O60264,dna_helicase,2,1,0,0,1,0
-ADCY3,O60266,enzyme_other,1,1,0,0,0,1
+ADCY3,O60266,lyase,1,1,0,0,0,1
 KIF5C,O60282,atpase,2,2,0,0,0,0
 NUAK1,O60285,protein_kinase,239,198,0,0,41,22
 MAST3,O60307,protein_kinase; ppi_domain,15,9,1,0,5,8
@@ -382,19 +382,19 @@ PIP5K1C,O60331,lipid_kinase,73,50,0,0,23,3
 KIF1B,O60333,atpase,1,1,0,0,0,0
 KDM1A,O60341,epigenetic_demethylase,301,276,0,3,22,6
 PHLPP1,O60346,protein_phosphatase; ppi_domain,1,1,0,0,0,0
-FADS1,O60427,enzyme_other,16,15,0,0,1,9
+FADS1,O60427,oxidoreductase,16,15,0,0,1,9
 LY75,O60449,receptor_ectodomain,0,0,0,0,0,0
 NRP2,O60462,receptor_ectodomain,3,2,0,0,1,1
 ACSL4,O60488,enzyme_other,2,1,0,0,1,0
 SNX3,O60493,,2,0,0,0,2,0
 OGA,O60502,enzyme_other,76,71,0,0,5,10
-ADCY9,O60503,enzyme_other,15,15,0,0,0,13
+ADCY9,O60503,lyase,15,15,0,0,0,13
 SYNCRIP,O60506,rna_binding,3,1,0,0,2,1
-GMDS,O60547,enzyme_other,3,1,1,0,1,0
+GMDS,O60547,lyase,3,1,1,0,1,0
 NMT2,O60551,enzyme_other,5,5,0,0,0,0
 CCNT1,O60563,kinase_regulatory_subunit,44,37,0,0,7,8
 BUB1B,O60566,protein_kinase,7,5,0,0,2,1
-PLOD3,O60568,enzyme_other,1,1,0,0,0,0
+PLOD3,O60568,oxidoreductase,1,1,0,0,0,0
 CCNT2,O60583,kinase_regulatory_subunit,3,1,0,0,2,2
 TLR5,O60602,receptor_ectodomain,20,8,10,1,1,7
 TLR2,O60603,receptor_ectodomain,63,19,36,3,5,29
@@ -411,7 +411,7 @@ JAK2,O60674,protein_kinase; ppi_domain,1172,1027,3,3,139,81
 MAFK,O60675,transcription_factor,1,1,0,0,0,1
 PRMT3,O60678,epigenetic_writer,85,80,0,0,5,9
 KPNA6,O60684,,1,1,0,0,0,1
-UGDH,O60701,enzyme_other,2,0,0,1,1,0
+UGDH,O60701,oxidoreductase,2,0,0,1,1,0
 TPST2,O60704,enzyme_other,1,1,0,0,0,0
 ABCC9,O60706,abc_transporter,1,0,0,0,1,1
 LPXN,O60711,,1,0,0,0,1,0
@@ -451,7 +451,7 @@ ABCB7,O75027,abc_transporter,1,0,0,0,1,0
 MITF,O75030,transcription_factor,9,9,0,0,0,6
 WDR1,O75083,ppi_domain,1,0,0,0,1,0
 FZD7,O75084,gpcr; ppi_domain,3,2,0,0,1,0
-AOC2,O75106,enzyme_other,7,6,0,0,1,1
+AOC2,O75106,oxidoreductase,7,6,0,0,1,1
 ROCK2,O75116,protein_kinase,566,510,0,0,56,41
 ZBED4,O75132,transcription_factor,1,1,0,0,0,1
 ATG13,O75143,autophagy,2,0,0,0,2,0
@@ -466,7 +466,7 @@ ADAMTS4,O75173,protease,51,48,0,0,3,7
 CNOT3,O75175,,1,0,0,0,1,0
 DNAJB6,O75190,,1,0,0,0,1,0
 LRP5,O75197,receptor_ectodomain,1,1,0,0,0,0
-GGCT,O75223,enzyme_other,1,0,0,0,1,0
+GGCT,O75223,lyase,1,0,0,0,1,0
 NDUFS7,O75251,enzyme_other,1,0,0,0,1,0
 NDUFS2,O75306,enzyme_other,4,0,0,0,4,1
 GLRA3,O75311,ion_channel,7,1,0,1,5,1
@@ -530,11 +530,11 @@ UGT2B17,O75795,enzyme_other,15,3,0,0,12,11
 PPP1R15A,O75807,,2,2,0,0,0,1
 EIF3G,O75821,rna_binding,1,0,0,0,1,0
 EIF3J,O75822,,1,0,0,0,1,0
-CBR3,O75828,enzyme_other,3,0,0,0,3,1
+CBR3,O75828,oxidoreductase,3,0,0,0,3,1
 PSMD10,O75832,ppi_domain,6,2,0,0,4,1
 ZMPSTE24,O75844,protease,3,2,0,0,1,1
-SC5D,O75845,enzyme_other,2,2,0,0,0,2
-IDH1,O75874,enzyme_other,125,115,0,1,9,13
+SC5D,O75845,oxidoreductase,2,2,0,0,0,2
+IDH1,O75874,oxidoreductase,125,115,0,1,9,13
 CYP7B1,O75881,cytochrome_p450,1,0,0,0,1,0
 RBBP9,O75884,nuclease,16,14,0,0,2,7
 TNFSF13,O75888,secreted_ligand,0,0,0,0,0,0
@@ -547,7 +547,7 @@ DGKI,O75912,ppi_domain; lipid_kinase,1,1,0,0,0,0
 PAK3,O75914,protein_kinase,168,129,3,0,36,9
 BCAS2,O75934,,1,0,0,0,1,0
 DCTN3,O75935,,1,0,0,0,1,0
-BBOX1,O75936,enzyme_other,6,6,0,0,0,0
+BBOX1,O75936,oxidoreductase,6,6,0,0,0,0
 SMNDC1,O75940,chromatin_reader,5,3,0,0,2,2
 ATP5PD,O75947,,1,0,0,0,1,0
 FLOT1,O75955,,2,1,0,0,1,2
@@ -562,7 +562,7 @@ ANXA9,O76027,,1,0,0,0,1,1
 CLPX,O76031,atpase,2,2,0,0,0,0
 NCR1,O76036,receptor_ectodomain,1,0,0,0,1,0
 CDKL5,O76039,protein_kinase,52,32,2,0,18,2
-TM7SF2,O76062,enzyme_other,2,2,0,0,0,2
+TM7SF2,O76062,oxidoreductase,2,2,0,0,0,2
 PDE5A,O76074,phosphodiesterase,322,300,1,1,20,14
 SLC22A5,O76082,solute_carrier,11,8,0,0,3,10
 PDE9A,O76083,phosphodiesterase,185,174,0,0,11,23
@@ -573,7 +573,7 @@ B3GAT3,O94766,enzyme_other,1,0,0,0,1,0
 STK17B,O94768,protein_kinase,110,73,2,0,35,5
 MTA2,O94776,,1,1,0,0,0,1
 USP1,O94782,dub,26,23,0,0,3,1
-ALDH1A2,O94788,enzyme_other,14,11,0,3,0,1
+ALDH1A2,O94788,oxidoreductase,14,11,0,3,0,1
 STK10,O94804,protein_kinase,179,128,1,0,50,23
 PRKD3,O94806,protein_kinase,173,137,1,0,35,10
 LTN1,O94822,e3_ligase,1,0,0,0,1,0
@@ -646,7 +646,7 @@ SLC34A2,O95436,solute_carrier,8,7,0,0,1,8
 PARN,O95453,nuclease,3,2,0,0,1,0
 LARGE1,O95461,enzyme_other,1,0,1,0,0,1
 FMNL1,O95466,,2,1,0,0,1,1
-SGPL1,O95470,enzyme_other,6,4,0,1,1,1
+SGPL1,O95470,lyase,6,4,0,1,1,1
 ABCA1,O95477,abc_transporter,2,0,1,0,1,2
 VNN1,O95497,enzyme_other,14,13,0,0,1,3
 CBX6,O95503,chromatin_reader,6,2,0,0,4,0
@@ -656,7 +656,7 @@ MPC2,O95563,,3,1,0,1,1,3
 ACSL3,O95573,enzyme_other,2,1,0,0,1,0
 POLR1A,O95602,enzyme_other,3,2,0,0,1,2
 YEATS4,O95619,chromatin_reader,8,6,0,0,2,1
-ADCY5,O95622,enzyme_other,18,12,3,1,2,7
+ADCY5,O95622,lyase,18,12,3,1,2,7
 ZBTB11,O95625,ppi_domain; transcription_factor,1,0,0,0,1,1
 CNOT4,O95628,e3_ligase; rna_binding,1,0,0,0,1,0
 STAMBP,O95630,dub,4,4,0,0,0,2
@@ -681,13 +681,13 @@ GPR75,O95800,gpcr,3,0,0,0,3,3
 BAG2,O95816,,2,1,0,0,1,0
 BAG3,O95817,ppi_domain,2,0,0,0,2,0
 MAP4K4,O95819,protein_kinase,274,231,1,0,42,23
-MLYCD,O95822,enzyme_other,8,7,0,0,1,1
-AIFM1,O95831,enzyme_other,3,1,0,0,2,0
+MLYCD,O95822,lyase,8,7,0,0,1,1
+AIFM1,O95831,oxidoreductase,3,1,0,0,2,0
 LATS1,O95835,protein_kinase,89,59,1,1,28,7
 GLP2R,O95838,gpcr,18,0,13,1,4,6
 NUDT14,O95848,enzyme_other,2,2,0,0,0,0
 BPNT1,O95861,enzyme_other,1,0,0,0,1,0
-FADS2,O95864,enzyme_other,11,9,0,0,2,4
+FADS2,O95864,oxidoreductase,11,9,0,0,2,4
 ABHD16A,O95870,nuclease,5,5,0,0,0,4
 SLC16A8,O95907,solute_carrier,1,1,0,0,0,1
 CBX7,O95931,chromatin_reader,19,11,0,1,7,2
@@ -702,18 +702,18 @@ CHEK2,O96017,protein_kinase,433,369,0,0,64,40
 ACTL6A,O96019,,2,1,0,0,1,1
 NSD2,O96028,epigenetic_writer; chromatin_reader,76,69,0,0,7,0
 CYB5A,P00167,,3,2,0,0,1,3
-ADH1B,P00325,enzyme_other,2,2,0,0,0,0
-ADH1C,P00326,enzyme_other,1,1,0,0,0,0
-LDHA,P00338,enzyme_other,61,56,0,0,5,5
-ALDH1A1,P00352,enzyme_other,35,27,0,1,7,5
-DHFR,P00374,enzyme_other,255,234,1,0,20,35
-CYB5R3,P00387,enzyme_other,4,2,0,0,2,2
-GSR,P00390,enzyme_other,53,47,1,0,5,6
+ADH1B,P00325,oxidoreductase,2,2,0,0,0,0
+ADH1C,P00326,oxidoreductase,1,1,0,0,0,0
+LDHA,P00338,oxidoreductase,61,56,0,0,5,5
+ALDH1A1,P00352,oxidoreductase,35,27,0,1,7,5
+DHFR,P00374,oxidoreductase,255,234,1,0,20,35
+CYB5R3,P00387,oxidoreductase,4,2,0,0,2,2
+GSR,P00390,oxidoreductase,53,47,1,0,5,6
 MT-CO1,P00395,enzyme_other,16,15,0,0,1,13
 MT-CO2,P00403,enzyme_other,29,27,0,0,2,21
 MT-CO3,P00414,enzyme_other,1,0,0,0,1,0
-PAH,P00439,enzyme_other,5,3,0,0,2,2
-SOD1,P00441,enzyme_other,22,15,1,0,6,7
+PAH,P00439,oxidoreductase,5,3,0,0,2,2
+SOD1,P00441,oxidoreductase,22,15,1,0,6,7
 F8,P00451,,7,5,0,1,1,5
 OTC,P00480,enzyme_other,1,0,0,0,1,0
 F13A1,P00488,enzyme_other,16,14,0,2,0,1
@@ -738,8 +738,8 @@ CFB,P00751,protease,23,21,1,0,1,4
 REN,P00797,protease,239,227,0,0,12,11
 ADA,P00813,enzyme_other,38,28,0,0,10,16
 MT-ATP6,P00846,,1,0,0,0,1,0
-CA1,P00915,enzyme_other,771,699,26,2,44,26
-CA2,P00918,enzyme_other,916,825,25,3,63,37
+CA1,P00915,lyase,771,699,26,2,44,26
+CA2,P00918,lyase,916,825,25,3,63,37
 ASS1,P00966,enzyme_other,1,0,0,0,1,0
 SERPINC1,P01008,,10,4,0,0,6,4
 SERPINA3,P01011,,2,2,0,0,0,2
@@ -784,7 +784,7 @@ HLA-B,P01889,,3,2,0,0,1,0
 HLA-DQA1,P01909,receptor_ectodomain,1,0,0,0,1,0
 HLA-DRB1,P01911,,4,3,1,0,0,2
 HBZ,P02008,,1,0,0,0,1,0
-MB,P02144,enzyme_other,1,1,0,0,0,0
+MB,P02144,oxidoreductase,1,1,0,0,0,0
 COL1A1,P02452,,7,3,3,0,1,4
 COL2A1,P02458,,1,1,0,0,0,1
 CRYAA,P02489,,2,2,0,0,0,0
@@ -811,7 +811,7 @@ CXCL10,P02778,secreted_ligand,2,0,0,0,2,0
 TFRC,P02786,receptor_ectodomain,1,0,0,0,1,0
 TF,P02787,,8,2,0,0,6,5
 LTF,P02788,protease,2,0,0,0,2,0
-FTH1,P02794,enzyme_other,2,1,0,0,1,0
+FTH1,P02794,oxidoreductase,2,1,0,0,1,0
 ESR1,P03372,nuclear_receptor,734,214,101,97,322,233
 MT-ND1,P03886,enzyme_other,1,0,0,0,1,0
 P03905,P03905,enzyme_other,3,1,0,0,2,2
@@ -822,15 +822,15 @@ KLKB1,P03952,protease,242,201,0,8,33,30
 MMP1,P03956,protease,434,397,6,3,28,19
 OPN1LW,P04000,gpcr,1,0,1,0,0,1
 VTN,P04004,,1,1,0,0,0,1
-HMGCR,P04035,enzyme_other,72,62,0,0,10,18
-CAT,P04040,enzyme_other,7,4,0,0,3,1
+HMGCR,P04035,oxidoreductase,72,62,0,0,10,18
+CAT,P04040,oxidoreductase,7,4,0,0,3,1
 RAF1,P04049,protein_kinase,591,530,1,2,58,37
 DNTT,P04053,enzyme_other,3,3,0,0,0,0
 PLA2G1B,P04054,enzyme_other,37,35,0,1,1,3
 GBA1,P04062,enzyme_other,124,97,4,11,12,14
 FUCA1,P04066,enzyme_other,25,24,0,0,1,1
 PROC,P04070,protease,88,73,11,1,3,4
-ALDOA,P04075,enzyme_other,5,2,0,0,3,1
+ALDOA,P04075,lyase,5,2,0,0,3,1
 CSTB,P04080,,1,0,0,0,1,0
 ANXA1,P04083,,3,1,0,0,2,2
 PDGFA,P04085,secreted_ligand,2,1,0,0,1,0
@@ -838,7 +838,7 @@ APOB,P04114,,1,1,0,0,0,1
 CSF2,P04141,secreted_ligand,1,1,0,0,0,1
 NR3C1,P04150,nuclear_receptor,454,152,61,91,150,181
 P04156,P04156,protein_aggregation,12,7,0,0,5,4
-SOD2,P04179,enzyme_other,2,2,0,0,0,1
+SOD2,P04179,oxidoreductase,2,2,0,0,0,1
 LCAT,P04180,enzyme_other,8,3,4,0,1,3
 OAT,P04181,enzyme_other,3,2,0,0,1,0
 TK1,P04183,enzyme_other,46,24,0,1,21,1
@@ -849,7 +849,7 @@ S100B,P04271,,4,3,0,0,1,3
 VWF,P04275,,2,1,0,0,1,1
 SHBG,P04278,,19,5,0,0,14,0
 TUBB4A,P04350,,2,0,0,0,2,0
-GAPDH,P04406,enzyme_other,41,28,1,0,12,5
+GAPDH,P04406,oxidoreductase,41,28,1,0,12,5
 HLA-A,P04439,,3,1,0,0,2,0
 ERBB2,P04626,protein_kinase; receptor_ectodomain,724,656,2,2,64,50
 WNT1,P04628,secreted_ligand,17,6,5,1,5,2
@@ -860,7 +860,7 @@ AMY2A,P04746,enzyme_other,12,11,0,1,0,1
 HSPB1,P04792,,21,12,3,0,6,8
 CYP1A1,P04798,cytochrome_p450,102,66,2,1,33,3
 TYMS,P04818,enzyme_other,122,110,0,0,12,10
-CYBB,P04839,ion_channel; enzyme_other,20,19,0,1,0,11
+CYBB,P04839,ion_channel; oxidoreductase,20,19,0,1,0,11
 RPN1,P04843,,3,1,0,0,2,1
 RPN2,P04844,,2,1,0,0,1,1
 GNAI2,P04899,enzyme_other,4,2,0,0,2,1
@@ -869,7 +869,7 @@ ATP1A1,P05023,enzyme_other,9,7,0,0,2,0
 ATP1B1,P05026,,4,3,0,0,1,0
 APP,P05067,protein_aggregation,531,426,6,2,97,78
 ARG1,P05089,enzyme_other,45,39,0,0,6,5
-ALDH2,P05091,enzyme_other,37,27,3,1,6,8
+ALDH2,P05091,oxidoreductase,37,27,3,1,6,8
 CYP17A1,P05093,cytochrome_p450,130,124,0,0,6,18
 ITGB3,P05106,receptor_ectodomain,4,4,0,0,0,3
 ITGB2,P05107,receptor_ectodomain,5,4,0,0,1,4
@@ -884,7 +884,7 @@ SLC25A5,P05141,solute_carrier,5,3,0,0,2,1
 SERPING1,P05155,,0,0,0,0,0,0
 F13B,P05160,,2,1,1,0,0,1
 LGALS2,P05162,,7,1,0,0,6,0
-MPO,P05164,enzyme_other,52,47,2,0,3,8
+MPO,P05164,oxidoreductase,52,47,2,0,3,8
 PCCA,P05165,enzyme_other,1,0,0,0,1,0
 CYP1A2,P05177,cytochrome_p450,2202,2123,7,3,69,18
 CYP2E1,P05181,cytochrome_p450,130,100,0,1,29,3
@@ -905,7 +905,7 @@ PRKCB,P05771,protein_kinase,364,309,1,2,52,35
 KRT18,P05783,,3,0,2,0,1,0
 HPN,P05981,protease,19,18,0,0,1,5
 CD5,P06127,receptor_ectodomain,0,0,0,0,0,0
-UROD,P06132,enzyme_other,2,0,0,0,2,0
+UROD,P06132,lyase,2,0,0,0,2,0
 UGT2B4,P06133,enzyme_other,14,1,0,0,13,12
 INSR,P06213,protein_kinase; receptor_ectodomain,659,577,19,1,62,49
 LCK,P06239,protein_kinase; protein_phosphatase; ppi_domain,1040,935,8,0,97,78
@@ -926,7 +926,7 @@ CD2,P06729,receptor_ectodomain,3,2,0,0,1,2
 EIF4E,P06730,,37,26,0,1,10,6
 CEACAM5,P06731,,1,0,0,0,1,1
 CKM,P06732,enzyme_other,8,1,2,0,5,0
-ENO1,P06733,enzyme_other,11,5,0,0,6,1
+ENO1,P06733,lyase,11,5,0,0,6,1
 FCER2,P06734,receptor_ectodomain,5,3,0,0,2,4
 PYGL,P06737,enzyme_other,42,40,0,0,2,2
 GPI,P06744,enzyme_other,2,0,0,0,2,0
@@ -941,13 +941,13 @@ KLK1,P06870,protease,95,83,1,1,10,7
 P06881,P06881,secreted_ligand,10,5,0,1,4,2
 LIPF,P07098,enzyme_other,1,1,0,0,0,0
 EPHX1,P07099,enzyme_other,17,15,0,0,2,4
-TH,P07101,enzyme_other,8,3,1,0,4,3
+TH,P07101,oxidoreductase,8,3,1,0,4,3
 DBI,P07108,,1,0,0,0,1,0
 FABP1,P07148,,16,6,1,0,9,13
-LDHB,P07195,enzyme_other,32,31,0,0,1,5
+LDHB,P07195,oxidoreductase,32,31,0,0,1,5
 NEFM,P07197,,1,0,0,0,1,0
-TPO,P07202,enzyme_other,17,17,0,0,0,7
-GPX1,P07203,enzyme_other,5,4,0,0,1,3
+TPO,P07202,oxidoreductase,17,17,0,0,0,7
+GPX1,P07203,oxidoreductase,5,4,0,0,1,3
 PROS1,P07225,,0,0,0,0,0,0
 P4HB,P07237,enzyme_other,27,21,0,0,6,10
 KLK3,P07288,protease,16,8,6,0,2,2
@@ -955,7 +955,7 @@ H1-0,P07305,,2,0,0,0,2,1
 ASGR1,P07306,receptor_ectodomain,5,1,0,0,4,0
 CRYGC,P07315,,1,1,0,0,0,0
 CRYGD,P07320,,1,1,0,0,0,0
-ADH1A,P07327,enzyme_other,4,4,0,0,0,0
+ADH1A,P07327,oxidoreductase,4,4,0,0,0,0
 FES,P07332,protein_kinase; ppi_domain,240,187,1,0,52,25
 CSF1R,P07333,protein_kinase; receptor_ectodomain,553,501,4,0,48,28
 CTSD,P07339,protease,284,267,0,0,17,12
@@ -963,7 +963,7 @@ ANXA2,P07355,,5,2,0,0,3,2
 GP1BA,P07359,receptor_ectodomain,0,0,0,0,0,0
 CAPN1,P07384,protease,104,96,0,1,7,11
 TUBB,P07437,,11,6,0,0,5,5
-CA3,P07451,enzyme_other,78,67,5,0,6,2
+CA3,P07451,lyase,78,67,5,0,6,2
 PRSS1,P07477,protease,206,166,0,1,39,22
 PRSS2,P07478,protease,2,1,0,0,1,1
 CSN3,P07498,,5,5,0,0,0,1
@@ -982,7 +982,7 @@ HNRNPC,P07910,rna_binding,3,1,0,0,2,1
 YES1,P07947,protein_kinase; ppi_domain,371,325,0,0,46,31
 LYN,P07948,protein_kinase; ppi_domain,549,486,1,0,62,37
 RET,P07949,protein_kinase; receptor_ectodomain,704,638,0,0,66,37
-FH,P07954,enzyme_other,1,0,0,0,1,0
+FH,P07954,lyase,1,0,0,0,1,0
 THBS1,P07996,,3,3,0,0,0,3
 RNASE1,P07998,nuclease,10,7,1,0,2,2
 GJB1,P08034,ion_channel,1,1,0,0,0,1
@@ -1009,15 +1009,15 @@ ASNS,P08243,enzyme_other,5,4,0,0,1,3
 ELANE,P08246,protease,323,279,7,8,29,30
 MMP2,P08253,protease,528,488,2,8,30,39
 MMP3,P08254,protease,339,310,2,2,25,13
-GSTA1,P08263,enzyme_other,18,10,1,0,7,5
-SOD3,P08294,enzyme_other,2,2,0,0,0,1
+GSTA1,P08263,oxidoreductase,18,10,1,0,7,5
+SOD3,P08294,oxidoreductase,2,2,0,0,0,1
 CTSG,P08311,protease,116,101,0,0,15,4
-ADH4,P08319,enzyme_other,1,1,0,0,0,0
+ADH4,P08319,oxidoreductase,1,1,0,0,0,0
 HMBS,P08397,enzyme_other,3,3,0,0,0,1
 MME,P08473,protease,99,82,1,2,14,16
 INHBA,P08476,secreted_ligand,1,1,0,0,0,0
 ITGA2B,P08514,receptor_ectodomain,5,4,0,0,1,3
-PDHA1,P08559,enzyme_other,2,1,0,0,1,0
+PDHA1,P08559,oxidoreductase,2,1,0,0,1,0
 PLEK,P08567,,2,1,0,0,1,0
 CD14,P08571,,0,0,0,0,0,0
 CYC1,P08574,enzyme_other,2,1,0,0,1,0
@@ -1051,14 +1051,14 @@ SNRPA,P09012,rna_binding,2,1,0,0,1,1
 FGF2,P09038,secreted_ligand,22,7,1,0,14,5
 POU2F2,P09086,transcription_factor,13,12,0,0,1,12
 SRP19,P09132,,2,0,0,0,2,0
-DBH,P09172,enzyme_other,8,5,0,0,3,2
-GSTA2,P09210,enzyme_other,8,3,1,0,4,2
+DBH,P09172,oxidoreductase,8,5,0,0,3,2
+GSTA2,P09210,oxidoreductase,8,3,1,0,4,2
 GSTP1,P09211,enzyme_other,60,40,1,2,17,16
 MMP7,P09237,protease,185,167,1,2,15,8
 MMP10,P09238,protease,46,38,0,0,8,5
 VIL1,P09327,,1,0,0,0,1,0
 LGALS1,P09382,,54,32,0,0,22,14
-QDPR,P09417,enzyme_other,2,1,0,0,1,0
+QDPR,P09417,oxidoreductase,2,1,0,0,1,0
 HMGB1,P09429,autophagy; secreted_ligand,12,6,0,0,6,5
 RBP1,P09455,,1,1,0,0,0,0
 FBP1,P09467,enzyme_other,28,28,0,0,0,1
@@ -1073,7 +1073,7 @@ WNT2,P09544,secreted_ligand,2,2,0,0,0,1
 HMOX1,P09601,cytochrome_p450,13,7,1,0,5,4
 CSF1,P09603,secreted_ligand,5,1,4,0,0,0
 PDGFRB,P09619,protein_kinase; receptor_ectodomain,816,731,1,6,78,52
-DLD,P09622,enzyme_other,1,0,0,0,1,0
+DLD,P09622,oxidoreductase,1,0,0,0,1,0
 HNRNPA1,P09651,rna_binding,3,2,0,0,1,1
 SNRPA1,P09661,,2,1,0,0,1,1
 CTSH,P09668,protease,37,35,0,0,2,0
@@ -1084,12 +1084,12 @@ LCT,P09848,enzyme_other,2,2,0,0,0,0
 C1S,P09871,protease,24,22,0,1,1,4
 PARP1,P09874,adp_ribosyltransferase,370,340,4,8,18,76
 POLA1,P09884,enzyme_other,57,50,0,0,7,12
-ALOX5,P09917,enzyme_other,290,274,1,3,12,38
+ALOX5,P09917,oxidoreductase,290,274,1,3,12,38
 ALPI,P09923,enzyme_other,12,10,0,1,1,4
 UCHL1,P09936,dub,41,38,0,0,3,2
 FURIN,P09958,protease,36,34,0,0,2,11
 LTA4H,P09960,protease,65,57,1,4,3,37
-ALDOC,P09972,enzyme_other,1,0,0,0,1,0
+ALDOC,P09972,lyase,1,0,0,0,1,0
 NPS,P0C0P6,,1,0,0,0,1,0
 H2AZ1,P0C0S5,,1,1,0,0,0,1
 WEE2,P0C1S8,protein_kinase,60,36,0,0,24,1
@@ -1144,7 +1144,7 @@ PRKAR1A,P10644,,3,0,1,0,2,2
 TFPI,P10646,,2,2,0,0,0,0
 ALPG,P10696,enzyme_other,23,15,6,0,2,1
 KIT,P10721,protein_kinase; receptor_ectodomain,892,815,1,6,70,47
-UROS,P10746,enzyme_other,1,1,0,0,0,0
+UROS,P10746,lyase,1,1,0,0,0,0
 CD28,P10747,receptor_ectodomain,2,1,0,0,1,1
 ESD,P10768,enzyme_other,6,4,0,1,1,1
 HSPD1,P10809,atpase,8,2,0,0,6,0
@@ -1163,8 +1163,8 @@ SLC2A1,P11166,solute_carrier,39,31,0,1,7,21
 SLC2A2,P11168,solute_carrier,10,8,0,0,2,5
 SLC2A3,P11169,solute_carrier,10,8,0,0,2,5
 EPB41,P11171,,1,0,0,0,1,0
-UMPS,P11172,enzyme_other,11,10,0,0,1,1
-PDHB,P11177,enzyme_other,3,1,0,0,2,0
+UMPS,P11172,lyase,11,10,0,0,1,1
+PDHB,P11177,oxidoreductase,3,1,0,0,2,0
 ITGAM,P11215,receptor_ectodomain,5,5,0,0,0,5
 PYGB,P11216,enzyme_other,8,6,0,0,2,0
 PYGM,P11217,enzyme_other,16,16,0,0,0,1
@@ -1177,28 +1177,28 @@ BCR,P11274,protein_kinase; ppi_domain; small_gtpase,11,9,1,0,1,1
 LAMP1,P11279,,1,0,0,0,1,0
 ERG,P11308,transcription_factor,12,11,0,0,1,5
 PIM1,P11309,protein_kinase,663,571,0,1,91,41
-ACADM,P11310,enzyme_other,2,0,0,0,2,0
+ACADM,P11310,oxidoreductase,2,0,0,0,2,0
 FGFR1,P11362,protein_kinase; receptor_ectodomain,924,848,3,0,73,56
 TOP1,P11387,topoisomerase,477,422,3,3,49,3
 TOP2A,P11388,topoisomerase,352,338,1,4,9,3
-G6PD,P11413,enzyme_other,20,18,1,0,1,3
+G6PD,P11413,oxidoreductase,20,18,1,0,1,3
 VDR,P11473,nuclear_receptor,179,33,76,35,35,60
 ESRRA,P11474,nuclear_receptor,42,10,11,7,14,16
 PC,P11498,enzyme_other,1,1,0,0,0,0
 CYP2A6,P11509,cytochrome_p450,142,118,1,0,23,0
 CYP19A1,P11511,cytochrome_p450,291,274,1,9,7,3
 DMD,P11532,ppi_domain,1,1,0,0,0,0
-MTHFD1,P11586,enzyme_other,10,9,0,0,1,1
+MTHFD1,P11586,oxidoreductase,10,9,0,0,1,1
 CETP,P11597,,67,65,0,0,2,65
-EPX,P11678,enzyme_other,5,5,0,0,0,0
+EPX,P11678,oxidoreductase,5,5,0,0,0,0
 CYP2C9,P11712,cytochrome_p450,2779,2717,7,1,54,2
 IGF2R,P11717,,4,1,0,0,3,1
-ADH5,P11766,enzyme_other,6,4,0,0,2,1
+ADH5,P11766,oxidoreductase,6,4,0,0,2,1
 PSKH1,P11801,protein_kinase,3,0,1,0,2,0
 CDK4,P11802,protein_kinase,344,309,0,2,33,19
 SRF,P11831,transcription_factor,1,1,0,0,0,0
 MS4A1,P11836,,1,0,0,0,1,1
-ODC1,P11926,enzyme_other,14,12,0,0,2,9
+ODC1,P11926,lyase,14,12,0,0,2,9
 PABPC1,P11940,rna_binding,12,11,0,0,1,1
 PCNA,P12004,,7,6,0,0,1,1
 COX6A1,P12074,,1,0,0,0,1,0
@@ -1207,7 +1207,7 @@ FABP2,P12104,,7,2,0,0,5,6
 SLC25A4,P12235,solute_carrier,1,0,0,0,1,0
 SLC25A6,P12236,solute_carrier,3,2,0,0,1,1
 F5,P12259,,6,3,0,0,3,5
-IMPDH2,P12268,enzyme_other,70,64,0,1,5,2
+IMPDH2,P12268,oxidoreductase,70,64,0,1,5,2
 TPR,P12270,ppi_domain,2,1,0,0,1,1
 PTHLH,P12272,secreted_ligand,0,0,0,0,0,0
 CKB,P12277,enzyme_other,2,0,0,0,2,0
@@ -1243,9 +1243,9 @@ ITGA4,P13612,receptor_ectodomain,54,43,0,0,11,41
 RARG,P13631,nuclear_receptor,120,15,58,23,24,63
 EEF2,P13639,enzyme_other,9,4,0,0,5,3
 PDIA4,P13667,enzyme_other,7,4,0,0,3,0
-P4HA1,P13674,ppi_domain; enzyme_other,3,1,0,0,2,1
+P4HA1,P13674,ppi_domain; oxidoreductase,3,1,0,0,2,1
 TPT1,P13693,,1,0,0,0,1,0
-ALAD,P13716,enzyme_other,5,4,0,0,1,0
+ALAD,P13716,lyase,5,4,0,0,1,0
 F3,P13726,receptor_ectodomain,14,6,4,0,4,11
 LCP1,P13796,,4,1,0,0,3,1
 APEH,P13798,protease,30,27,0,0,3,9
@@ -1257,9 +1257,9 @@ ANXA8,P13928,,1,0,0,0,1,1
 ADRB3,P13945,gpcr,197,44,70,12,71,73
 GTF2F2,P13984,,2,1,0,0,1,1
 CD59,P13987,,1,1,0,0,0,1
-MTHFD2,P13995,enzyme_other,7,7,0,0,0,0
-HSD3B1,P14060,enzyme_other,2,1,0,0,1,0
-HSD17B1,P14061,enzyme_other,80,76,1,0,3,26
+MTHFD2,P13995,oxidoreductase,7,7,0,0,0,0
+HSD3B1,P14060,oxidoreductase,2,1,0,0,1,0
+HSD17B1,P14061,oxidoreductase,80,76,1,0,3,26
 CTSE,P14091,protease,58,53,0,0,5,1
 SELL,P14151,,12,11,0,0,1,11
 MIF,P14174,enzyme_other,54,48,0,2,4,6
@@ -1274,7 +1274,7 @@ TRIM27,P14373,e3_ligase,1,1,0,0,0,0
 CPM,P14384,protease,2,1,0,0,1,1
 SI,P14410,enzyme_other,11,11,0,0,0,1
 DRD2,P14416,gpcr,1238,349,87,88,714,337
-AKR1A1,P14550,enzyme_other,17,16,0,0,1,3
+AKR1A1,P14550,oxidoreductase,17,16,0,0,1,3
 PLA2G2A,P14555,enzyme_other,57,54,0,0,3,3
 NCF1,P14598,ppi_domain,6,4,1,0,1,0
 INSRR,P14616,protein_kinase; receptor_ectodomain,181,141,1,0,39,19
@@ -1283,7 +1283,7 @@ HSP90B1,P14625,atpase,31,18,0,0,13,7
 CCNB1,P14635,kinase_regulatory_subunit,59,56,0,0,3,5
 SLC2A4,P14672,solute_carrier,14,11,0,0,3,9
 SNRPB,P14678,,1,1,0,0,0,1
-TYR,P14679,enzyme_other,69,64,1,1,3,11
+TYR,P14679,oxidoreductase,69,64,1,1,3,11
 IDE,P14735,protease,30,23,7,0,0,11
 IL1R1,P14778,receptor_ectodomain; enzyme_other,15,9,2,0,4,6
 MMP9,P14780,protease,458,415,3,7,33,34
@@ -1293,8 +1293,8 @@ POU2F1,P14859,transcription_factor,8,7,0,0,1,7
 HNRNPL,P14866,rna_binding,2,1,0,0,1,1
 GABRA1,P14867,ion_channel,75,32,4,3,36,31
 DARS1,P14868,enzyme_other,1,0,0,0,1,0
-IDO1,P14902,enzyme_other,235,211,1,2,21,48
-DAO,P14920,enzyme_other,49,48,0,1,0,6
+IDO1,P14902,oxidoreductase,235,211,1,2,21,48
+DAO,P14920,oxidoreductase,49,48,0,1,0,6
 JUP,P14923,,1,0,0,0,1,0
 UQCRB,P14927,,2,1,0,0,1,0
 BRAF,P15056,protein_kinase,682,596,0,4,82,57
@@ -1303,7 +1303,7 @@ CPB1,P15086,protease,11,10,0,0,1,1
 CPA3,P15088,protease,5,3,0,0,2,0
 FABP4,P15090,,45,21,2,0,22,27
 GLUL,P15104,enzyme_other,6,3,1,0,2,1
-AKR1B1,P15121,enzyme_other,116,109,0,0,7,12
+AKR1B1,P15121,oxidoreductase,116,109,0,0,7,12
 ANPEP,P15144,protease; receptor_ectodomain,77,73,0,0,4,24
 RAC2,P15153,small_gtpase,3,0,0,0,3,0
 CPN1,P15169,protease,8,7,0,0,1,1
@@ -1319,13 +1319,13 @@ ATF2,P15336,histone_acetyltransferase; transcription_factor,1,1,0,0,0,0
 UCHL3,P15374,dub,23,23,0,0,0,2
 KCNE1,P15382,ion_channel,16,14,2,0,0,10
 CD19,P15391,receptor_ectodomain,1,0,0,0,1,1
-HPGD,P15428,enzyme_other,35,29,0,2,4,10
+HPGD,P15428,oxidoreductase,35,29,0,2,4,10
 VAV1,P15498,ppi_domain; small_gtpase,2,1,0,0,1,0
 ELN,P15502,,0,0,0,0,0,0
 AREG,P15514,secreted_ligand,1,1,0,0,0,1
 NME1,P15531,protein_kinase; nuclease,5,2,0,0,3,0
 CYP11B1,P15538,cytochrome_p450,102,88,8,0,6,3
-NQO1,P15559,enzyme_other,76,24,8,6,38,36
+NQO1,P15559,oxidoreductase,76,24,8,6,38,36
 VEGFA,P15692,secreted_ligand,31,12,3,5,11,18
 PHKG2,P15735,protein_kinase,165,135,0,0,30,15
 CD1D,P15813,,5,1,1,0,3,0
@@ -1336,14 +1336,14 @@ ST6GAL1,P15907,enzyme_other,7,7,0,0,0,0
 DSP,P15924,ppi_domain,1,0,0,0,1,0
 RPA2,P15927,,2,2,0,0,0,0
 MUC1,P15941,,1,1,0,0,0,0
-ALOX15,P16050,enzyme_other,97,91,2,2,2,10
+ALOX15,P16050,oxidoreductase,97,91,2,2,2,10
 NPR1,P16066,protein_kinase; receptor_ectodomain,18,7,5,0,6,8
 CD44,P16070,receptor_ectodomain,4,2,0,0,2,1
-NQO2,P16083,enzyme_other,46,38,0,0,8,10
+NQO2,P16083,oxidoreductase,46,38,0,0,8,10
 SELP,P16109,receptor_ectodomain,37,33,0,0,4,33
 PFKFB1,P16118,enzyme_other,3,2,1,0,0,0
 ITGB4,P16144,receptor_ectodomain,2,1,0,0,1,1
-CBR1,P16152,enzyme_other,12,4,0,0,8,3
+CBR1,P16152,oxidoreductase,12,4,0,0,8,3
 CREB1,P16220,transcription_factor,3,0,1,0,2,1
 PNLIP,P16233,enzyme_other,25,22,0,0,3,3
 PDGFRA,P16234,protein_kinase; receptor_ectodomain,664,601,2,0,61,37
@@ -1356,7 +1356,7 @@ H1-3,P16402,,1,0,0,0,1,0
 H1-2,P16403,,3,2,0,0,1,1
 CTLA4,P16410,,2,0,0,0,2,0
 EPCAM,P16422,,1,0,0,0,1,0
-POR,P16435,enzyme_other,9,3,2,0,4,3
+POR,P16435,oxidoreductase,9,3,2,0,4,3
 ABO,P16442,enzyme_other,3,3,0,0,0,0
 DPEP1,P16444,protease,5,2,0,0,3,5
 MGMT,P16455,enzyme_other,22,11,7,2,2,8
@@ -1386,19 +1386,19 @@ GJA1,P17302,ion_channel,2,2,0,0,0,1
 NPR3,P17342,receptor_ectodomain,6,0,1,0,5,1
 SMPD1,P17405,enzyme_other,18,17,0,0,1,4
 UBTF,P17480,,1,1,0,0,0,0
-AKR1C4,P17516,enzyme_other,31,29,0,0,2,6
+AKR1C4,P17516,oxidoreductase,31,29,0,0,2,6
 JUND,P17535,transcription_factor,1,0,0,0,1,0
 CTRB1,P17538,protease,39,26,0,0,13,2
 NDUFB7,P17568,,1,0,0,0,1,0
 PRKACA,P17612,protein_kinase,264,210,0,1,53,19
-TYRP1,P17643,enzyme_other,2,1,0,0,1,1
+TYRP1,P17643,oxidoreductase,2,1,0,0,1,1
 CAPN2,P17655,protease,17,16,0,0,1,0
 KCNA6,P17658,ion_channel; ppi_domain,7,5,0,0,2,6
 GAP43,P17677,,1,0,0,0,1,0
 PTPN2,P17706,protein_phosphatase,183,170,1,1,11,10
-AMD1,P17707,enzyme_other,15,12,0,1,2,4
+AMD1,P17707,lyase,15,12,0,1,2,4
 TAT,P17735,enzyme_other,2,1,0,0,1,1
-TPH1,P17752,enzyme_other,21,17,0,0,4,1
+TPH1,P17752,oxidoreductase,21,17,0,0,4,1
 CHRNB2,P17787,ion_channel,11,1,0,1,9,7
 CTPS1,P17812,enzyme_other,6,5,0,0,1,1
 ENG,P17813,receptor_ectodomain,1,0,0,0,1,1
@@ -1412,7 +1412,7 @@ FLT1,P17948,protein_kinase; receptor_ectodomain,635,563,1,3,68,56
 PSMC3,P17980,protease,1,0,0,0,1,0
 TCP1,P17987,atpase,2,1,0,0,1,0
 PTPN1,P18031,protein_phosphatase,543,511,3,3,26,5
-ALOX12,P18054,enzyme_other,78,71,1,0,6,9
+ALOX12,P18054,oxidoreductase,78,71,1,0,6,9
 IGFBP2,P18065,,1,0,0,0,1,0
 ERCC2,P18074,dna_helicase,4,2,0,0,2,0
 RPL35A,P18077,,1,0,0,0,1,0
@@ -1422,7 +1422,7 @@ ADRA2B,P18089,gpcr,218,67,10,11,130,73
 RPL7,P18124,,1,0,0,0,1,0
 EGR1,P18146,transcription_factor,7,5,1,1,0,0
 VCL,P18206,,2,0,0,0,2,0
-SRD5A1,P18405,enzyme_other,47,45,0,0,2,19
+SRD5A1,P18405,oxidoreductase,47,45,0,0,2,19
 PTPRA,P18433,protein_phosphatase,32,30,0,0,2,1
 NAT1,P18440,enzyme_other,4,3,0,0,1,0
 GABRB1,P18505,ion_channel,11,2,0,1,8,11
@@ -1439,11 +1439,11 @@ ATF1,P18846,transcription_factor,1,1,0,0,0,1
 ATF4,P18848,transcription_factor,3,2,1,0,0,0
 LIG1,P18858,enzyme_other,16,16,0,0,0,0
 KRT4,P19013,,1,1,0,0,0,1
-PAM,P19021,enzyme_other,3,3,0,0,0,0
+PAM,P19021,oxidoreductase; lyase,3,3,0,0,0,0
 CDH2,P19022,,2,2,0,0,0,2
 CYP11B2,P19099,cytochrome_p450,108,94,5,3,6,3
 MYL12A,P19105,atpase,1,1,0,0,0,1
-HDC,P19113,enzyme_other,1,1,0,0,0,0
+HDC,P19113,lyase,1,1,0,0,0,0
 PLCG1,P19174,ppi_domain; enzyme_other,12,6,1,1,4,1
 UGT1A6,P19224,enzyme_other,25,7,1,1,16,17
 EPOR,P19235,receptor_ectodomain,4,1,1,0,2,3
@@ -1466,7 +1466,7 @@ SLC9A1,P19634,solute_carrier,23,20,0,0,3,23
 ORM2,P19652,,1,0,0,0,1,0
 CSNK2A2,P19784,protein_kinase,183,133,0,0,50,20
 RXRA,P19793,nuclear_receptor,211,37,102,41,31,69
-AOC1,P19801,enzyme_other,10,10,0,0,0,3
+AOC1,P19801,oxidoreductase,10,10,0,0,0,3
 ITIH2,P19823,,1,0,0,0,1,0
 CEL,P19835,enzyme_other,3,3,0,0,0,0
 NFKB1,P19838,ppi_domain; transcription_factor,30,25,2,1,2,8
@@ -1495,14 +1495,14 @@ H2AC7,P20671,,1,1,0,0,0,1
 COX5A,P20674,,1,0,0,0,1,0
 LMNB1,P20700,,2,1,0,0,1,1
 ITGAL,P20701,receptor_ectodomain,14,13,0,0,1,6
-DDC,P20711,enzyme_other,5,2,0,0,3,2
+DDC,P20711,lyase,5,2,0,0,3,2
 BCL3,P20749,ppi_domain,2,1,1,0,0,0
 MAK,P20794,protein_kinase,66,45,1,0,20,1
 IL11,P20809,secreted_ligand,1,0,0,0,1,0
-CYP2B6,P20813,enzyme_other,446,388,7,0,51,1
+CYP2B6,P20813,oxidoreductase,446,388,7,0,51,1
 CYP3A5,P20815,cytochrome_p450,93,60,1,1,31,1
 HNF1A,P20823,transcription_factor,1,0,0,0,1,0
-IMPDH1,P20839,enzyme_other,28,26,0,0,2,2
+IMPDH1,P20839,oxidoreductase,28,26,0,0,2,2
 SERPINA2,P20848,,4,3,0,0,1,1
 MAG,P20916,,6,5,0,0,1,3
 PTMS,P20962,,1,0,0,0,1,0
@@ -1514,7 +1514,7 @@ ATP6V1B2,P21281,,4,1,0,0,3,0
 ATP6V1C1,P21283,,1,0,0,0,1,0
 CSRP1,P21291,,1,0,0,0,1,0
 FLNA,P21333,,3,2,0,0,1,1
-MAOA,P21397,enzyme_other,630,579,3,2,46,167
+MAOA,P21397,oxidoreductase,630,579,3,2,46,167
 ABCB4,P21439,abc_transporter,4,3,0,0,1,3
 TACR2,P21452,gpcr,211,76,2,2,131,77
 S1PR1,P21453,gpcr,207,49,94,23,41,49
@@ -1538,22 +1538,22 @@ FGFR2,P21802,protein_kinase; receptor_ectodomain,492,431,1,1,59,26
 RYR1,P21817,ion_channel,8,3,0,0,5,4
 CD72,P21854,receptor_ectodomain,1,0,0,0,1,1
 ERBB3,P21860,protein_kinase; receptor_ectodomain,67,44,1,0,22,3
-SDHB,P21912,enzyme_other,3,2,0,0,1,0
+SDHB,P21912,oxidoreductase,3,2,0,0,1,0
 DRD4,P21917,gpcr,480,115,19,23,323,113
 DRD5,P21918,gpcr,213,65,4,6,138,58
-BCKDHB,P21953,enzyme_other,2,1,0,0,1,0
+BCKDHB,P21953,oxidoreductase,2,1,0,0,1,0
 COMT,P21964,enzyme_other,31,26,0,0,5,7
 TGM2,P21980,protease,39,37,0,1,1,26
 KCNA3,P22001,ion_channel; ppi_domain,36,31,0,1,4,9
 BMP6,P22004,secreted_ligand,1,0,0,0,1,0
 OSBP,P22059,,5,3,0,0,2,1
 PCMT1,P22061,enzyme_other,3,1,0,0,2,1
-LPO,P22079,enzyme_other,6,6,0,0,0,1
+LPO,P22079,oxidoreductase,6,6,0,0,0,1
 FUT4,P22083,enzyme_other,2,1,0,0,1,1
 FBL,P22087,enzyme_other,1,0,0,0,1,0
 GART,P22102,enzyme_other,46,41,0,0,5,15
 CDH3,P22223,,0,0,0,0,0,0
-PAICS,P22234,enzyme_other,6,3,0,0,3,0
+PAICS,P22234,lyase,6,3,0,0,3,0
 IL10,P22301,secreted_ligand,1,0,1,0,0,0
 ACHE,P22303,enzyme_other,926,873,3,8,42,55
 SCP2,P22307,enzyme_other,3,0,0,0,3,0
@@ -1577,9 +1577,9 @@ UQCRC2,P22695,protease,1,0,0,0,1,0
 SLC2A5,P22732,solute_carrier,2,2,0,0,0,2
 TGM1,P22735,enzyme_other,13,12,1,0,0,2
 NR4A1,P22736,nuclear_receptor,31,11,8,2,10,11
-CA4,P22748,enzyme_other,179,157,9,0,13,6
+CA4,P22748,lyase,179,157,9,0,13,6
 AADAC,P22760,enzyme_other,4,3,1,0,0,0
-FECH,P22830,enzyme_other,9,3,0,0,6,5
+FECH,P22830,lyase,9,3,0,0,6,5
 LHCGR,P22888,gpcr,19,3,8,3,5,12
 MMP8,P22894,protease,200,180,0,3,17,13
 MRC1,P22897,receptor_ectodomain,1,0,0,0,1,1
@@ -1587,12 +1587,12 @@ XPA,P23025,,1,1,0,0,0,0
 AMPD1,P23109,enzyme_other,4,4,0,0,0,0
 CES1,P23141,enzyme_other,66,45,2,0,19,28
 TCEA1,P23193,,1,0,0,0,1,0
-PTGS1,P23219,enzyme_other,467,418,0,1,48,61
+PTGS1,P23219,oxidoreductase,467,418,0,1,48,61
 ITGA6,P23229,receptor_ectodomain,2,0,0,0,2,0
 SFPQ,P23246,rna_binding,2,1,0,0,1,1
-CA6,P23280,enzyme_other,95,74,5,1,15,7
+CA6,P23280,lyase,95,74,5,1,15,7
 PPIB,P23284,enzyme_other,14,7,0,0,7,4
-ME2,P23368,enzyme_other,4,3,0,0,1,0
+ME2,P23368,oxidoreductase,4,3,0,0,1,0
 WARS1,P23381,enzyme_other,1,0,0,0,1,0
 RPS3,P23396,nuclease; rna_binding,2,1,0,0,1,0
 GLRA1,P23415,ion_channel,19,11,2,1,5,9
@@ -1615,7 +1615,7 @@ DGKA,P23743,lipid_kinase,35,34,0,0,1,12
 GATA2,P23769,transcription_factor,1,1,0,0,0,1
 CPT2,P23786,enzyme_other,8,6,0,0,2,2
 DTYMK,P23919,enzyme_other,16,11,0,0,5,0
-RRM1,P23921,enzyme_other,15,12,0,0,3,4
+RRM1,P23921,oxidoreductase,15,12,0,0,3,4
 FSHR,P23945,gpcr,21,4,5,5,7,10
 CMA1,P23946,protease,68,59,0,0,9,7
 SLC6A2,P23975,solute_carrier,629,332,4,1,292,303
@@ -1633,7 +1633,7 @@ NR2F2,P24468,nuclear_receptor,8,6,1,0,1,1
 EDNRB,P24530,gpcr,170,88,6,2,74,82
 EEF1B2,P24534,,2,0,0,0,2,0
 ATP5PB,P24539,,1,0,0,0,1,0
-TBXAS1,P24557,enzyme_other,99,86,0,0,13,15
+TBXAS1,P24557,lyase,99,86,0,0,13,15
 IGFBP6,P24592,,1,0,0,0,1,0
 IGFBP5,P24593,,3,0,0,0,3,1
 ACP1,P24666,protein_phosphatase,50,47,0,0,3,28
@@ -1684,7 +1684,7 @@ DDX6,P26196,dna_helicase,4,2,0,0,2,1
 DNMT1,P26358,nucleic_acid_methyltransferase,117,112,1,0,4,1
 U2AF2,P26368,rna_binding,2,1,0,0,1,0
 RPL13,P26373,,1,0,0,0,1,0
-HSD3B2,P26439,enzyme_other,4,4,0,0,0,0
+HSD3B2,P26439,oxidoreductase,4,4,0,0,0,0
 S100A4,P26447,,4,4,0,0,0,3
 MGAT1,P26572,enzyme_other,8,7,0,0,1,1
 HMGB2,P26583,,3,1,0,0,2,1
@@ -1702,7 +1702,7 @@ STOM,P27105,,1,0,0,0,1,0
 AK4,P27144,enzyme_other,3,1,1,0,1,0
 PON1,P27169,enzyme_other,11,9,1,0,1,1
 ANXA13,P27216,,1,0,0,0,1,1
-MAOB,P27338,enzyme_other,667,624,3,4,36,147
+MAOB,P27338,oxidoreductase,667,624,3,4,36,147
 YWHAQ,P27348,,3,0,0,0,3,0
 MAPK3,P27361,protein_kinase,447,390,6,1,50,27
 MARK3,P27448,protein_kinase,232,187,0,0,45,31
@@ -1733,7 +1733,7 @@ HTR1D,P28221,gpcr,277,78,16,3,180,62
 HTR1B,P28222,gpcr,391,127,15,20,229,144
 HTR2A,P28223,gpcr; ppi_domain,958,268,91,60,539,279
 ABCD3,P28288,abc_transporter,1,0,0,0,1,0
-LOX,P28300,enzyme_other,11,11,0,0,0,6
+LOX,P28300,oxidoreductase,11,11,0,0,0,6
 PEX2,P28328,e3_ligase,1,0,0,0,1,0
 CHAT,P28329,enzyme_other,4,4,0,0,0,0
 NDUFS1,P28331,enzyme_other,1,0,0,0,1,0
@@ -1751,7 +1751,7 @@ RXRB,P28702,nuclear_receptor,68,6,33,18,11,24
 ERCC5,P28715,nuclease,3,3,0,0,0,0
 PTPRM,P28827,protein_phosphatase; receptor_ectodomain,14,12,0,0,2,2
 LAP3,P28838,protease,18,17,0,0,1,0
-HSD11B1,P28845,enzyme_other,164,158,0,0,6,68
+HSD11B1,P28845,oxidoreductase,164,158,0,0,6,68
 CD38,P28907,receptor_ectodomain; enzyme_other,20,19,0,0,1,6
 TNFRSF8,P28908,receptor_ectodomain,1,0,0,0,1,1
 GJB2,P29033,ion_channel,2,2,0,0,0,0
@@ -1780,27 +1780,27 @@ LTK,P29376,protein_kinase; receptor_ectodomain,173,135,0,0,38,11
 TKT,P29401,enzyme_other,8,6,0,0,2,1
 IL12B,P29460,secreted_ligand,0,0,0,0,0,0
 CASP1,P29466,protease,139,128,1,1,9,6
-NOS3,P29474,enzyme_other,104,94,2,1,7,28
-NOS1,P29475,ppi_domain; enzyme_other,134,123,0,2,9,33
+NOS3,P29474,oxidoreductase,104,94,2,1,7,28
+NOS1,P29475,ppi_domain; oxidoreductase,134,123,0,2,9,33
 PML,P29590,e3_ligase,1,1,0,0,0,0
 TYK2,P29597,protein_kinase; ppi_domain,605,487,1,5,112,38
 EEF1D,P29692,,3,1,0,0,2,1
 CRABP1,P29762,,1,1,0,0,0,1
-PDHA2,P29803,enzyme_other,1,0,0,0,1,0
+PDHA2,P29803,oxidoreductase,1,0,0,0,1,0
 CD40LG,P29965,secreted_ligand,2,2,0,0,0,1
 MARCKS,P29966,,1,0,0,0,1,0
 AQP1,P29972,ion_channel,4,4,0,0,0,3
 GNA11,P29992,enzyme_other,2,1,1,0,0,1
-ALDH4A1,P30038,enzyme_other,1,0,0,0,1,1
+ALDH4A1,P30038,oxidoreductase,1,0,0,0,1,1
 ERP29,P30040,,1,0,0,0,1,0
-PRDX6,P30041,enzyme_other,5,2,0,0,3,0
-BLVRB,P30043,enzyme_other,4,2,0,0,2,0
-PRDX5,P30044,enzyme_other,4,1,0,0,3,0
-DDT,P30046,enzyme_other,2,2,0,0,0,0
-PRDX3,P30048,enzyme_other,4,1,0,0,3,0
+PRDX6,P30041,oxidoreductase,5,2,0,0,3,0
+BLVRB,P30043,oxidoreductase,4,2,0,0,2,0
+PRDX5,P30044,oxidoreductase,4,1,0,0,3,0
+DDT,P30046,lyase,2,2,0,0,0,0
+PRDX3,P30048,oxidoreductase,4,1,0,0,3,0
 ATP5F1D,P30049,,1,0,0,0,1,0
 RPL12,P30050,,1,0,0,0,1,0
-ECHS1,P30084,enzyme_other,2,0,0,0,2,0
+ECHS1,P30084,lyase,2,0,0,0,2,0
 CMPK1,P30085,enzyme_other,8,3,0,0,5,0
 PEBP1,P30086,,2,1,0,0,1,0
 PDIA3,P30101,protease,10,7,0,0,3,1
@@ -1824,14 +1824,14 @@ ADORA1,P30542,gpcr,731,259,44,33,395,187
 GRPR,P30550,gpcr,24,5,2,0,17,9
 AGTR1,P30556,gpcr,215,96,9,8,102,91
 OXTR,P30559,gpcr,110,32,28,9,41,30
-ADSL,P30566,enzyme_other,1,0,0,0,1,0
+ADSL,P30566,lyase,1,0,0,0,1,0
 PKLR,P30613,enzyme_other,32,22,9,1,0,1
 SRI,P30626,,1,0,0,0,1,0
 GSTT1,P30711,enzyme_other,2,0,0,0,2,2
 SERPINB1,P30740,,1,0,0,0,1,0
 SLC7A1,P30825,solute_carrier,1,0,0,0,1,0
-ALDH1B1,P30837,enzyme_other,9,4,0,1,4,1
-ALDH3A1,P30838,enzyme_other,16,14,0,1,1,2
+ALDH1B1,P30837,oxidoreductase,9,4,0,1,4,1
+ALDH3A1,P30838,oxidoreductase,16,14,0,1,1,2
 SSTR1,P30872,gpcr,95,21,5,1,68,29
 SSTR2,P30874,gpcr,116,28,9,6,73,26
 POLR2B,P30876,nuclease,2,1,0,0,1,0
@@ -1839,20 +1839,20 @@ HTR1F,P30939,gpcr,41,5,6,2,28,10
 GNRHR,P30968,gpcr,103,59,6,0,38,38
 CALCR,P30988,gpcr,13,4,2,0,7,5
 NTSR1,P30989,gpcr,113,24,21,11,57,31
-SDHA,P31040,enzyme_other,3,1,0,0,2,0
+SDHA,P31040,oxidoreductase,3,1,0,0,2,0
 CORO1A,P31146,ppi_domain,3,1,0,0,2,1
 GDI1,P31150,,1,0,0,0,1,0
 MAPK4,P31152,protein_kinase,50,30,0,0,20,3
 MAT2A,P31153,enzyme_other,33,30,0,0,3,9
-SRD5A2,P31213,enzyme_other,53,51,0,0,2,15
+SRD5A2,P31213,oxidoreductase,53,51,0,0,2,15
 PRKAR1B,P31321,,1,0,0,0,1,0
 PRKAR2B,P31323,,8,0,7,0,1,0
 CPS1,P31327,protease,2,1,0,0,1,1
-RRM2,P31350,enzyme_other,9,8,0,0,1,2
+RRM2,P31350,oxidoreductase,9,8,0,0,1,2
 CD52,P31358,,1,0,0,0,1,1
 SSTR4,P31391,gpcr,118,35,8,9,66,37
 TIA1,P31483,rna_binding,1,0,0,0,1,0
-FMO3,P31513,enzyme_other,3,0,0,0,3,3
+FMO3,P31513,oxidoreductase,3,0,0,0,3,3
 HIVEP2,P31629,transcription_factor,1,1,0,0,0,1
 SLC5A2,P31639,solute_carrier,107,105,0,0,2,105
 SLC6A6,P31641,solute_carrier,6,3,1,0,2,3
@@ -1862,7 +1862,7 @@ DNAJA1,P31689,,4,2,0,0,2,1
 AKT1,P31749,protein_kinase; solute_carrier,1020,904,15,6,95,79
 AKT2,P31751,protein_kinase; solute_carrier,414,348,3,1,62,48
 UQCRC1,P31930,,1,0,0,0,1,0
-HIBADH,P31937,enzyme_other,1,0,0,0,1,0
+HIBADH,P31937,oxidoreductase,1,0,0,0,1,0
 ATIC,P31939,enzyme_other,36,34,0,0,2,8
 APOBEC3A,P31941,enzyme_other,9,9,0,0,0,3
 HNRNPH3,P31942,rna_binding,1,0,0,0,1,0
@@ -1875,7 +1875,7 @@ S100A11,P31949,,2,1,0,0,1,0
 FCGR2B,P31994,receptor_ectodomain,0,0,0,0,0,0
 L1CAM,P32004,receptor_ectodomain,2,1,0,0,1,1
 INPP5B,P32019,enzyme_other,2,2,0,0,0,1
-PRDX2,P32119,enzyme_other,5,2,0,0,3,0
+PRDX2,P32119,oxidoreductase,5,2,0,0,3,0
 GK,P32189,enzyme_other,2,1,0,0,1,0
 CCKAR,P32238,gpcr,169,47,11,7,104,81
 CCKBR,P32239,gpcr,191,74,11,2,104,83
@@ -1890,11 +1890,11 @@ GRK4,P32298,protein_kinase,97,71,1,0,25,5
 CXCR5,P32302,gpcr,29,19,0,5,5,18
 CDA,P32320,enzyme_other,13,6,0,0,7,5
 DCTD,P32321,enzyme_other,2,0,0,0,2,1
-PYCR1,P32322,enzyme_other,3,1,0,0,2,1
+PYCR1,P32322,oxidoreductase,3,1,0,0,2,1
 SLC8A1,P32418,solute_carrier,3,2,1,0,0,1
 SSTR3,P32745,gpcr,91,25,4,4,58,24
 HPD,P32754,nucleic_acid_methyltransferase,3,3,0,0,0,3
-CTH,P32929,enzyme_other,8,7,0,0,1,5
+CTH,P32929,lyase,8,7,0,0,1,5
 ICAM3,P32942,,0,0,0,0,0,0
 RPL9,P32969,,1,0,0,0,1,0
 CD70,P32970,,0,0,0,0,0,0
@@ -1933,12 +1933,12 @@ CRHR1,P34998,gpcr,112,56,1,4,51,28
 PRSS3,P35030,protease,9,9,0,0,0,0
 PFN2,P35080,,1,1,0,0,0,1
 USP6,P35125,dub,3,3,0,0,0,1
-CA5A,P35218,enzyme_other,116,104,5,0,7,1
+CA5A,P35218,lyase,116,104,5,0,7,1
 CTNNA1,P35221,,2,0,0,0,2,0
 CTNNB1,P35222,,51,31,3,0,17,19
 IL13,P35225,secreted_ligand,0,0,0,0,0,0
 BMI1,P35226,e3_ligase,4,3,0,0,1,3
-NOS2,P35228,enzyme_other,128,117,1,2,8,39
+NOS2,P35228,oxidoreductase,128,117,1,2,8,39
 PHB1,P35232,,3,1,0,0,2,0
 PTPN7,P35236,protein_phosphatase,50,48,0,0,2,4
 SERPINB6,P35237,,1,0,0,0,1,0
@@ -1950,11 +1950,11 @@ RFC2,P35250,,1,1,0,0,0,0
 RFC1,P35251,,2,1,0,0,1,0
 RPL22,P35268,,2,1,0,0,1,1
 GTF2F1,P35269,,1,1,0,0,0,0
-SPR,P35270,enzyme_other,5,5,0,0,0,0
+SPR,P35270,oxidoreductase,5,5,0,0,0,0
 ADM,P35318,secreted_ligand,1,0,0,0,1,0
 SSTR5,P35346,gpcr,99,30,4,5,60,25
 ADRA1A,P35348,gpcr,435,134,21,18,262,147
-PTGS2,P35354,enzyme_other,754,700,2,4,48,99
+PTGS2,P35354,oxidoreductase,754,700,2,4,48,99
 HRH1,P35367,gpcr,651,261,11,21,358,254
 ADRA1B,P35368,gpcr,312,92,13,5,202,97
 OPRM1,P35372,gpcr,1033,316,152,120,445,263
@@ -1967,7 +1967,7 @@ IDUA,P35475,enzyme_other,3,3,0,0,0,0
 SCN1A,P35498,ion_channel,66,50,7,2,7,1
 SCN4A,P35499,ion_channel,46,36,5,1,4,3
 UGT1A3,P35503,enzyme_other,24,3,0,0,21,20
-CBS,P35520,enzyme_other,9,6,0,0,3,1
+CBS,P35520,lyase,9,6,0,0,3,1
 GCK,P35557,enzyme_other,111,38,57,0,16,16
 PCK1,P35558,protein_kinase,2,2,0,0,0,1
 IRS1,P35568,,2,2,0,0,0,0
@@ -1999,7 +1999,7 @@ UGT2B10,P36537,enzyme_other,3,2,0,0,1,2
 ATP5F1C,P36542,,2,0,0,0,2,0
 ATP6V1E1,P36543,,1,0,0,0,1,0
 CHRNA7,P36544,ion_channel,196,56,50,26,64,99
-CPOX,P36551,enzyme_other,1,0,0,0,1,0
+CPOX,P36551,oxidoreductase,1,0,0,0,1,0
 RPL4,P36578,,1,0,0,0,1,0
 NUDT1,P36639,enzyme_other,18,14,0,0,4,3
 LONP1,P36776,protease,9,8,0,0,1,3
@@ -2012,10 +2012,10 @@ LTBR,P36941,receptor_ectodomain,2,0,0,0,2,1
 SERPINF1,P36955,,1,0,0,0,1,0
 SREBF1,P36956,nuclear_receptor,5,3,1,0,1,0
 DLST,P36957,enzyme_other,1,0,0,0,1,0
-GPX4,P36969,enzyme_other,31,18,1,1,11,11
+GPX4,P36969,oxidoreductase,31,18,1,1,11,11
 ACVRL1,P37023,protein_kinase; receptor_ectodomain,141,106,2,1,32,6
-HSD17B3,P37058,enzyme_other,24,23,0,0,1,12
-HSD17B2,P37059,enzyme_other,62,60,0,0,2,16
+HSD17B3,P37058,oxidoreductase,24,23,0,0,1,12
+HSD17B2,P37059,oxidoreductase,62,60,0,0,2,16
 SCNN1A,P37088,protease; ion_channel; ppi_domain,2,2,0,0,0,1
 SRP14,P37108,,2,1,0,0,1,1
 TGFBR2,P37173,protein_kinase; receptor_ectodomain,138,99,0,0,39,10
@@ -2030,7 +2030,7 @@ ETFB,P38117,,2,1,0,0,1,0
 RBMX,P38159,rna_binding,1,1,0,0,0,1
 BRCA1,P38398,e3_ligase,13,10,1,0,2,1
 COIL,P38432,chromatin_reader,1,1,0,0,0,0
-GGCX,P38435,enzyme_other,3,0,1,0,2,3
+GGCX,P38435,lyase,3,0,1,0,2,3
 LIPA,P38571,enzyme_other,4,4,0,0,0,0
 ATP6V1A,P38606,enzyme_other,2,0,0,0,2,0
 HSPA9,P38646,atpase,8,2,0,0,6,0
@@ -2045,7 +2045,7 @@ FEN1,P39748,nuclease,17,14,0,0,3,4
 PLA2G5,P39877,enzyme_other,21,19,1,0,1,2
 MMP12,P39900,protease,163,145,0,2,16,9
 CAPG,P40121,,1,0,0,0,1,0
-ADCY8,P40145,enzyme_other,6,4,2,0,0,2
+ADCY8,P40145,lyase,6,4,2,0,0,2
 IL6ST,P40189,receptor_ectodomain; secreted_ligand,4,3,0,0,1,0
 TXLNA,P40222,,1,0,0,0,1,0
 THPO,P40225,secreted_ligand,1,0,0,1,0,0
@@ -2056,18 +2056,18 @@ NNMT,P40261,enzyme_other,24,24,0,0,0,3
 PSMB10,P40306,protease,17,16,0,1,0,3
 CTRL,P40313,protease,3,3,0,0,0,0
 VHL,P40337,e3_ligase,47,15,0,0,32,11
-ADH7,P40394,enzyme_other,1,1,0,0,0,0
+ADH7,P40394,oxidoreductase,1,1,0,0,0,0
 RPL13A,P40429,,1,0,0,0,1,0
 ARL1,P40616,,2,1,0,0,1,1
 STAT3,P40763,ppi_domain; nuclear_receptor,238,217,2,1,18,28
 USP8,P40818,ppi_domain; dub,25,23,0,0,2,4
 SLC26A3,P40879,solute_carrier; ppi_domain,5,5,0,0,0,5
-MDH1,P40925,enzyme_other,9,8,0,0,1,0
-MDH2,P40926,enzyme_other,10,8,0,0,2,0
+MDH1,P40925,oxidoreductase,9,8,0,0,1,0
+MDH2,P40926,oxidoreductase,10,8,0,0,2,0
 IL15,P40933,secreted_ligand,4,1,0,0,3,0
 RFC5,P40937,,3,1,0,0,2,0
 RFC3,P40938,,2,1,0,0,1,0
-HADHA,P40939,enzyme_other,3,0,0,0,3,0
+HADHA,P40939,oxidoreductase; lyase,3,0,0,0,3,0
 PMEL,P40967,,0,0,0,0,0,0
 ID1,P41134,,3,2,0,0,1,1
 OPRD1,P41143,gpcr,874,255,118,62,439,194
@@ -2109,12 +2109,12 @@ GRIA1,P42261,ion_channel; ppi_domain,29,8,3,3,15,13
 GRIA2,P42262,ion_channel,52,13,6,2,31,21
 GRIA3,P42263,ion_channel,20,7,2,1,10,10
 MTREX,P42285,dna_helicase,3,2,0,0,1,0
-AKR1C3,P42330,enzyme_other,63,62,0,0,1,13
-PIK3CA,P42336,protein_kinase; lipid_kinase,725,667,1,3,54,43
-PIK3CB,P42338,protein_kinase; autophagy; lipid_kinase,475,437,0,3,35,45
+AKR1C3,P42330,oxidoreductase,63,62,0,0,1,13
+PIK3CA,P42336,lipid_kinase,725,667,1,3,54,43
+PIK3CB,P42338,autophagy; lipid_kinase,475,437,0,3,35,45
 MTOR,P42345,protein_kinase; ppi_domain,642,581,1,2,58,40
 PI4KA,P42356,lipid_kinase,48,40,0,0,8,8
-HAL,P42357,enzyme_other,1,1,0,0,0,0
+HAL,P42357,lyase,1,1,0,0,0,0
 EPS15,P42566,ppi_domain,2,1,0,0,1,1
 MLLT3,P42568,chromatin_reader,15,9,0,0,6,4
 CASP3,P42574,protease,228,168,30,5,25,4
@@ -2146,14 +2146,14 @@ PTGER2,P43116,gpcr,162,47,28,6,81,59
 PTGIR,P43119,gpcr,124,38,11,7,68,51
 MCAM,P43121,,0,0,0,0,0,0
 CRAT,P43155,enzyme_other,1,0,0,0,1,1
-CA7,P43166,enzyme_other,163,138,9,0,16,4
+CA7,P43166,lyase,163,138,9,0,16,4
 GLP1R,P43220,gpcr,113,16,73,9,15,27
 CTSK,P43235,protease,231,209,3,3,16,9
 MATR3,P43243,rna_binding,2,1,0,0,1,1
 MSH2,P43246,,3,1,0,0,2,1
 GRK6,P43250,protein_kinase,102,80,0,0,22,12
 BTD,P43251,enzyme_other,3,2,0,0,1,2
-GPD2,P43304,enzyme_other,0,0,0,0,0,0
+GPD2,P43304,oxidoreductase,0,0,0,0,0,0
 SSR1,P43307,,2,1,0,0,1,1
 CRYBB2,P43320,,1,1,0,0,0,0
 RAD52,P43351,,9,9,0,0,0,4
@@ -2218,7 +2218,7 @@ NEDD4,P46934,ppi_domain; e3_ligase,1,0,0,0,1,0
 YAP1,P46937,ppi_domain,12,9,1,0,2,3
 UTRN,P46939,ppi_domain,4,0,1,0,3,1
 IQGAP1,P46940,ppi_domain,3,1,0,0,2,1
-HAAO,P46952,enzyme_other,1,1,0,0,0,0
+HAAO,P46952,oxidoreductase,1,1,0,0,0,0
 STT3A,P46977,enzyme_other,2,0,0,0,2,0
 GALR1,P47211,gpcr,35,6,1,0,28,16
 PLA2G4A,P47712,enzyme_other,48,46,0,0,2,8
@@ -2229,13 +2229,13 @@ GABRA2,P47869,ion_channel,29,6,1,0,22,9
 GABRB2,P47870,ion_channel,18,2,3,0,13,6
 GCGR,P47871,gpcr,90,41,23,4,22,31
 SCTR,P47872,gpcr,6,0,3,0,3,3
-ALDH1A3,P47895,enzyme_other,16,12,0,2,2,0
+ALDH1A3,P47895,oxidoreductase,16,12,0,2,2,0
 QARS1,P47897,enzyme_other,3,2,0,0,1,0
 HTR5A,P47898,gpcr,245,88,3,3,151,80
 P2RY1,P47900,gpcr,99,51,17,11,20,39
 AVPR1B,P47901,gpcr,81,26,12,4,39,20
 LGALS7,P47929,,17,3,0,0,14,3
-XDH,P47989,enzyme_other,104,102,0,0,2,4
+XDH,P47989,oxidoreductase,104,102,0,0,2,4
 FASLG,P48023,secreted_ligand,2,2,0,0,0,2
 SLC6A8,P48029,solute_carrier,2,0,1,0,1,0
 MTNR1A,P48039,gpcr,175,61,23,9,82,64
@@ -2253,7 +2253,7 @@ SLC6A9,P48067,solute_carrier,65,50,0,0,15,41
 NPBWR1,P48145,gpcr,10,5,0,1,4,5
 NPBWR2,P48146,gpcr,3,0,0,0,3,3
 PREP,P48147,protease,82,79,0,1,2,11
-ME1,P48163,enzyme_other,2,2,0,0,0,0
+ME1,P48163,oxidoreductase,2,2,0,0,0,0
 GABRA4,P48169,ion_channel,8,1,0,0,7,1
 TFPI2,P48307,,1,1,0,0,0,1
 LEPR,P48357,receptor_ectodomain,2,0,0,0,2,0
@@ -2277,12 +2277,12 @@ PTDSS1,P48651,enzyme_other,2,1,0,0,1,1
 NES,P48681,,1,0,0,0,1,0
 CSNK1A1,P48729,protein_kinase,266,213,0,0,53,24
 CSNK1D,P48730,protein_kinase,356,292,1,1,62,28
-IDH2,P48735,enzyme_other,43,39,0,0,4,7
-PIK3CG,P48736,protein_kinase; lipid_kinase,660,600,0,4,56,53
+IDH2,P48735,oxidoreductase,43,39,0,0,4,7
+PIK3CG,P48736,lipid_kinase,660,600,0,4,56,53
 PITPNB,P48739,,1,0,0,0,1,0
 MASP1,P48740,protease,2,2,0,0,0,1
 SLC9A3,P48764,solute_carrier,12,10,0,0,2,12
-TDO2,P48775,enzyme_other,80,76,0,0,4,18
+TDO2,P48775,oxidoreductase,80,76,0,0,4,18
 ADGRE5,P48960,gpcr,3,0,0,0,3,2
 POLD2,P49005,,1,1,0,0,0,1
 HCAR3,P49019,gpcr,20,3,10,2,5,8
@@ -2290,7 +2290,7 @@ PXN,P49023,,5,4,0,0,1,0
 NR2C2,P49116,nuclear_receptor,53,48,1,1,3,38
 MAPKAPK2,P49137,protein_kinase,554,483,5,4,62,37
 NPY2R,P49146,gpcr,171,60,19,3,89,60
-ALDH9A1,P49189,enzyme_other,1,1,0,0,0,0
+ALDH9A1,P49189,oxidoreductase,1,1,0,0,0,0
 PTH2R,P49190,gpcr,4,0,0,1,3,3
 RPL34,P49207,,1,0,0,0,1,0
 CX3CR1,P49238,gpcr,20,7,0,3,10,10
@@ -2300,8 +2300,8 @@ SLC11A1,P49279,solute_carrier,1,1,0,0,0,1
 SLC11A2,P49281,solute_carrier,3,2,0,0,1,3
 MTNR1B,P49286,gpcr,93,20,19,10,44,36
 NASP,P49321,ppi_domain,2,1,0,0,1,1
-FMO5,P49326,enzyme_other,1,0,0,0,1,1
-FASN,P49327,enzyme_other,63,56,0,0,7,32
+FMO5,P49326,oxidoreductase,1,0,0,0,1,1
+FASN,P49327,oxidoreductase; lyase,63,56,0,0,7,32
 CDK8,P49336,protein_kinase,136,98,0,1,37,12
 FNTA,P49354,enzyme_other,12,10,1,0,1,2
 FNTB,P49356,enzyme_other,25,19,1,0,5,11
@@ -2310,7 +2310,7 @@ CCT3,P49368,atpase,2,1,0,0,1,0
 MRPL19,P49406,,2,0,0,0,2,0
 ARRB1,P49407,,4,1,2,0,1,0
 TUFM,P49411,enzyme_other,2,1,0,0,1,0
-ALDH7A1,P49419,enzyme_other,1,0,0,0,1,0
+ALDH7A1,P49419,oxidoreductase,1,0,0,0,1,0
 SRP9,P49458,,2,1,0,0,1,1
 PCYT1A,P49585,enzyme_other,1,1,0,0,0,0
 AARS1,P49588,enzyme_other,2,1,0,0,1,0
@@ -2329,7 +2329,7 @@ CTCF,P49711,transcription_factor,2,1,0,0,1,1
 PSMB3,P49720,protease,2,1,0,0,1,1
 PSMB2,P49721,protease,67,63,1,1,2,58
 MCM2,P49736,dna_helicase,4,1,0,0,3,0
-ACADVL,P49748,enzyme_other,2,1,0,0,1,0
+ACADVL,P49748,oxidoreductase,2,1,0,0,1,0
 ACOT2,P49753,protease,2,2,0,0,0,1
 TMED10,P49755,,2,0,0,0,2,0
 RBM25,P49756,rna_binding,2,1,0,0,1,0
@@ -2356,7 +2356,7 @@ TAF6,P49848,,1,0,0,0,1,0
 KLK7,P49862,protease,41,37,3,0,1,7
 GZMK,P49863,protease,7,4,0,0,3,0
 SULT1E1,P49888,enzyme_other,11,5,0,0,6,5
-DIO1,P49895,enzyme_other,1,1,0,0,0,0
+DIO1,P49895,oxidoreductase,1,1,0,0,0,0
 NT5C2,P49902,e3_ligase,3,3,0,0,0,0
 GMPS,P49915,enzyme_other,7,6,0,0,1,2
 LIG3,P49916,enzyme_other,4,3,0,0,1,0
@@ -2367,11 +2367,11 @@ AGTR2,P50052,gpcr,134,43,1,2,88,69
 KHK,P50053,enzyme_other,34,34,0,0,0,2
 HNMT,P50135,enzyme_other,9,8,0,0,1,2
 GNAQ,P50148,enzyme_other,4,3,0,1,0,1
-IDH3A,P50213,enzyme_other,2,0,0,0,2,0
+IDH3A,P50213,oxidoreductase,2,0,0,0,2,0
 SULT1A1,P50225,enzyme_other,8,5,0,0,3,3
 SULT1A2,P50226,enzyme_other,1,0,0,0,1,1
 MMP14,P50281,protease,206,186,1,1,18,13
-PPOX,P50336,enzyme_other,4,4,0,0,0,0
+PPOX,P50336,oxidoreductase,4,4,0,0,0,0
 NPY4R,P50391,gpcr,48,13,10,3,22,18
 GDI2,P50395,,1,0,0,0,1,0
 EMD,P50402,,1,0,0,0,1,0
@@ -2427,10 +2427,10 @@ CYP2J2,P51589,cytochrome_p450,26,15,0,0,11,1
 MECP2,P51608,,1,0,0,0,1,0
 HCFC1,P51610,ppi_domain,2,1,0,0,1,0
 IRAK1,P51617,protein_kinase,256,209,1,0,46,19
-ALDH3A2,P51648,enzyme_other,2,0,0,0,2,0
-ALDH5A1,P51649,enzyme_other,5,4,0,0,1,1
+ALDH3A2,P51648,oxidoreductase,2,0,0,0,2,0
+ALDH5A1,P51649,oxidoreductase,5,4,0,0,1,1
 GPC3,P51654,,2,0,0,0,2,0
-HSD17B4,P51659,enzyme_other,14,10,1,0,3,3
+HSD17B4,P51659,oxidoreductase; lyase,14,10,1,0,3,3
 PSMD7,P51665,protease,1,0,0,0,1,0
 UBE2D1,P51668,e3_ligase,1,1,0,0,0,1
 CCL11,P51671,secreted_ligand,1,0,0,0,1,0
@@ -2453,7 +2453,7 @@ AFF2,P51816,,1,1,0,0,0,0
 PRKX,P51817,protein_kinase,169,125,2,0,42,11
 AFF1,P51825,,2,1,0,0,1,0
 NR0B1,P51843,nuclear_receptor,17,15,1,0,1,1
-AKR1D1,P51857,enzyme_other,1,0,0,0,1,0
+AKR1D1,P51857,oxidoreductase,1,0,0,0,1,0
 HDGF,P51858,chromatin_reader; secreted_ligand,2,1,0,0,1,0
 CASP5,P51878,protease,23,18,0,0,5,1
 CCNH,P51946,kinase_regulatory_subunit,35,31,0,0,4,4
@@ -2464,7 +2464,7 @@ NEK4,P51957,protein_kinase,112,87,0,0,25,8
 UBE2E1,P51965,e3_ligase,3,2,0,0,1,1
 HNRNPA3,P51991,rna_binding,1,0,0,0,1,0
 FUT6,P51993,enzyme_other,5,4,0,0,1,0
-PGD,P52209,enzyme_other,10,7,0,0,3,1
+PGD,P52209,oxidoreductase,10,7,0,0,3,1
 HNRNPM,P52272,rna_binding,3,2,0,0,1,2
 KPNA2,P52292,,4,2,0,0,2,1
 KPNA1,P52294,,1,1,0,0,0,0
@@ -2488,7 +2488,7 @@ HK3,P52790,enzyme_other,1,0,1,0,0,0
 EFNB2,P52799,receptor_ectodomain; ppi_domain,0,0,0,0,0,0
 MRPL12,P52815,,2,0,0,0,2,0
 THOP1,P52888,protease,3,2,0,0,1,0
-AKR1C2,P52895,enzyme_other,45,43,0,0,2,9
+AKR1C2,P52895,oxidoreductase,45,43,0,0,2,9
 CAPZA1,P52907,,3,1,0,0,2,1
 ART1,P52961,adp_ribosyltransferase,1,1,0,0,0,0
 SLC25A1,P53007,solute_carrier,2,1,0,0,1,0
@@ -2501,7 +2501,7 @@ COL4A4,P53420,,0,0,0,0,0,0
 FOSB,P53539,transcription_factor,1,1,0,0,0,1
 METAP1,P53582,protease,29,27,0,1,1,1
 SUCLG1,P53597,enzyme_other,1,0,0,0,1,0
-MVD,P53602,enzyme_other,2,1,0,0,1,0
+MVD,P53602,lyase,2,1,0,0,1,0
 PGGT1B,P53609,enzyme_other,7,6,0,0,1,0
 COPB1,P53618,,3,1,0,0,2,1
 COPA,P53621,ppi_domain; secreted_ligand,1,0,0,0,1,0
@@ -2509,7 +2509,7 @@ CTSC,P53634,protease,76,66,2,5,3,1
 LIMK1,P53667,protein_kinase; ppi_domain,193,145,0,0,48,17
 LIMK2,P53671,protein_kinase; ppi_domain,113,77,0,0,36,9
 AP2S1,P53680,,1,0,0,0,1,0
-HCCS,P53701,enzyme_other,1,0,0,0,1,0
+HCCS,P53701,lyase,1,0,0,0,1,0
 MAPK12,P53778,protein_kinase,313,258,3,0,52,23
 MAPK10,P53779,protein_kinase,480,414,2,0,64,38
 PLAAT3,P53816,enzyme_other,1,1,0,0,0,1
@@ -2550,7 +2550,7 @@ PRRX1,P54821,transcription_factor,1,1,0,0,0,0
 PTPN5,P54829,protein_phosphatase,27,26,1,0,0,3
 GYS2,P54840,enzyme_other,4,3,1,0,0,1
 UGT2B15,P54855,enzyme_other,22,4,0,0,18,17
-ALDH18A1,P54886,enzyme_other,2,0,0,0,2,0
+ALDH18A1,P54886,oxidoreductase,2,0,0,0,2,0
 NAPA,P54920,,1,0,0,0,1,0
 SLC12A2,P55011,solute_carrier,9,7,0,0,2,7
 SLC12A3,P55017,solute_carrier,3,0,1,0,2,2
@@ -2560,7 +2560,7 @@ CSE1L,P55060,,2,1,0,0,1,1
 TMBIM6,P55061,autophagy,2,0,0,0,2,0
 AQP5,P55064,,1,1,0,0,0,1
 VCP,P55072,autophagy; atpase,28,27,0,0,1,2
-DIO3,P55073,enzyme_other,1,1,0,0,0,0
+DIO3,P55073,oxidoreductase,1,1,0,0,0,0
 MFAP1,P55081,,1,0,0,0,1,0
 HADHB,P55084,enzyme_other,2,0,0,0,2,0
 F2RL1,P55085,gpcr,35,13,7,10,5,10
@@ -2578,7 +2578,7 @@ ADAR,P55265,rna_binding; enzyme_other,2,0,0,0,2,0
 SEC13,P55735,ppi_domain,1,0,0,0,1,0
 SNU13,P55769,,2,1,0,0,1,1
 NPEPPS,P55786,protease,7,4,0,0,3,3
-GFER,P55789,enzyme_other,3,2,0,0,1,2
+GFER,P55789,oxidoreductase,3,2,0,0,1,2
 HNRNPH2,P55795,rna_binding,1,0,0,0,1,0
 EIF3B,P55884,ppi_domain; rna_binding,1,0,0,0,1,0
 FCGRT,P55899,receptor_ectodomain,3,3,0,0,0,0
@@ -2601,7 +2601,7 @@ RP1,P56715,,1,0,0,0,1,0
 PRSS12,P56730,protease,1,1,0,0,0,0
 BACE1,P56817,protease,666,624,0,1,41,133
 CLDN18,P56856,,1,0,0,0,1,1
-HSD17B7,P56937,enzyme_other,3,3,0,0,0,3
+HSD17B7,P56937,oxidoreductase,3,3,0,0,0,3
 HUNK,P57058,protein_kinase,41,23,0,0,18,1
 SIK1,P57059,protein_kinase,156,116,1,0,39,10
 UBASH3A,P57075,protein_phosphatase; ppi_domain,1,1,0,0,0,0
@@ -2612,7 +2612,7 @@ PCBP3,P57721,rna_binding,1,0,0,0,1,0
 GSDMD,P57764,,2,2,0,0,0,2
 RGS8,P57771,,8,2,5,0,1,3
 KCNK10,P57789,ion_channel,9,3,4,1,1,4
-LOXL3,P58215,enzyme_other,7,7,0,0,0,3
+LOXL3,P58215,oxidoreductase,7,7,0,0,0,3
 ANTXR2,P58335,receptor_ectodomain,3,3,0,0,0,3
 ADAMTS12,P58397,protease,1,0,0,0,1,1
 MTPN,P58546,ppi_domain,1,0,0,0,1,0
@@ -2633,7 +2633,7 @@ LILRA4,P59901,receptor_ectodomain,1,0,0,0,1,1
 ARPC4,P59998,,2,1,0,0,1,1
 CD81,P60033,receptor_ectodomain,3,1,0,0,2,1
 SEC61G,P60059,,1,0,0,0,1,0
-TPI1,P60174,enzyme_other,11,9,0,0,2,0
+TPI1,P60174,lyase,11,9,0,0,2,0
 EIF3E,P60228,,2,1,0,0,1,1
 SEC61B,P60468,,1,0,0,0,1,0
 PTEN,P60484,protein_phosphatase; ppi_domain,7,4,0,0,3,1
@@ -2814,7 +2814,7 @@ SLC35A1,P78382,solute_carrier,1,0,0,0,1,0
 KRT83,P78385,,1,0,0,0,1,0
 KRT85,P78386,,1,0,0,0,1,0
 RAE1,P78406,ppi_domain,1,0,0,0,1,0
-GSTO1,P78417,enzyme_other,27,18,0,0,9,6
+GSTO1,P78417,oxidoreductase,27,18,0,0,9,6
 CX3CL1,P78423,secreted_ligand,0,0,0,0,0,0
 JAG1,P78504,secreted_ligand,1,0,0,0,1,0
 KCNJ10,P78508,ion_channel,13,10,1,0,2,8
@@ -2827,7 +2827,7 @@ HLA-DRB3,P79483,receptor_ectodomain,1,0,0,0,1,1
 CCL7,P80098,secreted_ligand,2,1,0,0,1,1
 MAP3K9,P80192,protein_kinase; ppi_domain,254,211,2,0,41,19
 NUCB2,P80303,small_gtpase,1,0,0,0,1,0
-HSD11B2,P80365,enzyme_other,102,99,0,0,3,41
+HSD11B2,P80365,oxidoreductase,102,99,0,0,3,41
 DLK1,P80370,,42,28,0,0,14,11
 ABAT,P80404,enzyme_other,21,16,2,1,2,0
 HAMP,P81172,secreted_ligand,5,5,0,0,0,5
@@ -2876,7 +2876,7 @@ HSF1,Q00613,transcription_factor,17,9,5,0,3,7
 NFKB2,Q00653,ppi_domain; transcription_factor,4,3,0,0,1,0
 FKBP3,Q00688,enzyme_other,6,3,0,0,3,3
 REEP5,Q00765,,1,0,0,0,1,0
-SORD,Q00796,enzyme_other,9,8,0,0,1,0
+SORD,Q00796,oxidoreductase,9,8,0,0,1,0
 HNRNPU,Q00839,,3,1,0,0,2,1
 CACNA1B,Q00975,ion_channel,77,59,1,2,15,24
 MDM2,Q00987,ppi_domain; e3_ligase,211,156,2,1,52,45
@@ -2902,7 +2902,7 @@ SLC7A5,Q01650,solute_carrier,18,11,0,4,3,10
 CACNA1D,Q01668,ion_channel,10,6,1,0,3,4
 MC2R,Q01718,gpcr,8,2,2,0,4,5
 MC1R,Q01726,gpcr,124,30,39,12,43,41
-FMO1,Q01740,enzyme_other,1,0,0,0,1,1
+FMO1,Q01740,oxidoreductase,1,0,0,0,1,1
 EXOSC10,Q01780,nuclease,1,0,0,0,1,0
 PFKP,Q01813,enzyme_other,3,1,1,0,1,0
 EWSR1,Q01844,rna_binding,4,1,0,0,3,1
@@ -2913,10 +2913,10 @@ PLCB3,Q01970,enzyme_other,2,1,0,0,1,0
 ROR1,Q01973,protein_kinase; receptor_ectodomain,6,3,0,0,3,0
 ROR2,Q01974,protein_kinase; receptor_ectodomain,3,1,1,0,1,0
 NAAA,Q02083,enzyme_other,25,24,0,0,1,8
-DHODH,Q02127,enzyme_other,152,146,0,0,6,26
+DHODH,Q02127,oxidoreductase,152,146,0,0,6,26
 PRKCE,Q02156,protein_kinase,298,224,2,2,70,26
 RHD,Q02161,,0,0,0,0,0,0
-OGDH,Q02218,enzyme_other,2,1,0,0,1,0
+OGDH,Q02218,oxidoreductase,2,1,0,0,1,0
 TNFRSF17,Q02223,receptor_ectodomain,1,0,0,0,1,1
 CENPE,Q02224,atpase,23,21,0,0,2,6
 KIF23,Q02241,atpase,12,12,0,0,0,4
@@ -2930,14 +2930,14 @@ MAP2K1,Q02750,protein_kinase,607,542,3,4,58,53
 TEK,Q02763,protein_kinase; receptor_ectodomain,524,466,0,0,58,38
 MAP3K10,Q02779,protein_kinase; ppi_domain,122,93,0,0,29,9
 FKBP4,Q02790,ppi_domain; enzyme_other,24,8,0,0,16,7
-PLOD1,Q02809,enzyme_other,1,1,0,0,0,0
+PLOD1,Q02809,oxidoreductase,1,1,0,0,0,0
 RPL6,Q02878,,1,0,0,0,1,0
 TOP2B,Q02880,topoisomerase,56,41,0,0,15,7
 CYP4A11,Q02928,cytochrome_p450,11,4,1,0,6,4
 AKAP12,Q02952,,1,0,0,0,1,0
 PAX2,Q02962,transcription_factor,2,1,0,0,1,1
 SLC25A11,Q02978,solute_carrier,1,0,0,0,1,0
-GSTM4,Q03013,enzyme_other,1,0,0,0,1,1
+GSTM4,Q03013,lyase,1,0,0,0,1,1
 MLLT1,Q03111,chromatin_reader,21,12,0,0,9,2
 MECOM,Q03112,epigenetic_writer; transcription_factor,1,0,0,0,1,0
 GNA12,Q03113,,1,1,0,0,0,1
@@ -2945,7 +2945,7 @@ CAV1,Q03135,,1,1,0,0,0,0
 KMT2A,Q03164,epigenetic_writer; epigenetic_reader,91,80,0,0,11,57
 PPARD,Q03181,nuclear_receptor,356,27,264,23,42,103
 LMNB2,Q03252,,2,0,0,0,2,0
-PTS,Q03393,enzyme_other,1,1,0,0,0,0
+PTS,Q03393,lyase,1,1,0,0,0,0
 PLAUR,Q03405,,17,7,5,1,4,7
 PTH1R,Q03431,gpcr,22,5,11,2,4,9
 TAP1,Q03518,abc_transporter,2,0,0,0,2,0
@@ -2959,9 +2959,9 @@ ATP7A,Q04656,enzyme_other,2,2,0,0,0,0
 NOTCH2,Q04721,receptor_ectodomain; ppi_domain,2,1,0,0,1,1
 HGFAC,Q04756,protease,9,9,0,0,0,2
 PRKCQ,Q04759,protein_kinase,325,270,0,0,55,19
-GLO1,Q04760,enzyme_other,31,27,0,1,3,3
+GLO1,Q04760,lyase,31,27,0,1,3,3
 ACVR1,Q04771,protein_kinase; receptor_ectodomain,182,140,1,0,41,15
-AKR1C1,Q04828,enzyme_other,35,33,0,0,2,5
+AKR1C1,Q04828,oxidoreductase,35,33,0,0,2,5
 SSBP1,Q04837,,1,0,0,0,1,0
 CHRNE,Q04844,ion_channel,10,10,0,0,0,4
 REL,Q04864,transcription_factor,2,1,0,0,1,0
@@ -2971,7 +2971,7 @@ PLP2,Q04941,,1,0,0,0,1,0
 UBE3A,Q05086,protease; e3_ligase,1,0,0,0,1,0
 DNM1,Q05193,atpase,8,6,1,0,1,4
 PTPN12,Q05209,protein_phosphatase,16,16,0,0,0,2
-GAD2,Q05329,enzyme_other,2,1,0,0,1,1
+GAD2,Q05329,lyase,2,1,0,0,1,1
 PTK2,Q05397,protein_kinase; protein_phosphatase,513,454,1,0,58,32
 LIPE,Q05469,enzyme_other,18,17,0,0,1,3
 PRKCZ,Q05513,protein_kinase,243,215,2,0,26,23
@@ -2991,7 +2991,7 @@ BTK,Q06187,protein_kinase; ppi_domain,979,879,3,7,90,65
 PPAT,Q06203,enzyme_other,1,0,0,0,1,0
 GFPT1,Q06210,enzyme_other,3,1,0,0,2,0
 EXOSC9,Q06265,nuclease,2,1,0,0,1,1
-AOX1,Q06278,enzyme_other,36,14,0,0,22,22
+AOX1,Q06278,oxidoreductase,36,14,0,0,22,22
 PSME1,Q06323,protease,3,1,0,0,2,1
 RBPJ,Q06330,transcription_factor,5,1,2,0,2,1
 TYRO3,Q06418,protein_kinase; receptor_ectodomain,287,242,1,0,44,23
@@ -3000,7 +3000,7 @@ SULT2A1,Q06520,enzyme_other,6,3,0,0,3,4
 RAD51,Q06609,enzyme_other,26,17,1,0,8,3
 LTB,Q06643,secreted_ligand,1,1,0,0,0,1
 PAX8,Q06710,transcription_factor,1,1,0,0,0,0
-PRDX1,Q06830,enzyme_other,11,4,1,0,6,1
+PRDX1,Q06830,oxidoreductase,11,4,1,0,6,1
 CHRND,Q07001,ion_channel,2,1,0,0,1,2
 CDK18,Q07002,protein_kinase,70,47,0,0,23,5
 TNFRSF9,Q07011,receptor_ectodomain,2,0,1,0,1,1
@@ -3027,23 +3027,23 @@ FOXM1,Q08050,transcription_factor,6,4,0,0,2,1
 TGM3,Q08188,enzyme_other,11,10,1,0,0,2
 PPP3CA,Q08209,protein_phosphatase,12,11,0,0,1,1
 DHX9,Q08211,dna_helicase; rna_binding,4,3,0,0,1,0
-CRYZ,Q08257,enzyme_other,5,1,0,0,4,1
+CRYZ,Q08257,oxidoreductase,5,1,0,0,4,1
 CACNB2,Q08289,ion_channel; ppi_domain,1,1,0,0,0,0
 DDR1,Q08345,protein_kinase; receptor_ectodomain,259,202,2,0,55,14
 SLC20A2,Q08357,solute_carrier,1,1,0,0,0,1
 GOLGA3,Q08378,,1,0,0,0,1,0
 GOLGA2,Q08379,,1,0,0,0,1,0
 LGALS3BP,Q08380,ppi_domain,1,0,0,0,1,0
-LOXL1,Q08397,enzyme_other,2,2,0,0,0,0
+LOXL1,Q08397,oxidoreductase,2,2,0,0,0,0
 MFGE8,Q08431,protein_aggregation,0,0,0,0,0,0
-ADCY2,Q08462,enzyme_other,9,5,3,1,0,2
+ADCY2,Q08462,lyase,9,5,3,1,0,2
 CYP4F3,Q08477,cytochrome_p450,6,1,0,0,5,5
 PDE4C,Q08493,phosphodiesterase,57,54,0,0,3,6
 PDE4D,Q08499,phosphodiesterase,302,260,1,1,40,3
 DSC1,Q08554,,1,1,0,0,0,1
 CD47,Q08722,receptor_ectodomain,6,3,1,0,2,0
 PPID,Q08752,ppi_domain; enzyme_other,10,8,0,0,2,3
-ADCY1,Q08828,enzyme_other,13,9,3,1,0,4
+ADCY1,Q08828,lyase,13,9,3,1,0,4
 ITK,Q08881,protein_kinase; ppi_domain,399,345,2,0,52,29
 SSRP1,Q08945,,3,2,0,0,1,0
 VAC14,Q08AM6,ppi_domain,1,0,0,0,1,0
@@ -3086,7 +3086,7 @@ TBL3,Q12788,ppi_domain,1,0,0,0,1,0
 GTF3C1,Q12789,,1,1,0,0,0,1
 KCNMA1,Q12791,ion_channel,28,9,10,0,9,12
 HYAL1,Q12794,enzyme_other,4,4,0,0,0,0
-ASPH,Q12797,ppi_domain; enzyme_other,5,4,0,0,1,0
+ASPH,Q12797,ppi_domain; oxidoreductase,5,4,0,0,1,0
 KCNH2,Q12809,ion_channel,3562,3069,7,20,466,1408
 SMARCB1,Q12824,,2,1,0,0,1,1
 BPTF,Q12830,epigenetic_reader,61,19,0,0,42,28
@@ -3099,7 +3099,7 @@ MERTK,Q12866,protein_kinase; receptor_ectodomain,300,248,0,0,52,29
 CHD3,Q12873,dna_helicase; chromatin_reader,1,0,0,0,1,0
 SF3A3,Q12874,,3,1,0,0,2,1
 GRIN2A,Q12879,ion_channel; ppi_domain,26,12,5,0,9,14
-DPYD,Q12882,enzyme_other,2,1,0,0,1,1
+DPYD,Q12882,oxidoreductase,2,1,0,0,1,1
 FAP,Q12884,protease,84,71,1,5,7,12
 TP53BP1,Q12888,chromatin_reader,14,8,0,0,6,3
 AIMP1,Q12904,secreted_ligand,2,0,0,0,2,0
@@ -3143,7 +3143,7 @@ TARDBP,Q13148,rna_binding,7,5,0,0,2,1
 HNRNPA0,Q13151,rna_binding,1,0,0,0,1,0
 PAK1,Q13153,protein_kinase,237,190,1,1,45,16
 AIMP2,Q13155,,5,4,0,0,1,2
-PRDX4,Q13162,enzyme_other,5,3,0,0,2,0
+PRDX4,Q13162,oxidoreductase,5,3,0,0,2,0
 MAP2K5,Q13163,protein_kinase,119,84,1,2,32,10
 MAPK7,Q13164,protein_kinase,124,91,3,1,29,15
 PAK2,Q13177,protein_kinase,267,224,2,0,41,26
@@ -3164,11 +3164,11 @@ PTGDR,Q13258,gpcr,96,47,6,1,42,40
 TRIM28,Q13263,epigenetic_reader; e3_ligase,12,4,0,0,8,3
 G3BP1,Q13283,dna_helicase; nuclease; rna_binding,1,0,0,0,1,0
 NR5A1,Q13285,nuclear_receptor,26,16,4,2,4,7
-KCNAB2,Q13303,enzyme_other,1,1,0,0,0,1
+KCNAB2,Q13303,oxidoreductase,1,1,0,0,0,1
 GPR17,Q13304,gpcr,16,5,1,5,5,4
 SKP2,Q13309,e3_ligase,5,3,0,0,2,2
 PABPC4,Q13310,rna_binding,5,3,0,0,2,3
-ATM,Q13315,protein_kinase; lipid_kinase,125,104,9,1,11,13
+ATM,Q13315,protein_kinase,125,104,9,1,11,13
 GRB10,Q13322,ppi_domain,3,1,0,0,2,1
 CRHR2,Q13324,gpcr,26,10,1,1,14,7
 MTA1,Q13330,ppi_domain,1,1,0,0,0,1
@@ -3344,10 +3344,10 @@ GANAB,Q14697,enzyme_other,6,5,0,0,1,1
 RFTN1,Q14699,,1,0,0,0,1,0
 MBTPS1,Q14703,protease,3,2,0,0,1,1
 KCNB1,Q14721,ion_channel,8,5,2,0,1,3
-KCNAB1,Q14722,enzyme_other,1,0,1,0,0,0
+KCNAB1,Q14722,oxidoreductase,1,0,1,0,0,0
 SLC75A1,Q14728,,1,0,0,0,1,0
 PPP2R5D,Q14738,ppi_domain,1,0,0,0,1,0
-LBR,Q14739,chromatin_reader; enzyme_other,1,0,0,0,1,0
+LBR,Q14739,chromatin_reader; oxidoreductase,1,0,0,0,1,0
 COG2,Q14746,,1,0,0,0,1,0
 GNMT,Q14749,enzyme_other,5,4,0,0,1,2
 PTPRCAP,Q14761,,4,4,0,0,0,1
@@ -3361,7 +3361,7 @@ GRM4,Q14833,gpcr,148,28,39,19,62,62
 CHD4,Q14839,dna_helicase; chromatin_reader,5,3,0,0,2,0
 LASP1,Q14847,ppi_domain,1,0,0,0,1,0
 STARD3,Q14849,,1,1,0,0,0,1
-PTGR1,Q14914,enzyme_other,2,0,0,0,2,0
+PTGR1,Q14914,oxidoreductase,2,0,0,0,2,0
 SLC17A1,Q14916,solute_carrier,1,1,0,0,0,1
 SLC9A5,Q14940,solute_carrier,7,5,0,0,2,6
 GPNMB,Q14956,,0,0,0,0,0,0
@@ -3399,7 +3399,7 @@ POLD3,Q15054,,1,0,0,0,1,0
 EIF4H,Q15056,rna_binding,5,4,0,0,1,0
 KIF14,Q15058,atpase,1,1,0,0,0,1
 BRD3,Q15059,epigenetic_reader,191,95,0,1,95,5
-ACOX1,Q15067,enzyme_other,3,2,0,0,1,0
+ACOX1,Q15067,oxidoreductase,3,2,0,0,1,0
 OXA1L,Q15070,,1,0,0,0,1,0
 EEA1,Q15075,,4,3,0,0,1,1
 P2RY6,Q15077,gpcr,49,16,23,6,4,20
@@ -3441,7 +3441,7 @@ RHEB,Q15382,enzyme_other,3,2,0,0,1,0
 UBE3C,Q15386,protease; e3_ligase,1,0,0,0,1,0
 ANGPT1,Q15389,,1,0,0,0,1,0
 P2RY14,Q15391,gpcr,43,23,8,1,11,17
-DHCR24,Q15392,enzyme_other,6,4,0,0,2,3
+DHCR24,Q15392,oxidoreductase,6,4,0,0,2,3
 SF3B3,Q15393,,9,3,1,0,5,0
 TLR1,Q15399,receptor_ectodomain,6,1,4,0,1,4
 RSU1,Q15404,,1,0,0,0,1,0
@@ -3491,7 +3491,7 @@ CHI3L2,Q15782,,1,0,0,0,1,1
 TOMM34,Q15785,ppi_domain,2,1,0,0,1,1
 NCOA1,Q15788,histone_acetyltransferase,12,8,4,0,0,4
 SMAD2,Q15796,transcription_factor,11,10,0,0,1,1
-MSMO1,Q15800,enzyme_other,1,0,0,0,1,0
+MSMO1,Q15800,oxidoreductase,1,0,0,0,1,0
 ITSN1,Q15811,ppi_domain,2,2,0,0,0,0
 STK11,Q15831,protein_kinase; autophagy,163,129,1,0,33,19
 GRK1,Q15835,protein_kinase,87,60,1,0,26,1
@@ -3504,7 +3504,7 @@ EZH2,Q15910,epigenetic_writer,198,188,2,0,8,2
 ZYX,Q15942,,2,0,0,0,2,0
 SEPTIN7,Q16181,,1,0,0,0,1,0
 ADRM1,Q16186,protease,4,0,0,0,4,1
-ENOX2,Q16206,rna_binding; enzyme_other,1,1,0,0,0,1
+ENOX2,Q16206,rna_binding; oxidoreductase,1,1,0,0,0,1
 NFE2L2,Q16236,transcription_factor,107,26,59,15,7,28
 NTRK3,Q16288,protein_kinase; receptor_ectodomain,272,221,2,0,49,13
 KCNA10,Q16322,ion_channel,2,1,0,0,1,2
@@ -3536,7 +3536,7 @@ RBBP7,Q16576,ppi_domain,2,1,0,0,1,1
 C3AR1,Q16581,gpcr,16,3,1,8,4,7
 MAP3K11,Q16584,protein_kinase; ppi_domain,174,138,2,0,34,21
 TAF9,Q16594,,1,1,0,0,0,1
-FXN,Q16595,enzyme_other,3,2,0,1,0,0
+FXN,Q16595,oxidoreductase,3,2,0,1,0,0
 CALCRL,Q16602,gpcr,70,49,0,1,20,20
 BAK1,Q16611,ppi_domain,1,0,1,0,0,1
 AANAT,Q16613,enzyme_other,3,2,0,0,1,2
@@ -3548,7 +3548,7 @@ TAFAZZIN,Q16635,enzyme_other,2,2,0,0,0,0
 SMN1,Q16637,chromatin_reader,14,0,7,3,4,2
 DBN1,Q16643,,1,0,0,0,1,0
 MAPKAPK3,Q16644,protein_kinase,172,143,2,1,26,21
-PTGIS,Q16647,enzyme_other,11,9,0,0,2,5
+PTGIS,Q16647,lyase,11,9,0,0,2,5
 PRSS8,Q16651,protease,4,2,0,0,2,0
 PDK4,Q16654,protein_kinase,47,38,0,0,9,1
 FSCN1,Q16658,,6,5,0,0,1,4
@@ -3557,7 +3557,7 @@ HIF1A,Q16665,ppi_domain; transcription_factor,93,67,9,3,14,38
 CYP1B1,Q16678,cytochrome_p450,63,50,1,0,12,1
 DUSP5,Q16690,protein_phosphatase,4,4,0,0,0,0
 CYP2A13,Q16696,cytochrome_p450,6,5,0,0,1,0
-DECR1,Q16698,enzyme_other,1,0,0,0,1,0
+DECR1,Q16698,oxidoreductase,1,0,0,0,1,0
 MAN2A1,Q16706,enzyme_other,2,2,0,0,0,0
 NDUFA5,Q16718,,1,0,0,0,1,0
 KYNU,Q16719,enzyme_other,8,5,0,0,3,0
@@ -3568,11 +3568,11 @@ TST,Q16762,enzyme_other,5,4,0,0,1,0
 UBE2S,Q16763,e3_ligase,1,1,0,0,0,0
 QPCT,Q16769,enzyme_other,53,47,0,0,6,15
 GSTA3,Q16772,enzyme_other,1,0,0,0,1,1
-KYAT1,Q16773,enzyme_other,10,8,0,0,2,2
+KYAT1,Q16773,lyase,10,8,0,0,2,2
 GUK1,Q16774,enzyme_other,2,0,0,0,2,0
 HAGH,Q16775,enzyme_other,2,2,0,0,0,0
-CA9,Q16790,enzyme_other,524,499,6,1,18,6
-ME3,Q16798,enzyme_other,2,1,0,1,0,0
+CA9,Q16790,lyase,524,499,6,1,18,6
+ME3,Q16798,oxidoreductase,2,1,0,1,0,0
 PHKG1,Q16816,protein_kinase,134,100,0,0,34,8
 MEP1A,Q16819,protease,2,2,0,0,0,1
 MEP1B,Q16820,protease,2,2,0,0,0,0
@@ -3582,16 +3582,16 @@ PTPRO,Q16827,protein_phosphatase; receptor_ectodomain,5,5,0,0,0,0
 DUSP6,Q16828,protein_phosphatase,13,13,0,0,0,1
 UPP1,Q16831,enzyme_other,6,5,0,0,1,1
 DDR2,Q16832,protein_kinase; receptor_ectodomain,243,188,1,0,54,25
-HADH,Q16836,enzyme_other,1,0,0,0,1,0
+HADH,Q16836,oxidoreductase,1,0,0,0,1,0
 CYP51A1,Q16850,cytochrome_p450,13,9,0,0,4,2
 UGP2,Q16851,enzyme_other,1,0,0,0,1,0
-AOC3,Q16853,enzyme_other,62,54,0,0,8,22
+AOC3,Q16853,oxidoreductase,62,54,0,0,8,22
 DGUOK,Q16854,enzyme_other,1,1,0,0,0,0
-LTC4S,Q16873,enzyme_other,16,14,0,0,2,5
+LTC4S,Q16873,lyase,16,14,0,0,2,5
 PFKFB3,Q16875,enzyme_other,11,10,0,1,0,0
 PFKFB4,Q16877,enzyme_other,4,4,0,0,0,0
 UGT8,Q16880,enzyme_other,1,1,0,0,0,1
-TXNRD1,Q16881,enzyme_other,27,24,0,0,3,10
+TXNRD1,Q16881,oxidoreductase,27,24,0,0,3,10
 IMMT,Q16891,,2,0,0,0,2,0
 LY6K,Q17RY6,,1,1,0,0,0,0
 HNRNPUL2,Q1KMD3,,1,0,0,0,1,0
@@ -3613,7 +3613,7 @@ MYLK3,Q32MK0,protein_kinase,75,48,0,0,27,7
 LRRFIP1,Q32MZ4,transcription_factor,2,0,0,0,2,0
 SLC10A6,Q3KNW5,solute_carrier,1,1,0,0,0,1
 CHD9,Q3L8U1,dna_helicase; chromatin_reader,1,1,0,0,0,0
-TKFC,Q3LXA3,enzyme_other,1,0,0,0,1,0
+TKFC,Q3LXA3,lyase,1,0,0,0,1,0
 LSM12,Q3MHD2,,2,0,0,0,2,0
 ADCK5,Q3MIX3,protein_kinase,2,1,0,0,1,0
 PLA2G4E,Q3MJ16,enzyme_other,1,1,0,0,0,0
@@ -3641,7 +3641,7 @@ GPAT3,Q53EU6,enzyme_other,1,1,0,0,0,1
 KLHL12,Q53G59,ppi_domain; e3_ligase,2,1,0,0,1,0
 SLC44A4,Q53GD3,solute_carrier,0,0,0,0,0,0
 PARP10,Q53GL7,adp_ribosyltransferase,43,40,0,0,3,5
-HSD17B12,Q53GQ0,enzyme_other,6,4,0,0,2,2
+HSD17B12,Q53GQ0,oxidoreductase,6,4,0,0,2,2
 USP39,Q53GS9,dub,3,0,0,0,3,0
 AGK,Q53H12,lipid_kinase,9,6,0,0,3,6
 SETMAR,Q53H47,nuclease; epigenetic_writer,1,1,0,0,0,1
@@ -3724,7 +3724,7 @@ RIF1,Q5UIP0,,2,1,0,0,1,1
 ABHD17B,Q5VST6,enzyme_other,3,3,0,0,0,2
 CDC42BPA,Q5VT25,protein_kinase,163,121,0,0,42,8
 RPRD2,Q5VT52,,1,1,0,0,0,1
-MTARC1,Q5VT66,enzyme_other,5,0,1,0,4,3
+MTARC1,Q5VT66,oxidoreductase,5,0,1,0,4,3
 HHAT,Q5VTY9,enzyme_other,4,4,0,0,0,2
 AGBL4,Q5VU57,protease,1,1,0,0,0,0
 OTUD1,Q5VV17,dub,3,3,0,0,0,0
@@ -3780,10 +3780,10 @@ SLC8B1,Q6J4K2,solute_carrier,1,1,0,0,0,1
 RCSD1,Q6JBY9,,1,0,0,0,1,0
 ACAD10,Q6JQN1,,3,1,0,0,2,0
 PDE12,Q6L8Q7,nuclease,4,3,0,0,1,2
-TET2,Q6N021,enzyme_other,8,6,0,0,2,2
+TET2,Q6N021,oxidoreductase,8,6,0,0,2,2
 ZNF280D,Q6N043,transcription_factor,1,0,0,0,1,1
 NAA16,Q6N069,ppi_domain,0,0,0,0,0,0
-ALKBH2,Q6NS38,enzyme_other,6,6,0,0,0,0
+ALKBH2,Q6NS38,oxidoreductase,6,6,0,0,0,0
 PWWP2B,Q6NUJ5,chromatin_reader,1,1,0,0,0,0
 GPR153,Q6NV75,gpcr,2,0,0,0,2,2
 HIBCH,Q6NVY1,enzyme_other,1,0,0,0,1,0
@@ -3804,9 +3804,9 @@ PRPF8,Q6P2Q9,nuclease,2,1,0,0,1,0
 NEK5,Q6P3R8,protein_kinase,61,41,0,0,20,2
 POFUT3,Q6P4F1,enzyme_other,1,1,0,0,0,0
 NFRKB,Q6P4R8,,1,1,0,0,0,0
-FAHD1,Q6P587,enzyme_other,1,1,0,0,0,0
+FAHD1,Q6P587,lyase,1,1,0,0,0,0
 PKN3,Q6P5Z2,protein_kinase,17,14,0,0,3,1
-ALKBH5,Q6P6C2,enzyme_other,17,17,0,0,0,0
+ALKBH5,Q6P6C2,oxidoreductase,17,17,0,0,0,0
 NOTUM,Q6P988,enzyme_other,16,16,0,0,0,6
 SLC27A1,Q6PCB7,enzyme_other,4,2,0,0,2,2
 FBXL19,Q6PCT2,e3_ligase,1,1,0,0,0,1
@@ -3822,7 +3822,7 @@ DCLRE1A,Q6PJP8,nuclease,3,3,0,0,0,0
 TXNDC11,Q6PKC3,,1,0,1,0,0,1
 LARP1,Q6PKG0,,1,0,0,0,1,0
 ATAD2,Q6PL18,epigenetic_reader; enzyme_other,70,29,0,0,41,10
-PAOX,Q6QHF9,enzyme_other,8,7,0,0,1,3
+PAOX,Q6QHF9,oxidoreductase,8,7,0,0,1,3
 ADGRD1,Q6QNK2,gpcr,2,0,0,0,2,2
 RICTOR,Q6R327,,3,1,0,0,2,0
 USP17L2,Q6R6M4,dub,2,2,0,0,0,1
@@ -3852,10 +3852,10 @@ NPSR1,Q6W5P4,gpcr,25,20,0,1,4,3
 NAPRT,Q6XQN6,enzyme_other,2,1,0,0,1,0
 DSTYK,Q6XUX3,protein_kinase,57,42,1,0,14,1
 DNMBP,Q6XZF7,ppi_domain; small_gtpase,1,0,0,0,1,0
-HACD2,Q6Y1H2,enzyme_other,1,0,0,0,1,0
+HACD2,Q6Y1H2,lyase,1,0,0,0,1,0
 GIGYF2,Q6Y7W6,,2,1,0,0,1,0
-HSDL2,Q6YN16,enzyme_other,1,0,0,0,1,0
-KYAT3,Q6YP21,enzyme_other,4,2,0,0,2,0
+HSDL2,Q6YN16,oxidoreductase,1,0,0,0,1,0
+KYAT3,Q6YP21,lyase,4,2,0,0,2,0
 B3GNT6,Q6ZMB0,enzyme_other,1,1,0,0,0,0
 SIGLEC15,Q6ZMC9,,1,0,0,0,1,0
 CERS6,Q6ZMG9,enzyme_other,1,1,0,0,0,0
@@ -3869,14 +3869,14 @@ MBOAT1,Q6ZNC8,enzyme_other,1,0,0,0,1,0
 ATG14,Q6ZNE5,autophagy,1,0,0,0,1,0
 DGAT2L6,Q6ZPD8,enzyme_other,1,1,0,0,0,0
 SLCO4C1,Q6ZQN7,solute_carrier,1,1,0,0,0,1
-IDO2,Q6ZQW0,enzyme_other,18,18,0,0,0,1
+IDO2,Q6ZQW0,oxidoreductase,18,18,0,0,0,1
 DNAH12,Q6ZR08,atpase,1,0,0,0,1,0
 Q6ZSR9,Q6ZSR9,,2,1,0,0,1,0
 PHLPP2,Q6ZVD8,protein_phosphatase,1,1,0,0,0,0
 KCTD8,Q6ZWB6,ppi_domain,1,0,0,0,1,0
 NEK10,Q6ZWH5,protein_kinase,27,16,0,0,11,0
 TMTC3,Q6ZXV5,ppi_domain; enzyme_other,1,0,0,0,1,0
-ACAD11,Q709F0,enzyme_other,2,1,0,0,1,0
+ACAD11,Q709F0,oxidoreductase,2,1,0,0,1,0
 USP49,Q70CQ1,dub,2,0,0,0,2,0
 USP30,Q70CQ3,dub,52,45,0,0,7,13
 USP51,Q70EK9,dub,2,0,0,0,2,0
@@ -3892,13 +3892,13 @@ ERN2,Q76MJ5,protein_kinase; nuclease,16,12,0,0,4,3
 BTN2A1,Q7KYR7,,1,0,0,0,1,0
 SND1,Q7KZF4,nuclease; chromatin_reader,7,1,0,0,6,0
 MARK2,Q7KZI7,protein_kinase,205,157,0,0,48,28
-COX15,Q7KZN9,enzyme_other,1,0,0,0,1,0
+COX15,Q7KZN9,oxidoreductase,1,0,0,0,1,0
 SV2A,Q7L0J3,solute_carrier,1,0,0,0,1,0
 BZW1,Q7L1Q6,,2,1,0,0,1,1
 DHX30,Q7L2E3,dna_helicase; rna_binding,1,1,0,0,0,0
 EIF3M,Q7L2H7,,2,1,0,0,1,1
 CYFIP1,Q7L576,,2,1,0,0,1,1
-FA2H,Q7L5A8,enzyme_other,3,2,0,0,1,0
+FA2H,Q7L5A8,oxidoreductase,3,2,0,0,1,0
 COPS6,Q7L5N1,,1,0,0,0,1,0
 DHX32,Q7L7V1,dna_helicase,1,1,0,0,0,1
 TAOK1,Q7L7X3,protein_kinase,155,121,0,0,34,17
@@ -3931,11 +3931,11 @@ DHX29,Q7Z478,dna_helicase,7,6,0,0,1,0
 ADM2,Q7Z4H4,secreted_ligand,1,1,0,0,0,0
 KIF21A,Q7Z4S6,ppi_domain; atpase,4,3,0,0,1,2
 HDGFL2,Q7Z4V5,chromatin_reader,2,0,0,0,2,0
-DCXR,Q7Z4W1,enzyme_other,2,0,0,0,2,0
+DCXR,Q7Z4W1,oxidoreductase,2,0,0,0,2,0
 BRAP,Q7Z569,e3_ligase,2,0,0,0,2,0
 WAPL,Q7Z5K2,,1,1,0,0,0,1
 IRF2BP2,Q7Z5L9,e3_ligase,1,0,0,0,1,0
-HSD17B13,Q7Z5P4,enzyme_other,19,17,0,0,2,6
+HSD17B13,Q7Z5P4,oxidoreductase,19,17,0,0,2,6
 POLN,Q7Z5Q5,enzyme_other,2,2,0,0,0,0
 BCDIN3D,Q7Z5W3,enzyme_other,17,15,0,0,2,0
 GPR142,Q7Z601,gpcr,14,0,11,0,3,5
@@ -3948,7 +3948,7 @@ PIGW,Q7Z7B1,enzyme_other,1,1,0,0,0,0
 SLFN11,Q7Z7L1,dna_helicase; nuclease,1,1,0,0,0,0
 ADGRD2,Q7Z7M1,gpcr,2,0,0,0,2,2
 NEK8,Q86SG6,protein_kinase,19,15,0,0,4,6
-SCD5,Q86SK9,enzyme_other,7,6,0,0,1,1
+SCD5,Q86SK9,oxidoreductase,7,6,0,0,1,1
 MRGPRG,Q86SM5,gpcr,2,0,0,0,2,2
 MRGPRE,Q86SM8,gpcr,2,0,0,0,2,2
 GPR149,Q86SP6,gpcr,2,0,0,0,2,2
@@ -3982,7 +3982,7 @@ KIF27,Q86VH2,atpase,1,1,0,0,0,0
 SLC47A2,Q86VL8,solute_carrier,11,9,0,0,2,9
 ZC3H18,Q86VM9,rna_binding,2,1,0,0,1,0
 CAND1,Q86VP6,,1,0,0,0,1,0
-TXNRD3,Q86VQ6,enzyme_other,1,1,0,0,0,0
+TXNRD3,Q86VQ6,oxidoreductase,1,1,0,0,0,0
 SLC22A16,Q86VW1,,1,1,0,0,0,1
 P2RY8,Q86VZ1,gpcr,2,0,0,0,2,2
 SGMS1,Q86VZ5,enzyme_other,8,7,0,0,1,2
@@ -3996,7 +3996,7 @@ CHD1L,Q86WJ1,dna_helicase,1,1,0,0,0,0
 STING1,Q86WV6,ion_channel; autophagy,97,20,44,8,25,19
 CARM1,Q86X55,epigenetic_writer,112,100,1,1,10,18
 NIT1,Q86X76,enzyme_other,1,0,0,0,1,0
-HOGA1,Q86XE5,enzyme_other,2,1,0,0,1,1
+HOGA1,Q86XE5,lyase,2,1,0,0,1,1
 FBXO11,Q86XK2,e3_ligase,2,2,0,0,0,2
 PLA2G4D,Q86XP0,enzyme_other,1,1,0,0,0,1
 DGKH,Q86XP1,ppi_domain; lipid_kinase,4,3,0,0,1,2
@@ -4022,7 +4022,7 @@ RIOX2,Q8IUF8,epigenetic_demethylase,3,3,0,0,0,1
 TRAPPC5,Q8IUR0,,1,0,0,0,1,0
 CREBRF,Q8IUR6,transcription_factor,1,0,0,0,1,0
 APOBEC3F,Q8IUX4,enzyme_other,4,4,0,0,0,4
-PHYKPL,Q8IUZ5,enzyme_other,1,0,0,0,1,0
+PHYKPL,Q8IUZ5,lyase,1,0,0,0,1,0
 PLD3,Q8IV08,nuclease,1,0,0,1,0,0
 RASGRP3,Q8IV61,small_gtpase,6,0,2,0,4,1
 VRK3,Q8IV63,protein_kinase,1,0,0,0,1,1
@@ -4043,17 +4043,17 @@ TRIM59,Q8IWR1,e3_ligase,1,0,0,0,1,0
 PHF6,Q8IWS0,,3,2,0,0,1,0
 TSLIG1,Q8IWT0,enzyme_other,1,0,0,0,1,1
 LMTK2,Q8IWU2,protein_kinase,1,0,0,0,1,0
-TPH2,Q8IWU9,enzyme_other,9,7,0,0,2,1
+TPH2,Q8IWU9,oxidoreductase,9,7,0,0,2,1
 UBR1,Q8IWV7,e3_ligase,2,0,0,0,2,0
 UBR2,Q8IWV8,e3_ligase,3,1,0,0,2,0
-ADHFE1,Q8IWW8,enzyme_other,1,0,1,0,0,0
+ADHFE1,Q8IWW8,oxidoreductase,1,0,1,0,0,0
 CHERP,Q8IWX8,,1,1,0,0,0,0
 DHX40,Q8IX18,dna_helicase,1,1,0,0,0,1
-DNAJC10,Q8IXB1,enzyme_other,2,1,0,0,1,0
+DNAJC10,Q8IXB1,oxidoreductase,2,1,0,0,1,0
 RHOT2,Q8IXI1,enzyme_other,1,0,0,0,1,0
 SIRT2,Q8IXJ6,epigenetic_deacetylase; autophagy,180,165,5,3,7,0
 FAM20C,Q8IXL6,protein_kinase,1,1,0,0,0,0
-MSRB3,Q8IXL7,enzyme_other,2,1,0,0,1,0
+MSRB3,Q8IXL7,oxidoreductase,2,1,0,0,1,0
 RIMKLA,Q8IXN7,enzyme_other,2,2,0,0,0,0
 KLHL7,Q8IXQ5,ppi_domain; e3_ligase,1,0,0,0,1,0
 PARP9,Q8IXQ6,adp_ribosyltransferase,4,2,0,0,2,1
@@ -4086,7 +4086,7 @@ CDK20,Q8IZL9,protein_kinase,6,3,0,0,3,2
 ADGRG2,Q8IZP9,gpcr,2,0,0,0,2,2
 TNS4,Q8IZW8,ppi_domain,1,0,0,0,1,0
 TAF1L,Q8IZX4,epigenetic_reader; histone_acetyltransferase,65,25,2,0,38,21
-VKORC1L1,Q8N0U8,enzyme_other,2,0,0,0,2,1
+VKORC1L1,Q8N0U8,oxidoreductase,2,0,0,0,2,1
 CYP4X1,Q8N118,cytochrome_p450,1,1,0,0,0,0
 RPTOR,Q8N122,ppi_domain,2,0,0,0,2,0
 SLC34A3,Q8N130,solute_carrier,1,1,0,0,0,1
@@ -4096,7 +4096,7 @@ CCAR2,Q8N163,,3,1,0,0,2,1
 NDUFAF2,Q8N183,,1,0,0,0,1,0
 NUP93,Q8N1F7,,2,1,0,0,1,1
 LRRC47,Q8N1G4,,1,0,0,0,1,0
-CA13,Q8N1Q1,enzyme_other,53,36,1,0,16,2
+CA13,Q8N1Q1,lyase,53,36,1,0,16,2
 SLC39A11,Q8N1S5,,1,0,0,0,1,0
 ARMC10,Q8N2F6,,1,0,0,0,1,0
 GHDC,Q8N2G8,,1,0,0,0,1,0
@@ -4108,7 +4108,7 @@ SFRP1,Q8N474,protease,6,3,0,0,3,0
 MINK1,Q8N4C8,protein_kinase,227,191,0,0,36,23
 MMGT1,Q8N4V1,,1,0,0,0,1,0
 FIBCD1,Q8N539,,1,0,0,0,1,0
-OGFOD1,Q8N543,enzyme_other,1,1,0,0,0,0
+OGFOD1,Q8N543,oxidoreductase,1,1,0,0,0,0
 DCLK2,Q8N568,protein_kinase,146,109,0,0,37,7
 OXR1,Q8N573,,2,0,0,0,2,1
 CERS5,Q8N5B7,enzyme_other,1,1,0,0,0,0
@@ -4143,8 +4143,8 @@ AFG2A,Q8NB90,atpase,2,2,0,0,0,0
 SLC43A3,Q8NBI5,,1,0,0,0,1,0
 COLGALT1,Q8NBJ5,enzyme_other,1,0,0,0,1,0
 PCSK9,Q8NBP7,protease,35,25,3,1,6,12
-HSD17B11,Q8NBQ5,enzyme_other,5,4,0,0,1,1
-TXNDC5,Q8NBS9,enzyme_other,2,1,0,0,1,0
+HSD17B11,Q8NBQ5,oxidoreductase,5,4,0,0,1,1
+TXNDC5,Q8NBS9,oxidoreductase,2,1,0,0,1,0
 ZNF436-AS1,Q8NC38,,1,0,0,0,1,0
 SERBP1,Q8NC51,,1,0,0,0,1,0
 PLA2G15,Q8NCC3,enzyme_other,3,3,0,0,0,1
@@ -4185,7 +4185,7 @@ NUDT10,Q8NFP7,enzyme_other,1,0,0,0,1,1
 SPTSSB,Q8NFR3,,1,1,0,0,0,1
 DNER,Q8NFT8,receptor_ectodomain,2,2,0,0,0,1
 IPMK,Q8NFU5,lipid_kinase,3,3,0,0,0,2
-TET1,Q8NFU7,enzyme_other,6,6,0,0,0,4
+TET1,Q8NFU7,oxidoreductase,6,6,0,0,0,4
 ABHD11,Q8NFV4,enzyme_other,5,3,0,0,2,3
 KBTBD8,Q8NFY9,ppi_domain; e3_ligase,1,0,0,0,1,0
 TRIM58,Q8NG06,e3_ligase,1,0,0,0,1,0
@@ -4249,7 +4249,7 @@ RXFP4,Q8TDU9,gpcr,15,5,2,4,4,4
 GPR151,Q8TDV0,gpcr,7,0,5,0,2,2
 GPR148,Q8TDV2,gpcr,2,0,0,0,2,2
 GPR119,Q8TDV5,gpcr,94,5,81,4,4,33
-ACMSD,Q8TDX5,enzyme_other,8,8,0,0,0,2
+ACMSD,Q8TDX5,lyase,8,8,0,0,0,2
 CSGALNACT1,Q8TDX6,enzyme_other,2,2,0,0,0,0
 NEK7,Q8TDX7,protein_kinase,154,114,0,0,40,20
 PANK1,Q8TE04,enzyme_other,1,1,0,0,0,0
@@ -4292,7 +4292,7 @@ LEO1,Q8WVC0,,1,1,0,0,0,0
 SCFD1,Q8WVM8,,1,0,0,0,1,0
 POF1B,Q8WVV4,,1,0,0,0,1,0
 HNRNPLL,Q8WVV9,rna_binding,2,1,0,0,1,1
-FAR1,Q8WVX9,enzyme_other,1,0,0,0,1,0
+FAR1,Q8WVX9,oxidoreductase,1,0,0,0,1,0
 UBLCP1,Q8WVY7,protein_phosphatase,3,3,0,0,0,0
 PCNP,Q8WW12,,1,0,0,0,1,0
 SLC44A1,Q8WWI5,solute_carrier,1,0,0,0,1,0
@@ -4339,7 +4339,7 @@ MRPS27,Q92552,,1,0,0,0,1,0
 ELMO1,Q92556,ppi_domain,1,1,0,0,0,1
 BAP1,Q92560,dub,9,9,0,0,0,1
 DCUN1D4,Q92564,,5,4,0,0,1,3
-PIK3R3,Q92569,ppi_domain; lipid_kinase,1,1,0,0,0,1
+PIK3R3,Q92569,ppi_domain,1,1,0,0,0,1
 NR4A3,Q92570,nuclear_receptor,27,18,5,1,3,18
 AP3S1,Q92572,,1,0,0,0,1,0
 UBXN4,Q92575,,1,0,0,0,1,0
@@ -4397,7 +4397,7 @@ SMARCC1,Q92922,chromatin_reader,2,1,0,0,1,0
 SMARCD2,Q92925,ppi_domain,2,1,0,0,1,1
 BAD,Q92934,ppi_domain,23,12,0,0,11,8
 KHSRP,Q92945,rna_binding,5,2,0,0,3,1
-GCDH,Q92947,enzyme_other,4,0,0,1,3,0
+GCDH,Q92947,oxidoreductase,4,0,0,1,3,0
 KCNN1,Q92952,ion_channel,14,8,3,1,2,3
 KCNB2,Q92953,ion_channel,3,1,1,0,1,1
 SLCO2A1,Q92959,solute_carrier,5,3,0,0,2,5
@@ -4437,7 +4437,7 @@ NCLN,Q969V3,,1,0,0,0,1,0
 TEKT1,Q969V4,,1,0,0,0,1,0
 ERGIC1,Q969X5,,1,0,0,0,1,0
 TBRG4,Q969Z0,,1,0,0,0,1,0
-MTARC2,Q969Z3,enzyme_other,3,0,0,0,3,2
+MTARC2,Q969Z3,oxidoreductase,3,0,0,0,3,2
 H2BC1,Q96A08,,1,1,0,0,0,1
 CPNE4,Q96A23,,1,0,0,0,1,0
 FAM162A,Q96A26,,1,0,0,0,1,0
@@ -4460,7 +4460,7 @@ PLD4,Q96BZ4,nuclease,1,0,0,1,0,0
 ZBTB9,Q96C00,ppi_domain; transcription_factor,1,0,0,0,1,1
 TIMCC,Q96C01,,1,0,0,0,1,0
 EFHD2,Q96C19,,2,1,0,0,1,1
-PYCR2,Q96C36,enzyme_other,1,0,0,0,1,0
+PYCR2,Q96C36,oxidoreductase,1,0,0,0,1,0
 DCPS,Q96C86,nuclease,12,7,0,1,4,1
 BIRC7,Q96CA5,ppi_domain; e3_ligase,11,9,0,1,1,2
 GPR146,Q96CH1,gpcr,3,0,1,0,2,2
@@ -4516,12 +4516,12 @@ MARS2,Q96GW9,enzyme_other,1,1,0,0,0,1
 MASTL,Q96GX5,protein_kinase,16,11,0,0,5,8
 ZC3HAV1L,Q96H79,,1,0,0,0,1,0
 PDLIM5,Q96HC4,ppi_domain,1,0,0,0,1,0
-ERO1A,Q96HE7,enzyme_other,4,3,0,0,1,0
+ERO1A,Q96HE7,oxidoreductase,4,3,0,0,1,0
 SENP5,Q96HI0,protease,1,1,0,0,0,1
 NAF1,Q96HR8,,1,1,0,0,0,0
 PGAM5,Q96HS1,protein_phosphatase,2,0,0,0,2,0
 DDRGK1,Q96HY6,,1,0,0,0,1,0
-SCLY,Q96I15,enzyme_other,1,0,0,0,1,0
+SCLY,Q96I15,lyase,1,0,0,0,1,0
 FUBP3,Q96I24,rna_binding,1,0,0,0,1,0
 RBM17,Q96I25,rna_binding,4,3,0,0,1,2
 COX14,Q96I36,,1,0,0,0,1,0
@@ -4534,7 +4534,7 @@ ITCH,Q96J02,ppi_domain; e3_ligase,2,1,0,0,1,0
 ABCC11,Q96J66,abc_transporter,2,1,0,0,1,2
 WNK4,Q96J92,protein_kinase,38,24,0,0,14,4
 COG3,Q96JB2,,2,0,0,0,2,0
-LOXL4,Q96JB6,enzyme_other,3,3,0,0,0,1
+LOXL4,Q96JB6,oxidoreductase,3,3,0,0,0,1
 VCPIP1,Q96JH7,dub,1,1,0,0,0,0
 SPG11,Q96JI7,,1,0,0,0,1,0
 CHAMP1,Q96JM3,,1,1,0,0,0,1
@@ -4549,7 +4549,7 @@ PLAAT5,Q96KN8,enzyme_other,1,1,0,0,0,1
 CNDP2,Q96KP4,protease,2,1,0,0,1,0
 EHMT2,Q96KQ7,epigenetic_writer; ppi_domain,162,153,0,0,9,8
 ZFR,Q96KR1,,1,0,0,0,1,0
-EGLN2,Q96KS0,enzyme_other,23,21,0,0,2,13
+EGLN2,Q96KS0,oxidoreductase,23,21,0,0,2,13
 MARK4,Q96L34,protein_kinase,152,114,0,0,38,17
 NSD1,Q96L73,epigenetic_writer; chromatin_reader,49,46,0,0,3,5
 ALPK3,Q96L96,protein_kinase,4,4,0,0,0,0
@@ -4587,9 +4587,9 @@ IL17F,Q96PD4,secreted_ligand,3,2,0,0,1,2
 DGAT2,Q96PD7,enzyme_other,73,68,0,0,5,20
 ADGRA2,Q96PE1,gpcr; ppi_domain,2,0,0,0,2,2
 TSSK2,Q96PF2,protein_kinase,107,89,0,0,18,9
-NOX5,Q96PH1,ion_channel; enzyme_other,9,9,0,0,0,6
+NOX5,Q96PH1,ion_channel; oxidoreductase,9,9,0,0,0,6
 RBM14,Q96PK6,rna_binding,2,1,0,0,1,0
-ADCY10,Q96PN6,enzyme_other,5,4,0,1,0,1
+ADCY10,Q96PN6,lyase,5,4,0,1,0,1
 TSSK3,Q96PN8,protein_kinase,57,37,0,0,20,1
 KCNC2,Q96PR1,ion_channel,3,1,1,0,1,3
 LENG8,Q96PV6,,1,1,0,0,0,0
@@ -4597,7 +4597,7 @@ NEK1,Q96PY6,protein_kinase,187,142,0,0,45,16
 LMTK3,Q96Q04,protein_kinase,2,2,0,0,0,0
 SMG1,Q96Q15,protein_kinase,15,12,0,0,3,10
 CDK15,Q96Q40,protein_kinase,44,29,0,0,15,4
-ALKBH3,Q96Q83,enzyme_other,11,11,0,0,0,2
+ALKBH3,Q96Q83,oxidoreductase,11,11,0,0,0,2
 KIF20B,Q96Q89,atpase,4,4,0,0,0,1
 PPP1R10,Q96QC0,rna_binding,1,1,0,0,0,1
 SLC38A2,Q96QD8,solute_carrier,2,1,0,0,1,2
@@ -4622,7 +4622,7 @@ TNFRSF13C,Q96RJ3,receptor_ectodomain,1,0,0,0,1,1
 KCNA7,Q96RP8,ion_channel,3,2,0,0,1,3
 GFM1,Q96RP9,enzyme_other,1,0,0,0,1,0
 MCCC1,Q96RQ3,enzyme_other,1,0,0,0,1,0
-IL4I1,Q96RQ9,enzyme_other,3,2,1,0,0,1
+IL4I1,Q96RQ9,oxidoreductase,3,2,1,0,0,1
 CAMKK2,Q96RR4,protein_kinase,192,145,0,0,47,26
 USP28,Q96RU2,dub,24,24,0,0,0,2
 TRIB1,Q96RU8,protein_kinase,2,0,1,0,1,0
@@ -4650,7 +4650,7 @@ CSF3R,Q99062,receptor_ectodomain,4,0,2,0,2,2
 HBEGF,Q99075,receptor_ectodomain; secreted_ligand,1,0,0,0,1,0
 TCF12,Q99081,transcription_factor,1,0,0,0,1,0
 SCN2A,Q99250,ion_channel,86,73,3,3,7,0
-GAD1,Q99259,enzyme_other,2,1,0,0,1,1
+GAD1,Q99259,lyase,2,1,0,0,1,1
 MYCBP,Q99417,,2,0,0,0,2,0
 CYTH2,Q99418,small_gtpase,2,2,0,0,0,1
 TBCB,Q99426,,1,0,0,0,1,0
@@ -4660,14 +4660,14 @@ SEC62,Q99442,,1,0,0,0,1,0
 CDC5L,Q99459,transcription_factor,1,0,0,0,1,0
 PSMD1,Q99460,protease,1,0,0,0,1,0
 NOTCH4,Q99466,receptor_ectodomain; ppi_domain,1,1,0,0,0,0
-DDO,Q99489,enzyme_other,5,5,0,0,0,2
+DDO,Q99489,oxidoreductase,5,5,0,0,0,2
 PARK7,Q99497,protease; autophagy,6,4,0,0,2,0
 S1PR3,Q99500,gpcr,182,35,97,9,41,52
 EYA3,Q99504,protein_phosphatase,4,4,0,0,0,0
 NEU1,Q99519,enzyme_other,15,15,0,0,0,9
 SORT1,Q99523,receptor_ectodomain,14,5,0,0,9,3
 GPER1,Q99527,gpcr,14,4,2,4,4,5
-VAT1,Q99536,enzyme_other,2,0,0,0,2,0
+VAT1,Q99536,oxidoreductase,2,0,0,0,2,0
 LGMN,Q99538,protease,18,17,0,0,1,0
 MMP19,Q99542,protease,4,4,0,0,0,0
 MPHOSPH6,Q99547,,1,0,0,0,1,0
@@ -4699,13 +4699,13 @@ MGLL,Q99685,enzyme_other,146,136,2,1,7,55
 ATXN2,Q99700,,10,9,0,0,1,4
 MCHR1,Q99705,gpcr,164,107,3,5,49,42
 MTR,Q99707,enzyme_other,4,4,0,0,0,3
-HSD17B10,Q99714,enzyme_other,13,9,0,1,3,2
+HSD17B10,Q99714,oxidoreductase,13,9,0,1,3,2
 SEPTIN5,Q99719,,1,0,0,0,1,0
 SIGMAR1,Q99720,,387,115,2,3,267,123
 HNRNPAB,Q99729,rna_binding,1,0,0,0,1,0
 LITAF,Q99732,,1,1,0,0,0,1
 NAP1L4,Q99733,,3,2,0,0,1,1
-MGST2,Q99735,enzyme_other,1,0,0,0,1,1
+MGST2,Q99735,oxidoreductase; lyase,1,0,0,0,1,1
 CDC6,Q99741,,1,1,0,0,0,1
 PIP5K1A,Q99755,lipid_kinase,80,52,0,0,28,3
 TXN2,Q99757,,2,2,0,0,0,1
@@ -4713,7 +4713,7 @@ MAP3K3,Q99759,protein_kinase,120,89,2,0,29,10
 CMKLR1,Q99788,gpcr,17,5,3,4,5,7
 GPA33,Q99795,receptor_ectodomain,0,0,0,0,0,0
 TM9SF2,Q99805,,1,0,0,0,1,0
-COQ7,Q99807,enzyme_other,1,1,0,0,0,1
+COQ7,Q99807,oxidoreductase,1,1,0,0,0,1
 SLC29A1,Q99808,solute_carrier,26,17,0,0,9,15
 EPAS1,Q99814,transcription_factor,26,17,3,0,6,9
 TSG101,Q99816,,11,9,0,0,2,0
@@ -4734,8 +4734,8 @@ VRK1,Q99986,protein_kinase,53,37,0,0,16,8
 GDF15,Q99988,secreted_ligand,1,0,1,0,0,0
 P2RY13,Q9BPV8,gpcr,8,4,1,0,3,6
 NIPSNAP1,Q9BPW8,autophagy,2,0,0,0,2,0
-DHRS9,Q9BPW9,enzyme_other,2,2,0,0,0,0
-HSD17B14,Q9BPX1,enzyme_other,4,4,0,0,0,0
+DHRS9,Q9BPW9,oxidoreductase,2,2,0,0,0,0
+HSD17B14,Q9BPX1,oxidoreductase,4,4,0,0,0,0
 ARPC5L,Q9BPX5,,1,0,0,0,1,0
 SPIN2B,Q9BPZ2,chromatin_reader,3,1,0,0,2,0
 PDCD1LG2,Q9BQ51,receptor_ectodomain,5,3,0,0,2,3
@@ -4743,7 +4743,7 @@ GRWD1,Q9BQ67,ppi_domain,1,1,0,0,0,1
 MACROD1,Q9BQ69,enzyme_other,1,1,0,0,0,0
 WDR77,Q9BQA1,ppi_domain; e3_ligase,28,26,0,0,2,0
 SOST,Q9BQB4,,3,3,0,0,0,0
-VKORC1,Q9BQB6,enzyme_other,5,3,0,0,2,3
+VKORC1,Q9BQB6,oxidoreductase,5,3,0,0,2,3
 TUBA1C,Q9BQE3,enzyme_other,3,0,0,0,3,0
 BCL7B,Q9BQE9,,1,0,0,0,1,0
 SENP7,Q9BQF6,protease,5,4,0,0,1,2
@@ -4761,7 +4761,7 @@ SDF4,Q9BRK5,,1,0,0,0,1,0
 PDCD2L,Q9BRP1,,2,1,0,0,1,1
 PYM1,Q9BRP8,,1,0,0,0,1,0
 CHCHD6,Q9BRQ6,,2,0,0,0,2,0
-AIFM2,Q9BRQ8,enzyme_other,2,0,1,0,1,0
+AIFM2,Q9BRQ8,oxidoreductase,2,0,1,0,1,0
 RIOK1,Q9BRS2,protein_kinase,64,38,0,0,26,3
 LARP6,Q9BRS8,rna_binding,1,1,0,0,0,1
 PELO,Q9BRX2,,1,1,0,0,0,1
@@ -4783,7 +4783,7 @@ TMEM43,Q9BTV4,ion_channel,1,0,0,0,1,0
 TBCD,Q9BTW9,,1,0,0,0,1,0
 NDC1,Q9BTX1,,1,0,0,0,1,0
 FUCA2,Q9BTY2,enzyme_other,1,1,0,0,0,0
-DOHH,Q9BU89,enzyme_other,1,1,0,0,0,0
+DOHH,Q9BU89,oxidoreductase,1,1,0,0,0,0
 MKNK1,Q9BUB5,protein_kinase,254,221,0,4,29,20
 TMEM70,Q9BUB7,,1,0,0,0,1,0
 TUBB6,Q9BUF5,,1,0,0,0,1,0
@@ -4792,12 +4792,12 @@ PHF23,Q9BUL5,autophagy,4,4,0,0,0,3
 PDCD10,Q9BUL8,,2,1,0,0,1,0
 DERL1,Q9BUN8,,1,0,0,0,1,0
 WRAP53,Q9BUR4,ppi_domain,1,1,0,0,0,0
-BDH2,Q9BUT1,enzyme_other,1,0,0,0,1,0
+BDH2,Q9BUT1,oxidoreductase,1,0,0,0,1,0
 RAB5IF,Q9BUV8,,1,0,0,0,1,0
 ABHD6,Q9BV23,enzyme_other,71,67,0,0,4,41
 VAMP8,Q9BV40,autophagy,1,0,0,0,1,0
 DUSP26,Q9BV47,protein_phosphatase,1,1,0,0,0,0
-ADI1,Q9BV57,enzyme_other,1,0,0,0,1,0
+ADI1,Q9BV57,oxidoreductase,1,0,0,0,1,0
 NTMT1,Q9BV86,epigenetic_writer,16,16,0,0,0,1
 KATNB1,Q9BVA0,ppi_domain,2,0,0,0,2,0
 TUBB2B,Q9BVA1,,1,0,0,0,1,0
@@ -4888,7 +4888,7 @@ API5,Q9BZZ5,,1,0,0,0,1,0
 NLRP1,Q9C000,protease,5,5,0,0,0,1
 TRIM4,Q9C037,e3_ligase,1,0,0,0,1,0
 DCLK3,Q9C098,protein_kinase,74,43,0,0,31,2
-FTO,Q9C0B1,enzyme_other,27,27,0,0,0,0
+FTO,Q9C0B1,oxidoreductase,27,27,0,0,0,0
 CNOT12,Q9C0C2,,4,2,0,0,2,0
 UBE2O,Q9C0C9,e3_ligase,1,0,0,0,1,0
 SELENOI,Q9C0D9,enzyme_other,1,0,0,0,1,0
@@ -4910,8 +4910,8 @@ DDX24,Q9GZR7,dna_helicase,1,0,0,0,1,0
 POLR1E,Q9GZS1,,1,1,0,0,0,1
 SKIC8,Q9GZS3,ppi_domain,1,1,0,0,0,0
 SLIRP,Q9GZT3,rna_binding,1,0,0,0,1,0
-SRR,Q9GZT4,enzyme_other,8,8,0,0,0,1
-EGLN1,Q9GZT9,enzyme_other,111,102,0,1,8,19
+SRR,Q9GZT4,lyase,8,8,0,0,0,1
+EGLN1,Q9GZT9,oxidoreductase,111,102,0,1,8,19
 MCOLN1,Q9GZU1,ion_channel,10,3,2,1,4,7
 CTDSP1,Q9GZU7,protein_phosphatase,10,10,0,0,0,0
 SLC5A7,Q9GZV3,solute_carrier,40,26,0,0,14,10
@@ -4994,7 +4994,7 @@ OSBPL3,Q9H4L5,,1,0,0,0,1,0
 EHD1,Q9H4M9,,1,1,0,0,0,0
 PRDM13,Q9H4Q3,epigenetic_writer,1,0,0,0,1,0
 PRDM12,Q9H4Q4,epigenetic_writer,1,0,0,0,1,0
-GSTO2,Q9H4Y5,enzyme_other,1,0,0,0,1,1
+GSTO2,Q9H4Y5,oxidoreductase,1,0,0,0,1,1
 PCIF1,Q9H4Z3,ppi_domain; enzyme_other,1,1,0,0,0,0
 ACTL8,Q9H568,,1,1,0,0,0,1
 HEATR1,Q9H583,,2,1,0,0,1,1
@@ -5009,7 +5009,7 @@ IGFLR1,Q9H665,receptor_ectodomain,3,3,0,0,0,3
 SOX17,Q9H6I2,transcription_factor,6,1,0,0,5,1
 TASP1,Q9H6P5,protease,3,2,0,0,1,1
 AZI2,Q9H6S1,,2,0,0,0,2,0
-EGLN3,Q9H6Z9,enzyme_other,30,27,0,1,2,12
+EGLN3,Q9H6Z9,oxidoreductase,30,27,0,1,2,12
 DCTPP1,Q9H773,enzyme_other,11,9,0,0,2,1
 PEAK1,Q9H792,protein_kinase,14,11,1,0,2,0
 SMYD3,Q9H7B4,epigenetic_writer,53,46,0,1,6,7
@@ -5024,13 +5024,13 @@ PTGES2,Q9H7Z7,enzyme_other,16,13,0,0,3,4
 PHAX,Q9H814,,1,0,0,0,1,0
 DCLRE1B,Q9H816,nuclease,1,1,0,0,0,0
 GEMIN7,Q9H840,,1,0,0,0,1,0
-ACAD9,Q9H845,enzyme_other,1,0,0,0,1,0
+ACAD9,Q9H845,oxidoreductase,1,0,0,0,1,0
 TUBA4B,Q9H853,enzyme_other,1,0,0,0,1,0
 NT5DC2,Q9H857,enzyme_other,2,0,0,0,2,0
 VCPKMT,Q9H867,enzyme_other,4,4,0,0,0,0
 TMT1A,Q9H8H3,nucleic_acid_methyltransferase,1,0,0,0,1,0
 BRD9,Q9H8M2,epigenetic_reader,113,47,0,0,66,41
-MTHFD2L,Q9H903,enzyme_other,1,1,0,0,0,0
+MTHFD2L,Q9H903,oxidoreductase,1,1,0,0,0,0
 JPT2,Q9H910,,1,0,0,0,1,0
 SP140L,Q9H930,epigenetic_reader; transcription_factor,3,1,0,0,2,2
 PSTPIP2,Q9H939,,1,0,0,0,1,0
@@ -5081,7 +5081,7 @@ LPAR2,Q9HBW0,gpcr; ppi_domain,34,20,4,4,6,13
 ADGRL4,Q9HBW9,gpcr,2,0,0,0,2,2
 LGR6,Q9HBX8,gpcr,2,0,1,0,1,2
 RXFP1,Q9HBX9,gpcr,24,7,12,2,3,2
-NOX3,Q9HBY0,enzyme_other,9,9,0,0,0,4
+NOX3,Q9HBY0,oxidoreductase,9,9,0,0,0,4
 SGK2,Q9HBY8,protein_kinase,134,102,0,0,32,8
 TMEM165,Q9HC07,solute_carrier,1,0,0,0,1,0
 APOBEC3G,Q9HC16,enzyme_other,20,18,0,0,2,10
@@ -5113,7 +5113,7 @@ TM9SF3,Q9HD45,,1,0,0,0,1,0
 XAGE1A,Q9HD64,,1,0,0,0,1,0
 APMAP,Q9HDC9,,1,0,0,0,1,0
 WDR6,Q9NNW5,ppi_domain,1,1,0,0,0,1
-TXNRD2,Q9NNW7,enzyme_other,2,2,0,0,0,0
+TXNRD2,Q9NNW7,oxidoreductase,2,2,0,0,0,0
 CD209,Q9NNX6,receptor_ectodomain,12,5,0,0,7,3
 SH2D2A,Q9NP31,ppi_domain,1,0,0,0,1,0
 PDE7B,Q9NP56,phosphodiesterase,48,45,0,0,3,0
@@ -5137,7 +5137,7 @@ UBE2T,Q9NPD8,e3_ligase,2,2,0,0,0,0
 NOP10,Q9NPE3,,1,0,0,0,1,0
 OSGEP,Q9NPF4,enzyme_other,1,0,0,0,1,0
 DMAP1,Q9NPF5,,1,1,0,0,0,1
-NOX4,Q9NPH5,enzyme_other,20,20,0,0,0,12
+NOX4,Q9NPH5,oxidoreductase,20,20,0,0,0,12
 BRD7,Q9NPI1,epigenetic_reader,72,21,0,0,51,26
 FANCF,Q9NPI8,,1,0,0,0,1,0
 ACOT13,Q9NPJ3,enzyme_other,1,0,0,0,1,0
@@ -5176,7 +5176,7 @@ ASH1L,Q9NR48,epigenetic_writer; epigenetic_reader,39,29,0,0,10,3
 EIF2B3,Q9NR50,,3,1,0,0,2,1
 MBNL1,Q9NR56,rna_binding,7,5,0,0,2,0
 DLL4,Q9NR61,,0,0,0,0,0,0
-CYP26B1,Q9NR63,enzyme_other,5,4,1,0,0,1
+CYP26B1,Q9NR63,oxidoreductase,5,4,1,0,0,1
 ASAH2,Q9NR71,enzyme_other,6,5,0,0,1,2
 KCNQ5,Q9NR82,ion_channel,10,0,7,1,2,4
 TLR9,Q9NR96,receptor_ectodomain,72,38,17,15,2,22
@@ -5184,8 +5184,8 @@ TLR8,Q9NR97,receptor_ectodomain,121,25,68,23,5,31
 SPHK2,Q9NRA0,lipid_kinase,74,62,0,0,12,6
 SLC17A5,Q9NRA2,solute_carrier,1,0,0,1,0,1
 SIRT7,Q9NRC8,epigenetic_deacetylase,13,10,0,0,3,2
-DUOX2,Q9NRD8,enzyme_other,1,1,0,0,0,1
-DUOX1,Q9NRD9,enzyme_other,1,1,0,0,0,1
+DUOX2,Q9NRD8,oxidoreductase,1,1,0,0,0,1
+DUOX1,Q9NRD9,oxidoreductase,1,1,0,0,0,1
 MMP26,Q9NRE1,protease,7,6,0,0,1,1
 CTPS2,Q9NRF8,enzyme_other,1,1,0,0,0,0
 POLE3,Q9NRF9,,2,0,0,0,2,0
@@ -5232,7 +5232,7 @@ OLA1,Q9NTK5,,2,1,0,0,1,0
 RBM12,Q9NTZ6,rna_binding,1,0,0,0,1,0
 MDN1,Q9NU22,,3,2,0,0,1,0
 ZBTB40,Q9NUA8,ppi_domain; transcription_factor,1,0,0,0,1,1
-DECR2,Q9NUI1,enzyme_other,1,0,0,0,1,0
+DECR2,Q9NUI1,oxidoreductase,1,0,0,0,1,0
 ABHD10,Q9NUJ1,enzyme_other,4,4,0,0,0,0
 AGPAT5,Q9NUQ2,enzyme_other,1,0,0,0,1,0
 SPATS2L,Q9NUQ6,,1,0,0,0,1,0
@@ -5251,13 +5251,13 @@ PRMT7,Q9NVM4,epigenetic_writer,55,49,0,0,6,5
 DDX18,Q9NVP1,dna_helicase,1,0,0,0,1,0
 KLHL11,Q9NVR0,ppi_domain; e3_ligase,1,0,0,0,1,0
 MRPS18A,Q9NVS2,,1,0,0,0,1,0
-PNPO,Q9NVS9,enzyme_other,1,1,0,0,0,0
+PNPO,Q9NVS9,oxidoreductase,1,1,0,0,0,0
 SDAD1,Q9NVU7,,1,0,0,0,1,0
 RBM28,Q9NW13,rna_binding,1,0,0,0,1,0
 RBM22,Q9NW64,rna_binding,1,1,0,0,0,1
 ARGLU1,Q9NWB6,,1,1,0,0,0,1
 SLTM,Q9NWH9,rna_binding,6,5,0,0,1,5
-SMOX,Q9NWM0,enzyme_other,11,10,0,0,1,1
+SMOX,Q9NWM0,oxidoreductase,11,10,0,0,1,1
 FKBP14,Q9NWM8,enzyme_other,1,1,0,0,0,1
 PAG1,Q9NWQ8,,1,0,0,0,1,0
 HIF1AN,Q9NWT6,epigenetic_demethylase; ppi_domain,22,21,0,0,1,2
@@ -5272,14 +5272,14 @@ HYPK,Q9NX55,,1,0,0,0,1,0
 LYAR,Q9NX58,,1,0,0,0,1,0
 TMEM161A,Q9NX61,,1,0,0,0,1,0
 CHCHD3,Q9NX63,,2,0,0,0,2,0
-DUS2,Q9NX74,rna_binding; enzyme_other,1,1,0,0,0,1
+DUS2,Q9NX74,rna_binding; oxidoreductase,1,1,0,0,0,1
 SIRT5,Q9NXA8,epigenetic_deacetylase,60,50,4,1,5,5
 ELOVL2,Q9NXB9,enzyme_other,4,4,0,0,0,2
 SMPD4,Q9NXE4,enzyme_other,1,0,0,0,1,0
 TEX10,Q9NXF1,,1,0,0,0,1,0
 ZDHHC7,Q9NXF8,enzyme_other,1,1,0,0,0,0
 THUMPD1,Q9NXG2,,1,0,0,0,1,0
-P4HTM,Q9NXG6,enzyme_other,9,9,0,0,0,2
+P4HTM,Q9NXG6,oxidoreductase,9,9,0,0,0,2
 TRMT1,Q9NXH9,rna_binding; enzyme_other,1,0,0,0,1,0
 PGPEP1,Q9NXJ5,protease,1,1,0,0,0,0
 QPCTL,Q9NXS2,enzyme_other,16,15,0,0,1,5
@@ -5306,7 +5306,7 @@ TLR7,Q9NYK1,receptor_ectodomain,162,36,95,26,5,43
 MAP3K20,Q9NYL2,protein_kinase,154,113,0,0,41,15
 GPR83,Q9NYM4,gpcr,3,0,0,0,3,3
 ELOVL5,Q9NYP7,enzyme_other,5,4,0,0,1,2
-HAO2,Q9NYQ3,enzyme_other,1,1,0,0,0,0
+HAO2,Q9NYQ3,oxidoreductase,1,1,0,0,0,0
 UGGT1,Q9NYU2,enzyme_other,2,1,0,0,1,0
 CDK12,Q9NYV4,protein_kinase,66,53,1,0,12,8
 TAS2R16,Q9NYV7,gpcr,8,1,3,3,1,2
@@ -5323,7 +5323,7 @@ TAS2R1,Q9NYW7,gpcr,6,0,3,3,0,0
 IL20,Q9NYY1,secreted_ligand,0,0,0,0,0,0
 PLK2,Q9NYY3,protein_kinase,198,159,0,0,39,17
 SIGLEC8,Q9NYZ4,receptor_ectodomain,0,0,0,0,0,0
-TECR,Q9NZ01,enzyme_other,2,1,0,0,1,0
+TECR,Q9NZ01,oxidoreductase,2,1,0,0,1,0
 ERAP1,Q9NZ08,protease,26,22,0,2,2,5
 PLA2G3,Q9NZ20,enzyme_other,2,2,0,0,0,0
 PSENEN,Q9NZ42,,4,3,0,0,1,2
@@ -5351,7 +5351,7 @@ OGFR,Q9NZT2,,3,1,0,0,2,0
 KCND2,Q9NZV8,ion_channel; ppi_domain,2,2,0,0,0,1
 CWC15,Q9P013,,1,0,0,0,1,0
 NDUFAF4,Q9P032,,1,0,0,0,1,0
-HACD3,Q9P035,enzyme_other,1,0,0,0,1,0
+HACD3,Q9P035,lyase,1,0,0,0,1,0
 KLK14,Q9P0G3,protease,16,14,0,0,2,6
 EMC3,Q9P0I2,,1,0,0,0,1,0
 NDUFA13,Q9P0J0,,2,1,0,0,1,0
@@ -5362,7 +5362,7 @@ TMEM14C,Q9P0S9,,1,0,0,0,1,0
 SENP1,Q9P0U3,protease,17,16,0,0,1,3
 CXXC1,Q9P0U4,,1,1,0,0,0,1
 CACNA1I,Q9P0X4,ion_channel,20,18,0,0,2,8
-PIPOX,Q9P0Z9,enzyme_other,3,2,1,0,0,0
+PIPOX,Q9P0Z9,oxidoreductase,3,2,1,0,0,0
 TAAR2,Q9P1P5,gpcr,2,0,0,0,2,2
 PIM2,Q9P1W9,protein_kinase,403,338,0,0,65,26
 HCN3,Q9P1Z3,ion_channel,4,3,0,0,1,3
@@ -5379,7 +5379,7 @@ CPSF2,Q9P2I0,,1,1,0,0,0,1
 LARS1,Q9P2J5,enzyme_other,13,12,0,0,1,0
 EIF2AK4,Q9P2K8,protein_kinase,100,69,0,2,29,7
 SUCLA2,Q9P2R7,enzyme_other,2,1,0,0,1,0
-GMPR2,Q9P2T1,enzyme_other,1,1,0,0,0,0
+GMPR2,Q9P2T1,oxidoreductase,1,1,0,0,0,0
 STX18,Q9P2W9,,1,0,0,0,1,0
 UVRAG,Q9P2Y5,,1,0,0,0,1,0
 ATXN10,Q9UBB4,,2,1,0,0,1,1
@@ -5396,12 +5396,12 @@ PI4KB,Q9UBF8,lipid_kinase,143,112,0,0,31,11
 PPARGC1A,Q9UBK2,rna_binding,4,0,2,0,2,1
 ASH2L,Q9UBL3,,6,5,0,0,1,2
 P2RX2,Q9UBL9,ion_channel,38,33,1,1,3,21
-DHCR7,Q9UBM7,enzyme_other,7,4,0,0,3,3
+DHCR7,Q9UBM7,oxidoreductase,7,4,0,0,3,3
 TRPC4,Q9UBN4,ion_channel; ppi_domain,10,8,1,0,1,5
 HDAC6,Q9UBN7,epigenetic_deacetylase; autophagy,868,847,0,3,18,11
 SPAST,Q9UBP0,enzyme_other,1,1,0,0,0,0
 EIF3K,Q9UBQ5,,1,0,0,0,1,0
-GRHPR,Q9UBQ7,enzyme_other,2,0,0,0,2,0
+GRHPR,Q9UBQ7,oxidoreductase,2,0,0,0,2,0
 UPB1,Q9UBR1,enzyme_other,0,0,0,0,0,0
 CTSZ,Q9UBR2,protease,15,11,0,0,4,1
 RPS6KB2,Q9UBS0,protein_kinase,48,44,0,0,4,10
@@ -5426,7 +5426,7 @@ STK17A,Q9UEE5,protein_kinase,198,144,1,0,53,23
 KL,Q9UEF7,enzyme_other,1,0,0,0,1,1
 DAXX,Q9UER7,,1,1,0,0,0,1
 STK39,Q9UEW8,protein_kinase; protease,85,54,2,0,29,11
-PRODH2,Q9UF12,enzyme_other,3,3,0,0,0,0
+PRODH2,Q9UF12,oxidoreductase,3,3,0,0,0,0
 EPHA6,Q9UF33,protein_kinase; receptor_ectodomain; ppi_domain,90,61,1,0,28,6
 LRWD1,Q9UFC0,ppi_domain,1,1,0,0,0,1
 NIPSNAP3A,Q9UFN0,,2,0,0,0,2,0
@@ -5441,7 +5441,7 @@ TUBGCP4,Q9UGJ1,,1,0,0,0,1,0
 KDM5B,Q9UGL1,epigenetic_demethylase,70,69,0,0,1,9
 CHRNA9,Q9UGM1,ion_channel,5,2,1,1,1,5
 PARP2,Q9UGN5,adp_ribosyltransferase,166,147,3,0,16,56
-POLL,Q9UGP5,enzyme_other,14,14,0,0,0,1
+POLL,Q9UGP5,lyase,14,14,0,0,0,1
 SEC63,Q9UGP8,,1,0,0,0,1,0
 APOBEC3B,Q9UH17,enzyme_other,1,1,0,0,0,1
 KLHL3,Q9UH77,ppi_domain; e3_ligase,2,0,0,0,2,0
@@ -5497,7 +5497,7 @@ GPR160,Q9UJ42,gpcr,4,1,1,0,2,3
 NAGK,Q9UJ70,enzyme_other,1,0,0,0,1,0
 CD207,Q9UJ71,receptor_ectodomain,5,2,0,0,3,3
 ANXA10,Q9UJ72,,1,0,0,0,1,1
-HAO1,Q9UJM8,enzyme_other,12,11,0,0,1,5
+HAO1,Q9UJM8,oxidoreductase,12,11,0,0,1,5
 KLHL21,Q9UJP4,ppi_domain; e3_ligase,1,0,0,0,1,0
 SALL4,Q9UJQ4,transcription_factor,5,1,0,0,4,4
 SLC25A13,Q9UJS0,solute_carrier,1,0,0,0,1,0
@@ -5572,7 +5572,7 @@ TPX2,Q9ULW0,,7,7,0,0,0,2
 FZD10,Q9ULW2,gpcr; ppi_domain,1,0,0,0,1,0
 PADI3,Q9ULW8,enzyme_other,24,19,0,0,5,1
 AKAP8L,Q9ULX6,,1,0,0,0,1,0
-CA14,Q9ULX7,enzyme_other,116,103,7,0,6,2
+CA14,Q9ULX7,lyase,116,103,7,0,6,2
 CLEC4E,Q9ULY5,receptor_ectodomain,7,0,6,0,1,3
 PYCARD,Q9ULZ3,,2,0,0,0,2,0
 MMP17,Q9ULZ9,protease,10,9,0,0,1,1
@@ -5645,7 +5645,7 @@ RTRAF,Q9Y224,,1,0,0,0,1,0
 ENTPD4,Q9Y227,enzyme_other,1,0,0,0,1,1
 RUVBL2,Q9Y230,dna_helicase,4,1,0,0,3,0
 FUT9,Q9Y231,enzyme_other,1,1,0,0,0,0
-CDYL,Q9Y232,chromatin_reader; enzyme_other,5,1,0,0,4,0
+CDYL,Q9Y232,chromatin_reader; lyase,5,1,0,0,4,0
 PDE10A,Q9Y233,phosphodiesterase,297,269,0,0,28,15
 PIN4,Q9Y237,enzyme_other,6,5,0,0,1,0
 NOD1,Q9Y239,atpase,38,22,10,4,2,7
@@ -5672,12 +5672,12 @@ B3GNT3,Q9Y2A9,enzyme_other,1,1,0,0,0,1
 CNPY2,Q9Y2B0,,1,0,0,0,1,0
 B3GALT5,Q9Y2C3,enzyme_other,1,1,0,0,0,1
 TLR6,Q9Y2C9,receptor_ectodomain,4,1,3,0,0,2
-CA5B,Q9Y2D0,enzyme_other,92,82,5,0,5,1
+CA5B,Q9Y2D0,lyase,92,82,5,0,5,1
 MAN2B2,Q9Y2E5,enzyme_other,1,1,0,0,0,0
 STK38L,Q9Y2H1,protein_kinase,97,64,0,0,33,11
 MAST1,Q9Y2H9,protein_kinase; ppi_domain,42,25,0,0,17,2
 NISCH,Q9Y2I1,,23,3,0,0,20,3
-PIKFYVE,Q9Y2I7,protein_kinase; lipid_kinase,61,44,0,0,17,14
+PIKFYVE,Q9Y2I7,lipid_kinase,61,44,0,0,17,14
 PADI2,Q9Y2J8,enzyme_other,23,20,0,0,3,1
 ZBTB1,Q9Y2K1,ppi_domain,1,0,0,0,1,1
 SIK3,Q9Y2K2,protein_kinase,115,78,2,1,34,11
@@ -5708,7 +5708,7 @@ SUGT1,Q9Y2Z0,ppi_domain,1,0,0,0,1,0
 AMDHD2,Q9Y303,enzyme_other,1,1,0,0,0,0
 ACOT9,Q9Y305,enzyme_other,1,0,0,0,1,0
 NOSIP,Q9Y314,e3_ligase,1,1,0,0,0,0
-DERA,Q9Y315,enzyme_other,3,1,0,0,2,0
+DERA,Q9Y315,lyase,3,1,0,0,2,0
 SIGLEC9,Q9Y336,,3,1,0,0,2,1
 KLK5,Q9Y337,protease,32,31,0,0,1,8
 SLC6A5,Q9Y345,solute_carrier,39,31,1,0,7,31
@@ -5726,7 +5726,7 @@ RRP15,Q9Y3B9,,1,0,0,0,1,0
 TPRKB,Q9Y3C4,,1,0,0,0,1,0
 PPIL1,Q9Y3C6,enzyme_other,3,1,0,0,2,1
 CIAO2B,Q9Y3D0,,1,0,0,0,1,0
-MSRB2,Q9Y3D2,enzyme_other,1,0,0,0,1,0
+MSRB2,Q9Y3D2,oxidoreductase,1,0,0,0,1,0
 FIS1,Q9Y3D6,ppi_domain,1,0,0,0,1,0
 MRPS23,Q9Y3D9,,2,0,0,0,2,0
 GOLT1B,Q9Y3E0,,1,0,0,0,1,0
@@ -5753,7 +5753,7 @@ DCAF1,Q9Y4B6,protein_kinase; ppi_domain; e3_ligase; chromatin_reader,2,0,0,0,2,0
 KDM3A,Q9Y4C1,epigenetic_demethylase,23,22,0,0,1,2
 DAGLA,Q9Y4D2,enzyme_other,17,15,1,0,1,14
 USP15,Q9Y4E8,dub,7,7,0,0,0,1
-LOXL2,Q9Y4K0,enzyme_other,36,33,0,0,3,25
+LOXL2,Q9Y4K0,oxidoreductase,36,33,0,0,3,25
 CRYBG1,Q9Y4K1,,1,1,0,0,0,1
 TRAF6,Q9Y4K3,e3_ligase,4,4,0,0,0,0
 MAP4K5,Q9Y4K4,protein_kinase,175,130,1,0,44,19
@@ -5791,7 +5791,7 @@ GTF3C3,Q9Y5Q9,ppi_domain,1,0,0,0,1,0
 MMP24,Q9Y5R2,protease; ppi_domain,5,5,0,0,0,0
 TRPV2,Q9Y5S1,ion_channel; ppi_domain,8,2,3,1,2,5
 CDC42BPB,Q9Y5S2,protein_kinase,130,97,0,0,33,11
-NOX1,Q9Y5S8,enzyme_other,16,15,0,0,1,9
+NOX1,Q9Y5S8,oxidoreductase,16,15,0,0,1,9
 USP16,Q9Y5T5,dub,5,4,0,0,1,0
 TNFRSF18,Q9Y5U5,receptor_ectodomain,1,0,0,0,1,1
 SNX9,Q9Y5X1,ppi_domain,1,0,0,0,1,0
@@ -5815,7 +5815,7 @@ MRPS18B,Q9Y676,,1,0,0,0,1,0
 COPG1,Q9Y678,,2,1,0,0,1,1
 AUP1,Q9Y679,,1,0,0,0,1,0
 SLC22A7,Q9Y694,solute_carrier,11,8,0,0,3,11
-CLIC4,Q9Y696,ion_channel; enzyme_other,1,0,0,0,1,0
+CLIC4,Q9Y696,ion_channel; oxidoreductase,1,0,0,0,1,0
 CYP46A1,Q9Y6A2,cytochrome_p450,9,7,0,2,0,3
 CFAP20,Q9Y6A4,,1,1,0,0,0,0
 TACC3,Q9Y6A5,,4,4,0,0,0,0
@@ -5842,7 +5842,7 @@ IGF2BP2,Q9Y6M1,rna_binding,2,0,0,0,2,0
 CSNK1G3,Q9Y6M4,protein_kinase,153,110,1,0,42,15
 SLC4A7,Q9Y6M7,solute_carrier; ppi_domain,1,1,0,0,0,1
 NDUFB9,Q9Y6M9,,1,0,0,0,1,0
-SQOR,Q9Y6N5,enzyme_other,3,2,0,0,1,0
+SQOR,Q9Y6N5,oxidoreductase,3,2,0,0,1,0
 NCOA3,Q9Y6Q9,histone_acetyltransferase,17,10,6,0,1,9
 MAP3K4,Q9Y6R4,protein_kinase,81,59,1,0,21,8
 DGKB,Q9Y6T7,lipid_kinase,5,4,0,0,1,0

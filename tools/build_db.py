@@ -35,6 +35,15 @@ STAGES = {"primary_screen", "confirmation", "counterscreen", "any"}
 USAGE_EFFECTS = {"any", "inhibition", "activation", "inhibition_labeled", "activation_with_unspecified"}
 USAGE_COLUMNS = ["entry_id", "scope_type", "scope_id", "stage", "effect", "readout", "plate", "total", "classifiable",
                  "using", "lit_total", "lit_using", "score", "level", "low_confidence", "source"]
+USAGE_SOURCE_COLUMNS = ["name", "query", "retrieved_on", "method_version", "notes"]
+# The usage table is sharded one file per scope instead of being carried in assay_db.json: a visitor
+# looks up one protein and reads its own rows plus those of the one to three function classes it
+# matched, so shipping all 113,054 rows meant downloading, parsing and expanding about a thousand
+# times more than any page view uses. Folder names under docs/usage/, keyed by scope_type.
+USAGE_SHARD_DIRS = {"gene": "gene", "function_class": "class"}
+# Scope ids become file names. Everything in the data is plain, but a new id with a slash, a colon or
+# a leading dot must not be able to write outside the folder, so anything else is refused.
+SAFE_SCOPE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
 ASSAY_EFFECTS = {"", "both", "inhibition", "activation"}
 SCOPES = {"cell-free", "cell-based"}
 # Curated from the NIH Assay Guidance Manual (review chunk 07); the website holds the wording for each code.
@@ -307,6 +316,70 @@ def probes():
     return out
 
 
+def usage_scopes(stats):
+    """The index of usage shards the page reads, derived from the rows without touching the disk.
+
+    It has to be built before the error gate, because it goes into assay_db.json; the files
+    themselves are written afterwards by write_usage_shards() so a failed build leaves nothing
+    behind. The page uses the lists to decide whether a shard exists at all: most human proteins
+    have no campaign data, and asking for a file that is not there would mean a 404 per lookup.
+    """
+    t, i = USAGE_COLUMNS.index("scope_type"), USAGE_COLUMNS.index("scope_id")
+    found = {kind: set() for kind in USAGE_SHARD_DIRS}
+    for row in stats:
+        if row[t] in found:
+            found[row[t]].add(row[i])
+    return {"dir": "usage", "folders": dict(USAGE_SHARD_DIRS),
+            "scopes": {kind: sorted(ids) for kind, ids in found.items()},
+            "rows": len(stats)}
+
+
+def write_usage_shards(folder, stats, sources):
+    """Write one file per scope under `folder`, each shaped exactly like the table that used to sit
+    in assay_db.json, so the page expands a shard with the same code it already had.
+
+    Source text (query strings, retrieval dates, notes) is long and repeats, so it stays in a lookup
+    list; here that list is rebuilt per shard and holds only the entries that shard refers to.
+
+    Returns (files written, bytes written, largest file).
+    """
+    t, i, s = (USAGE_COLUMNS.index(c) for c in ("scope_type", "scope_id", "source"))
+    by = {}
+    for row in stats:
+        by.setdefault((row[t], row[i]), []).append(row)
+
+    # Remove the previous build's files first: a scope that has left the data must not linger as a
+    # file the page could still fetch. Only .json directly inside the folders this writes is touched.
+    for sub in sorted(set(USAGE_SHARD_DIRS.values())):
+        path = os.path.join(folder, sub)
+        if os.path.isdir(path):
+            for name in os.listdir(path):
+                if name.endswith(".json"):
+                    os.remove(os.path.join(path, name))
+        else:
+            os.makedirs(path, exist_ok=True)
+
+    count = total = biggest = 0
+    for (scope_type, scope_id), rows in sorted(by.items()):
+        sub = USAGE_SHARD_DIRS[scope_type]
+        own, seen, out = [], {}, []
+        for row in rows:
+            copy = list(row)
+            if row[s] not in seen:
+                seen[row[s]] = len(own)
+                own.append(sources[row[s]])
+            copy[s] = seen[row[s]]
+            out.append(copy)
+        path = os.path.join(folder, sub, scope_id + ".json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"columns": USAGE_COLUMNS, "rows": out,
+                       "source_columns": USAGE_SOURCE_COLUMNS, "sources": own},
+                      handle, ensure_ascii=False, separators=(",", ":"))
+        size = os.path.getsize(path)
+        count, total, biggest = count + 1, total + size, max(biggest, size)
+    return count, total, biggest
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-examples", action="store_true", help="demo build: add illustrative usage numbers")
@@ -400,6 +473,12 @@ def main():
         if u["entry_id"] not in entry_ids: err("%s: unknown entry '%s'" % (where, u["entry_id"])); continue
         if u["scope_type"] not in ("gene", "function_class"): err("%s: scope_type must be gene or function_class" % where)
         if u["scope_type"] == "function_class" and u["scope_id"] not in class_ids: err("%s: unknown class '%s'" % (where, u["scope_id"]))
+        # The scope id becomes a file name under docs/usage/, so refuse anything that could write
+        # outside that folder or collide. Every id in the data today is a plain gene symbol,
+        # accession or class id.
+        if not SAFE_SCOPE_ID.match(u["scope_id"] or ""):
+            err("%s: scope_id %r cannot be used as a file name (it becomes docs/usage/.../<id>.json)"
+                % (where, u["scope_id"]))
         if u["stage"] not in STAGES: err("%s: stage must be one of %s" % (where, sorted(STAGES)))
         if (u.get("effect") or "any") not in USAGE_EFFECTS: err("%s: effect must be one of %s" % (where, sorted(USAGE_EFFECTS)))
         nt, nc, nu = (num(u[c], where) for c in ("n_campaigns_total", "n_campaigns_classifiable", "n_campaigns_using"))
@@ -434,7 +513,9 @@ def main():
         # 0.4: papers added (gene -> the crawl's papers for it, with links)
         # 0.5: probes added (gene -> the Chemical Probes Portal's probes for it), and config gained
         #      an attribution list the page renders beside any republished third-party data
-        "meta": {"schema_version": "0.5", "built_on": args.built_on,
+        # 0.6: usage_stats replaced by usage_index; the rows now live one file per scope under
+        #      docs/usage/, fetched after a lookup instead of shipped with the page
+        "meta": {"schema_version": "0.6", "built_on": args.built_on,
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
                             "condition_stats": len(conds), "paper_genes": len(papers),
@@ -471,9 +552,9 @@ def main():
             "applies_to_entries": lst(k["applies_to_entries"]), "target_scope": k["target_scope"], "format": k["format"],
             "readout": k["readout"], "url": k["url"] or None,
             "verification": {"status": k["status"], "last_checked": k.get("last_checked") or None, "source": k.get("source", "")}} for k in kits],
-        "usage_stats": {"columns": USAGE_COLUMNS, "rows": stats,
-                        "source_columns": ["name", "query", "retrieved_on", "method_version", "notes"],
-                        "sources": sources},
+        # Which usage shards exist, and where to find them. The rows themselves are one file per
+        # scope under docs/usage/ -- see usage_scopes() and write_usage_shards().
+        "usage_index": usage_scopes(stats),
         "condition_stats": conds,
         "citations": cites,
         # gene -> the papers the crawl read an assay record out of, with a link to each. Provenance
@@ -492,16 +573,22 @@ def main():
     if ERRORS:
         print("\nNot built: fix the %d error(s) above." % len(ERRORS)); sys.exit(1)
     with open(args.out, "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))      # compact: the usage table is large
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))      # compact: still the page's first fetch
+    # The shards go next to the file they belong to, so --out into a temp folder keeps them together
+    # and a build there cannot disturb the published ones.
+    shards, shard_bytes, biggest = write_usage_shards(
+        os.path.join(os.path.dirname(args.out), out["usage_index"]["dir"]), stats, sources)
     size_mb = os.path.getsize(args.out) / 1e6
     if size_mb > MAX_JSON_MB:
         print("WARNING: %s is %.1f MB (limit we aim for: %d MB). The page will load slowly on phones; see AUDIT.md."
               % (os.path.relpath(args.out, ROOT), size_mb, MAX_JSON_MB))
-    print("Built %s: %d assays, %d kits, %d usage rows, %d condition rows, %d crawl paper(s) for %d "
+    print("Built %s: %d assays, %d kits, %d condition rows, %d crawl paper(s) for %d "
           "protein(s), %d probe(s) for %d protein(s), %d warning(s)."
-          % (os.path.relpath(args.out, ROOT), len(assays), len(kits), len(stats), len(conds),
+          % (os.path.relpath(args.out, ROOT), len(assays), len(kits), len(conds),
              out["meta"]["counts"]["papers"], len(papers),
              out["meta"]["counts"]["probes"], len(probe_rows), len(WARNINGS)))
+    print("     %.2f MB for the page's first fetch; %d usage rows in %d shard(s), %.2f MB in all, "
+          "largest %.0f KB." % (size_mb, len(stats), shards, shard_bytes / 1e6, biggest / 1e3))
 
 
 if __name__ == "__main__":

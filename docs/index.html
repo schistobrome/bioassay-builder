@@ -338,7 +338,7 @@ function expandUsage(u){
 let D;
 try{
   const [db,prots]=await Promise.all([fetch("assay_db.json").then(r=>{if(!r.ok)throw new Error("assay_db.json "+r.status);return r.json()}),fetch("demo_proteins.json").then(r=>{if(!r.ok)throw new Error("demo_proteins.json "+r.status);return r.json()})]);
-  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usage:expandUsage(db.usage_stats),conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},
+  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},
    playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",screening_suitability:a.screening_suitability,biological_relevance:a.biological_relevance,rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
      qc_metric:(a.quality||{}).qc_metric||"",dmso_pct:(a.quality||{}).dmso_pct||"",interference:asStr((a.quality||{}).interference),systems:asStr(a.systems)})),
    kits:db.kits.map(k=>({...k,applies_to_entries:asStr(k.applies_to_entries),product_code:k.product_code||"",status:(k.verification||{}).status||"",url:k.url||""}))};
@@ -356,7 +356,8 @@ try{
 {
   const ACC=/^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$/, NOT_ACC=/^(P2RY\d|B3G)/;
   const names=new Set(Object.keys(D.proteins||{}));
-  for(const u of D.usage) if(u.scope.type==="gene"&&u.scope.id) names.add(u.scope.id);
+  /* The gene scopes come from the usage index now; the rows themselves are fetched per protein. */
+  for(const g of (D.usageIndex.scopes||{}).gene||[]) names.add(g);
   const opts=[...names].filter(n=>!ACC.test(n)||NOT_ACC.test(n)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
   /* fill the dropdown only after the first character, with at most 30 names starting with what was typed */
   const dl=document.getElementById("protlist"), box=document.getElementById("prot"), MAXSUG=30;
@@ -388,7 +389,9 @@ const AVAIL = {kit:"Commercial kit available",method:"Method only (no kit record
 const FULLCOV = 0.9, PARTIALCOV = 0;
 const $ = id => document.getElementById(id);
 const INST_DEFAULT=["plate","htrf","cell"];   /* must match the checkboxes ticked in the HTML */
-const S = {inst:new Set(INST_DEFAULT),prot:null,start:1,end:1,stage:0,effect:null,unspec:false,sort:'relevance',scope:new Set(Object.keys(SCOPES)),avail:new Set(Object.keys(AVAIL)),cats:new Set(Object.keys(CATS)),plates:new Set(),plan:new Set(),open:new Set(),papersOpen:false,probesOpen:false};
+const S = {inst:new Set(INST_DEFAULT),prot:null,start:1,end:1,stage:0,effect:null,unspec:false,sort:'relevance',scope:new Set(Object.keys(SCOPES)),avail:new Set(Object.keys(AVAIL)),cats:new Set(Object.keys(CATS)),plates:new Set(),plan:new Set(),open:new Set(),papersOpen:false,probesOpen:false,
+  usageMissing:[],   /* scopes whose usage shard would not load: said on screen, not read as 0% */
+  examples:false};   /* the loaded rows include demo placeholders (a --include-examples build) */
 const split = s => (s||"").split(/[;|]/).map(x=>x.trim()).filter(Boolean);
 const isCell = r => /cell/i.test(r.scope||"") && !/free/i.test(r.scope||"");
 /* Primary only for a lab that has the instrument: without it the entry is listed under Confirmation.
@@ -457,8 +460,45 @@ const MINP=5, PLATE_SHARE=0.10;   /* a plate format is "typical" when at least 1
 const MINC=5;          /* fewer classifiable campaigns than this: look at the wider group instead */
 const EFFL={inhibition:"inhibition, unspecified campaigns included",inhibition_labeled:"inhibition (campaigns labeled inhibition or mixed)",
   activation:"activation (campaigns labeled activation or mixed)",activation_with_unspecified:"activation, unspecified campaigns included",any:"all directions pooled"};
-const UBY={};D.usage.forEach(u=>{(UBY[u.entry_id]=UBY[u.entry_id]||[]).push(u)});
+/* ---- usage shards ----
+   The usage rows are no longer carried in assay_db.json. They are one file per scope under
+   docs/usage/, and a lookup fetches only the scopes it reads: the protein's own, plus the one to
+   three function classes it matched. That is a few KB instead of the 11.8 MB table the page used to
+   download, parse and turn into 113,054 objects before it became interactive, to show about ten. */
+const UBY={};                        /* entry_id -> the rows loaded so far, filled as shards arrive */
 const _ucache={};
+const SHARDS=D.usageIndex, LOADING={};   /* scope key -> the promise that merges it, so it loads once */
+const SCOPE_IDS={};
+for(const kind of Object.keys(SHARDS.scopes||{})) SCOPE_IDS[kind]=new Set(SHARDS.scopes[kind]);
+/* Most human proteins have no campaign data, so ask the index before fetching rather than take a
+   404 on every such lookup. */
+const hasScope=(kind,id)=>!!(SCOPE_IDS[kind]&&SCOPE_IDS[kind].has(id));
+const shardUrl=(kind,id)=>SHARDS.dir+"/"+SHARDS.folders[kind]+"/"+encodeURIComponent(id)+".json";
+function loadScope(kind,id){
+  const key=kind+"/"+id;
+  if(!LOADING[key]) LOADING[key]=(async()=>{
+    const url=shardUrl(kind,id), r=await fetch(url);
+    if(!r.ok) throw new Error(url+" answered "+r.status);
+    const rows=expandUsage(await r.json());
+    for(const u of rows)(UBY[u.entry_id]=UBY[u.entry_id]||[]).push(u);
+    return rows;
+  })().catch(e=>{delete LOADING[key];throw e;});    /* dropped, so a later lookup can retry */
+  return LOADING[key];
+}
+/* Everything the protein on screen reads, loaded before anything is drawn from it. A class shard is
+   shared between proteins, so after a few lookups most are already in hand. */
+async function ensureUsage(p){
+  const want=[];
+  if(hasScope("gene",p)) want.push(["gene",p]);
+  for(const c of protClasses(D.proteins[p])) if(hasScope("function_class",c.id)) want.push(["function_class",c.id]);
+  const got=await Promise.allSettled(want.map(([kind,id])=>loadScope(kind,id)));
+  /* Say which ones failed rather than let a network error read as "no campaign data". */
+  S.usageMissing=want.filter((_,i)=>got[i].status==="rejected").map(([kind,id])=>id);
+  if(S.usageMissing.length) console.warn("usage shards failed:",got.filter(g=>g.status==="rejected").map(g=>String(g.reason)));
+  /* A shard arriving changes what usageFor() would answer, so nothing cached may outlive it. */
+  for(const k of Object.keys(_ucache)) delete _ucache[k];
+  S.examples=got.some(g=>g.status==="fulfilled"&&g.value.some(u=>u.is_example));
+}
 const CBY={};D.conds.forEach(u=>{(CBY[u.entry_id]=CBY[u.entry_id]||[]).push(u)});
 const CORDER=["buffer","ph","temperature","incubation_min","detergent","reducing_agent","dmso_pct","mgcl2_mm","nacl_mm","atp_um","bsa_pct","volume_ul"];
 const CLABEL={buffer:"Buffer",ph:"pH",temperature:"Temperature",incubation_min:"Incubation",detergent:"Detergent",reducing_agent:"Reducing agent",dmso_pct:"DMSO",mgcl2_mm:"MgCl2",nacl_mm:"NaCl",atp_um:"ATP",bsa_pct:"BSA",volume_ul:"Assay volume"};
@@ -739,7 +779,10 @@ function render(){
   const stat={}; classes.forEach(c=>stat[c.id]=classStatus(c));
   suppressPPI(classes,stat);
   const full = S.start===1&&S.end===P.len;
-  $("summary").innerHTML = (D.usage.some(u=>u.is_example)?`<div class="exbanner">Usage percentages marked "example" are placeholder numbers for this demo, not real data.</div>`:"")+`<div><h2>${esc(S.prot)} <span class="meta">${P.acc}</span><a href="https://www.uniprot.org/uniprotkb/${P.acc}/entry" target="_blank" rel="noopener">UniProt ↗</a></h2><div>${esc(P.name)}, ${P.len} residues</div>
+  $("summary").innerHTML = (S.examples?`<div class="exbanner">Usage percentages marked "example" are placeholder numbers for this demo, not real data.</div>`:"")
+    /* own class: .exbanner is shared with the example-data and small-sample notices, and this one
+       reports a failure rather than a property of the data */
+    +(S.usageMissing.length?`<div class="exbanner loaderr">Usage numbers for ${esc(S.usageMissing.join(", "))} could not be loaded, so occurrence percentages are missing rather than zero. Look the protein up again to retry.</div>`:"")+`<div><h2>${esc(S.prot)} <span class="meta">${P.acc}</span><a href="https://www.uniprot.org/uniprotkb/${P.acc}/entry" target="_blank" rel="noopener">UniProt ↗</a></h2><div>${esc(P.name)}, ${P.len} residues</div>
    <div class="meta">Construct ${S.start}-${S.end}${full?" (full length)":""} · ${S.effect} · UniProt: ${P.kw} keywords, ${P.go} GO functions, ${P.pdb} PDB entries${P.live?" · fetched live from UniProt":" · built-in example copy"}</div></div>
    <div class="cls">${classes.map(c=>`<div class="${stat[c.id].st}"><b>${esc(c.label)}</b> <span style="color:var(--muted)">${esc(stat[c.id].note)}</span></div>`).join("")}</div>`;
   const chosen=[],dropped=[],notapp=[];
@@ -950,12 +993,17 @@ function syncInputs(){$("cs").value=S.start;$("ce").value=S.end;$("cs").max=$("c
 function setRange(s,e){const L=D.proteins[S.prot].len;s=Math.max(1,Math.min(L,Math.round(+s)||1));e=Math.max(1,Math.min(L,Math.round(+e)||L));if(s>e)[s,e]=[e,s];S.start=s;S.end=e;syncInputs();drawRange();if(S.stage>=3)render();renderPlan();}
 
 /* ---- guided steps ---- */
-function setProt(p){
+async function setProt(p){
   S.prot=p;const P=D.proteins[p];S.start=1;S.end=P.len;
   S.plan=new Set([...S.plan]);
   $("presets").innerHTML=`<button class="tag" data-g="cat" aria-pressed="true" data-pre="1-${P.len}">Full length</button>`+P.domains.map(d=>`<button class="tag" data-g="cat" aria-pressed="true" data-pre="${d.s}-${d.e}">${esc(d.name)} ${d.s}-${d.e}</button>`).join("");
   syncInputs();drawRange();
   if(S.stage<1){S.stage=1;$("sb2").hidden=false;$("hint").innerHTML="<b>Step 1 of 3 done</b>Protein chosen. Continue below.";}
+  /* The usage rows for this protein are fetched here, before the first draw, so a card never paints
+     its occurrence meter from data that is still arriving. protClasses() needs S.prot and S.effect,
+     both set by now. Every later render() is driven by a toggle and needs no further fetch: one
+     shard holds every effect, readout and plate row for its scope. */
+  await ensureUsage(p);
   render();renderPlan();
 }
 /* ---- live UniProt lookup ---- */
@@ -1036,10 +1084,10 @@ async function lookup(){
     note.textContent="Loaded "+key+" ("+acc+") from UniProt"
       +(alias?"; '"+q+"' is a synonym of it, not its own primary gene name":"")
       +(P.organism&&!/sapiens/i.test(P.organism)?"; note: organism is "+P.organism:"")+".";
-    setProt(key);
+    await setProt(key);
   }catch(err){
     const demo=D.proteins[q.toUpperCase()];
-    if(demo){note.textContent="Could not reach UniProt ("+err.message+"). Showing the built-in copy of "+q.toUpperCase()+".";setProt(q.toUpperCase());}
+    if(demo){note.textContent="Could not reach UniProt ("+err.message+"). Showing the built-in copy of "+q.toUpperCase()+".";await setProt(q.toUpperCase());}
     else note.textContent="Could not reach UniProt ("+err.message+"). Check your connection and try again.";
   }finally{$("lookup").disabled=false;}
 }

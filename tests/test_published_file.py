@@ -1,9 +1,14 @@
-"""The committed docs/assay_db.json must be the file data/ actually builds.
+"""What docs/ publishes must be what data/ actually builds.
 
-docs/ is what GitHub Pages serves, so docs/assay_db.json is the database visitors get. Nothing used
-to check it: CI built to /tmp and threw the result away, so editing a CSV and forgetting to rebuild
-left CI green and the site stale. These tests, and the matching step in
-.github/workflows/pages.yml, close that.
+docs/ is what GitHub Pages serves, so docs/assay_db.json and the usage shards beside it are the
+database visitors get. Nothing used to check them: CI built to /tmp and threw the result away, so
+editing a CSV and forgetting to rebuild left CI green and the site stale. These tests close that,
+and CI runs them.
+
+Two things published, both checked here:
+
+  * docs/assay_db.json       - the page's first fetch
+  * docs/usage/{gene,class}/ - one file per scope, fetched after a lookup
 
 The only field that legitimately changes between two builds of the same data is meta.built_on, so
 build_db.py takes --built-on and these tests rebuild with the committed file's own date. If one of
@@ -11,26 +16,54 @@ them fails, the fix is almost always:
 
     py tools\\build_db.py
 
-and commit docs/assay_db.json.
+and commit docs/assay_db.json together with docs/usage/.
 """
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUBLISHED = os.path.join(ROOT, "docs", "assay_db.json")
+DOCS = os.path.join(ROOT, "docs")
+PUBLISHED = os.path.join(DOCS, "assay_db.json")
 BUILDER = os.path.join(ROOT, "tools", "build_db.py")
 
 
-def build(out, built_on):
-    """Run the real builder to `out`. Returns (returncode, stdout+stderr)."""
+def build(folder, built_on):
+    """Build into its own folder. The shards are written next to the json, so two builds must not
+    share a folder or the second would overwrite the first's shards. Returns (code, log, json path).
+    """
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, "assay_db.json")
     proc = subprocess.run([sys.executable, BUILDER, "--built-on", built_on, "--out", out],
                           cwd=ROOT, capture_output=True, text=True)
-    return proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+    return proc.returncode, (proc.stdout or "") + (proc.stderr or ""), out
+
+
+_TREES = {}
+
+
+def shard_tree(folder):
+    """{relative path: raw bytes} for every shard under `folder`/usage, read once per folder.
+
+    Raw bytes rather than parsed JSON: there are about 4,800 of these files, parsing them all
+    several times dominated the run, and byte equality is the stronger claim anyway since the
+    builder writes them deterministically.
+    """
+    if folder in _TREES:
+        return _TREES[folder]
+    base, out = os.path.join(folder, "usage"), {}
+    for here, _dirs, files in os.walk(base):
+        for name in sorted(files):
+            if name.endswith(".json"):
+                path = os.path.join(here, name)
+                out[os.path.relpath(path, base).replace("\\", "/")] = open(path, "rb").read()
+    _TREES[folder] = out
+    return out
 
 
 class TestThePublishedDatabase(unittest.TestCase):
@@ -39,16 +72,16 @@ class TestThePublishedDatabase(unittest.TestCase):
     def setUpClass(cls):
         with open(PUBLISHED, encoding="utf-8") as handle:
             cls.live = json.load(handle)
+        cls.liveShards = shard_tree(DOCS)
         cls.stamp = cls.live["meta"]["built_on"]
         cls.dir = tempfile.mkdtemp()
-        cls.first = os.path.join(cls.dir, "first.json")
-        cls.second = os.path.join(cls.dir, "second.json")
-        cls.code, cls.log = build(cls.first, cls.stamp)
-        cls.code2, cls.log2 = build(cls.second, cls.stamp)
+        # Two builds, no more: each writes about 4,800 shards. The second uses a different date, so
+        # it covers --built-on as well as reproducibility (everything but meta.built_on must match).
+        cls.code, cls.log, cls.first = build(os.path.join(cls.dir, "a"), cls.stamp)
+        cls.code2, cls.log2, cls.second = build(os.path.join(cls.dir, "b"), "2000-01-01")
 
     @classmethod
     def tearDownClass(cls):
-        import shutil
         shutil.rmtree(cls.dir, ignore_errors=True)
 
     def fresh(self, path):
@@ -59,19 +92,22 @@ class TestThePublishedDatabase(unittest.TestCase):
         self.assertEqual(self.code, 0, "build_db.py failed on data/:\n" + self.log)
 
     def test_built_on_is_overridable(self):
-        # Without this the comparison below could never work: every rebuild on a later day would
+        # Without this the comparisons below could never work: every rebuild on a later day would
         # differ from the committed file by its own date stamp alone.
-        out = os.path.join(self.dir, "dated.json")
-        code, log = build(out, "2000-01-01")
-        self.assertEqual(code, 0, log)
-        self.assertEqual(self.fresh(out)["meta"]["built_on"], "2000-01-01")
+        self.assertEqual(self.code2, 0, self.log2)
+        self.assertEqual(self.fresh(self.second)["meta"]["built_on"], "2000-01-01")
 
     def test_the_build_is_reproducible(self):
         # Two runs over the same tables must agree, or comparing against the committed file would
-        # report a difference that means nothing.
-        self.assertEqual(self.code2, 0, self.log2)
-        self.assertEqual(self.fresh(self.first), self.fresh(self.second),
-                         "two builds of the same data disagree, so this file cannot be checked")
+        # report a difference that means nothing. The date is the one field allowed to differ.
+        a, b = self.fresh(self.first), self.fresh(self.second)
+        a["meta"] = dict(a["meta"], built_on=None)
+        b["meta"] = dict(b["meta"], built_on=None)
+        self.assertEqual(a, b, "two builds of the same data disagree, so this file cannot be checked")
+        # The shards are not compared across the two builds: reading about 4,800 files twice more
+        # cost 23 seconds and proved nothing new. If shard writing were not deterministic, the
+        # committed-versus-fresh comparison below would flake, and
+        # test_usage_shards.test_rebuilding_leaves_the_same_files pins it on synthetic data.
 
     def test_the_committed_file_matches_what_data_builds(self):
         fresh = self.fresh(self.first)
@@ -80,6 +116,40 @@ class TestThePublishedDatabase(unittest.TestCase):
         differing = sorted(k for k in set(fresh) | set(self.live) if fresh.get(k) != self.live.get(k))
         self.fail("docs/assay_db.json is not what data/ builds; these sections differ: %s.\n"
                   "Run `py tools\\build_db.py` and commit docs/assay_db.json." % ", ".join(differing))
+
+    def test_the_committed_usage_shards_match_what_data_builds(self):
+        """The shards are published too, so a stale one is a stale site just as much as a stale
+        assay_db.json - and it is easier to miss, because there are thousands of them."""
+        fresh = shard_tree(os.path.dirname(self.first))
+        self.assertTrue(fresh, "the build wrote no usage shards")
+        missing = sorted(set(fresh) - set(self.liveShards))
+        extra = sorted(set(self.liveShards) - set(fresh))
+        changed = sorted(k for k in set(fresh) & set(self.liveShards)
+                         if fresh[k] != self.liveShards[k])
+        if changed:      # byte difference is enough to fail, but report it as content
+            changed = [k for k in changed
+                       if json.loads(fresh[k].decode("utf-8"))
+                       != json.loads(self.liveShards[k].decode("utf-8"))] or changed
+        if not (missing or extra or changed):
+            return
+        self.fail("docs/usage/ is not what data/ builds: %d not committed (%s), %d committed but no "
+                  "longer built (%s), %d different (%s).\nRun `py tools\\build_db.py` and commit "
+                  "docs/usage/."
+                  % (len(missing), ", ".join(missing[:4]) or "-",
+                     len(extra), ", ".join(extra[:4]) or "-",
+                     len(changed), ", ".join(changed[:4]) or "-"))
+
+    def test_every_scope_in_the_index_has_a_shard_and_the_other_way_round(self):
+        """The page reads the index to decide whether a shard exists, so the two must agree exactly:
+        a name in the index with no file is a failed fetch, and a file with no name in the index is
+        data no lookup can reach."""
+        index = self.live["usage_index"]
+        named = {"%s/%s.json" % (index["folders"][kind], scope)
+                 for kind, scopes in index["scopes"].items() for scope in scopes}
+        self.assertEqual(named - set(self.liveShards), set(),
+                         "the index names scopes that have no shard file")
+        self.assertEqual(set(self.liveShards) - named, set(),
+                         "shard files exist that the index does not name, so nothing can fetch them")
 
     def test_the_build_reports_no_warnings(self):
         # A warning is deliberately not an error in build_db.py, so it would otherwise pass
@@ -115,6 +185,12 @@ class TestThePublishedDatabase(unittest.TestCase):
                     walk(value, "%s[%d]" % (path, i))
 
         walk(self.live, "")
+        # A CR inside a JSON string is written as the two characters \r, so scan the shards' bytes
+        # and only parse one if it looks like a hit (a literal backslash followed by r would match
+        # too). Parsing all 4,800 every run just to find nothing is not worth the time.
+        for name, raw in self.liveShards.items():
+            if b"\\r" in raw:
+                walk(json.loads(raw.decode("utf-8")), "usage/" + name)
         self.assertEqual(found, [], "carriage returns make the build depend on the checkout: %s"
                          % ", ".join(found[:5]))
 

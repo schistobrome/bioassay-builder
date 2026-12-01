@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "assay_db.schema.json",
  "title": "Assay Builder database (compiled)",
- "description": "What docs/assay_db.json must contain. Source of truth is the CSV tables in data/; tools/build_db.py checks them and writes this structure.",
+ "description": "What docs/assay_db.json must contain. Source of truth is the CSV tables in data/; tools/build_db.py checks them and writes this structure. The usage rows are not in this file: they are one file per scope under docs/usage/, listed in 'usage_index' and described by usage_shard.schema.json.",
  "type": "object",
  "required": [
   "meta",
@@ -10,7 +10,7 @@
   "function_classes",
   "assays",
   "kits",
-  "usage_stats",
+  "usage_index",
   "citations"
  ],
  "properties": {
@@ -539,62 +539,55 @@
     }
    }
   },
-  "usage_stats": {
+  "usage_index": {
    "type": "object",
-   "description": "How often an assay (or one readout / plate format of it) is used, as a compact table (schema 0.2). Each row is a list in the order of 'columns'. One row per assay x scope x stage x effect view (x readout or plate). docs/index.html expands rows back into objects.",
+   "description": "Which usage shards exist and where to find them. The rows themselves are one file per scope under docs/<dir>/<folders[scope_type]>/<scope_id>.json - see usage_shard.schema.json. The page reads these lists to decide whether a shard exists before fetching it: most human proteins have no campaign data, and requesting a file that is not there would mean a 404 on every such lookup. Every name listed here must have a file, and every file must be listed here.",
    "required": [
-    "columns",
-    "rows",
-    "source_columns",
-    "sources"
+    "dir",
+    "folders",
+    "scopes",
+    "rows"
    ],
    "properties": {
-    "columns": {
-     "const": [
-      "entry_id",
-      "scope_type",
-      "scope_id",
-      "stage",
-      "effect",
-      "readout",
-      "plate",
-      "total",
-      "classifiable",
-      "using",
-      "lit_total",
-      "lit_using",
-      "score",
-      "level",
-      "low_confidence",
-      "source"
+    "dir": {
+     "const": "usage",
+     "description": "folder next to assay_db.json that holds the shards"
+    },
+    "folders": {
+     "type": "object",
+     "description": "scope_type -> the subfolder of 'dir' its shards are written to",
+     "required": [
+      "gene",
+      "function_class"
      ],
-     "description": "entry_id; scope_type (gene | function_class); scope_id (gene symbol or class_id); stage; effect (any | inhibition | activation | inhibition_labeled | activation_with_unspecified); readout (technology name or null); plate (96 | 384 | 1536 | low or null); total = unique campaigns found; classifiable = denominator; using = numerator; lit_total, lit_using = literature counts or null; score = weighted share 0-1 or null; level = very_low..very_high or null; low_confidence = 1 when classifiable < min_campaigns_for_confidence; source = index into 'sources'"
+     "properties": {
+      "gene": {
+       "const": "gene"
+      },
+      "function_class": {
+       "const": "class"
+      }
+     }
+    },
+    "scopes": {
+     "type": "object",
+     "description": "scope_type -> every scope_id of that type with at least one usage row, sorted. The gene list is also what the page offers as lookup suggestions.",
+     "required": [
+      "gene",
+      "function_class"
+     ],
+     "additionalProperties": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+       "description": "a scope id, which is also its file name, so it is restricted to characters that cannot escape the folder"
+      }
+     }
     },
     "rows": {
-     "type": "array",
-     "items": {
-      "type": "array",
-      "minItems": 16,
-      "maxItems": 16
-     }
-    },
-    "source_columns": {
-     "const": [
-      "name",
-      "query",
-      "retrieved_on",
-      "method_version",
-      "notes"
-     ]
-    },
-    "sources": {
-     "type": "array",
-     "description": "Shared provenance text, stored once. method_version 'example' marks illustrative numbers.",
-     "items": {
-      "type": "array",
-      "minItems": 5,
-      "maxItems": 5
-     }
+     "type": "integer",
+     "description": "how many usage rows there are across every shard, for reporting"
     }
    }
   },

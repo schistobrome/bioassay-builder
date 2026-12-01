@@ -3,10 +3,11 @@
 Open work on Assay Builder, written so a thread can be resumed cold. Each item says what it is,
 why it matters, which files it touches, what state it is in, and the next concrete action.
 
-Last reviewed: 2026-12-01. Last commit at that point: `6b8b7c7` "Chemical probes update", which
-carried the paper link-outs, the mined-papers section and the chemical-probes feature together.
-Working tree **not** clean since: the user-visible defect fixes (3.2, 3.3, 3.4, 3.6) and the CI guard
-(3.5) are uncommitted. See section 6.
+Last reviewed: 2026-12-01. Last commit at that point: `0c2abe5` "Fix commit", after `57efba6` "Fix
+gene lookup loading the wrong protein; guard the published database" and `6b8b7c7` "Chemical probes
+update". Working tree **not** clean since: the usage-table sharding (3.1) and the aggregate re-run
+that gave LK1, OX1 and LY1 their numbers (section 5) are uncommitted, including about 4,800 new
+files under `docs/usage/`. See section 6.
 
 **Conventions.** Findings reach `data/assays.csv` and `data/kits.csv` only through a `review/NN_*`
 chunk applied with `py tools\apply_review.py <chunk> --apply` — never by editing those two files by
@@ -19,7 +20,7 @@ Verify the current state at any time with:
 ```powershell
 py scripts\probes_from_portal.py                        # only if the Portal export is on this machine
 py tools\build_db.py                                    # must print 0 warnings
-py -m pytest tests -q                                   # 215 tests as of 2026-12-01
+py -m pytest tests -q                                   # 234 tests as of 2026-12-01 (about 75 s)
 py -I -c "import csv;A=list(csv.DictReader(open('data/assays.csv',newline='',encoding='utf-8-sig')));print(len(A),'rows,',sum('draft' in a['status'].lower() for a in A),'draft')"
 ```
 
@@ -273,12 +274,38 @@ while building other things. **3.2 to 3.6 were fixed on 2026-12-01** and are kep
 actually wrong, because each explains a decision in the current code. What is still open in this
 section is **3.1** (the structural one), **3.7** and **3.8**.
 
-### 3.1 The page ships 113,054 usage rows to show about ten
-`docs/assay_db.json` is 12.8 MB (0.93 MB gzipped, so the download is tolerable). The cost is
-`expandUsage()` turning every row into an object with five nested objects before anything is
-interactive. There are 4,763 gene scopes, median 10 rows each; a visitor reads 10-250 of them. This
-is the one structural problem in the app and it worsens as the literature tier fills. Fix: shard the
-usage table per gene and fetch one shard after lookup. Deserves its own session.
+### 3.1 The page shipped 113,054 usage rows to show about ten — **fixed 2026-12-01**
+The usage table is no longer in `docs/assay_db.json`. It is written one file per scope under
+`docs/usage/gene/<GENE>.json` and `docs/usage/class/<class_id>.json`, and the page fetches only the
+scopes it reads once a protein is looked up: that protein's own file plus the one to three function
+classes it matched.
+
+| | before | after |
+|---|---|---|
+| First fetch | 13.62 MB | **1.90 MB** |
+| Rows expanded before the page is usable | 113,054 | 0 |
+| Usage data for one lookup | all of it | a median 1.6 KB gene shard plus 1-3 class shards |
+| Three lookups measured in the browser | 11.8 MB | **111 KB over 5 requests** |
+
+`assay_db.json` gained `usage_index`, which lists the scopes that have a file. The page reads it
+before fetching, so the many proteins with no campaign data cost no request rather than a 404 each.
+Switching effect, plate or instrument fetches nothing further: one shard holds every effect view,
+readout and plate row for its scope. A class shard is shared between proteins, so after a few
+lookups most are already in hand.
+
+Schema **0.5 → 0.6**. `schema/usage_shard.schema.json` is new and describes one shard; the old
+`usage_stats` description moved into it. 21 tests in `tests/test_usage_shards.py`, plus the
+published-file checks now cover every shard. Verified in headless Chrome from the browser's own
+resource timings: startup fetches no shard at all, a lookup fetches only its own scope and classes,
+a repeat lookup fetches nothing, and a protein the index does not list asks for nothing.
+
+Two things this also improved: a data change now rewrites only the shards that changed rather than
+one 13.6 MB blob (see the repo-weight note in 3.8), and `docs/.nojekyll` was added so the Pages
+deploy stays a straight copy of the folder now that it holds about 4,800 files.
+
+**Cost:** the build takes about 6 s instead of 2 s, and the test suite about 75 s instead of 15 s,
+almost all of it reading and comparing those files. If that becomes annoying, the thing to cut is
+the committed-versus-fresh shard comparison in `tests/test_published_file.py`, not the build.
 
 ### 3.2 The input box looked alive before it worked — **fixed 2026-12-01**
 Both controls now carry `disabled` in the static HTML with the note "Loading the assay database…",
@@ -366,6 +393,10 @@ matching short motifs, which changes that class's matching and so needs agreemen
   abandoned decision about whether the plan should survive.
 - **`pf.list.join(" · ")`** reaches the DOM unescaped in two places; every other interpolation goes
   through `esc()`.
+- **`scripts/test_bindingdb.py`** is the last copy of the old gene lookup (`gene_exact` with
+  `size=1` and `fields=accession`), so it can still resolve a symbol to the wrong protein — see 3.6.
+  It is an exploratory script rather than part of the pipeline or the test suite, so it was left; one
+  line to bring in line if it is ever used again.
 - **`build_db.py`** validates only the first value of a `role` cell, so `"primary or nonsense"`
   passes. The consequence is live: `jsonschema` reports one error against the committed
   `docs/assay_db.json`, `['assays', 26, 'role']`, because that row reads `primary or confirmation`
@@ -376,7 +407,9 @@ matching short motifs, which changes that class's matching and so needs agreemen
   (`batches 0â€“3`). Delete it or fix the encoding; this file supersedes it.
 - **Repo weight**: `docs/assay_db.json` is a built artefact committed on every data change, and ten
   such commits account for most of the repo's ~37 MB of loose objects. Decide whether it belongs in
-  version control or should be built by CI.
+  version control or should be built by CI. **Smaller since 3.1**: the file itself is now 1.9 MB,
+  and the 15.8 MB of usage shards beside it are about 4,800 separate files, so a data change creates
+  new blobs only for the scopes that actually changed instead of one 13.6 MB blob every time.
 
 ---
 
@@ -405,11 +438,18 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
 ## 5. Pipeline work not run
 
 - **`--all` m2b run** to close the `other_gene` undercount. Not requested, never run.
-- **Re-run the aggregate step** so the three new rows get campaign numbers: LK1, OX1 and LY1 will
-  show "no campaign data yet" until
-  `py scripts\build_database.py --aggregate-only --merge --replace-m2` runs. It rewrites
-  `data/usage_stats.csv`, with a backup to `data/backup/`, so it was deliberately not run on
-  2026-11-20.
+- ~~**Re-run the aggregate step**~~ **done 2026-12-01.** `py scripts\build_database.py
+  --aggregate-only --merge --replace-m2` ran with the owner's go-ahead. LK1, OX1 and LY1 had shipped
+  since 2026-11-20 showing "no campaign data yet", because the class splits that created them were
+  committed without re-running the aggregate. They now carry 425, 1,112 and 287 usage rows: PIK3CA
+  89% of 632 campaigns, PTGS2 84% of 641, CA2 98% of 811. Backups in `data/backup/`
+  (`usage_stats_20261201_134202.csv`, `condition_stats_20261201_134203.csv`).
+
+  The rest of the table moved as the same class splits imply, and nothing else: 1,858 rows added,
+  1,924 removed, and **316 of 111,130 shared rows** changed their numbers. Rows gained by ENZ3, LK1,
+  LY1, OX1; rows lost by ENZ1, ENZ3, K1, K3, K6, T4 — the lipid kinases leaving K1/K3/K6 and T4 no
+  longer applying to `abc_transporter`. Condition rows 3,717 → 3,726. The build reports 0 warnings,
+  so no new readout label needed a row in `data/readout_labels.csv`.
 - **Further crawl batches**: recommended against. A 20-protein sample showed the marginal yield of
   batch 4 was +0 entry proposals, +1 new entry, +5 term proposals against the 0-3 baseline. Fix the
   systemic issues (2.1, 2.6) before harvesting more.
@@ -420,6 +460,19 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
 ## 6. Done recently, for context
 
 Not yet committed (2026-12-01):
+
+- **The usage table is sharded (3.1).** The page's first fetch went from 13.62 MB to 1.90 MB, and it
+  no longer expands 113,054 rows before it is usable. The rows are one file per scope under
+  `docs/usage/`, fetched after a lookup: three proteins looked up in the browser pulled 111 KB over
+  5 requests. Schema **0.6**, with a new `usage_index` in `assay_db.json` and a new
+  `schema/usage_shard.schema.json`. `docs/.nojekyll` added. 21 tests in
+  `tests/test_usage_shards.py`; the published-file checks now cover every shard; CI's bespoke
+  comparison step was dropped because pytest does it properly. See 3.1.
+- **LK1, OX1 and LY1 have campaign numbers at last.** The aggregate step was re-run with the owner's
+  go-ahead; those three rows had shipped since 2026-11-20 saying "no campaign data yet". 316 of
+  111,130 shared rows moved, all consistent with the class splits that created them. See section 5.
+
+Committed in `57efba6` and `0c2abe5` (2026-12-01):
 
 - **The defects a user could see, and a CI guard (3.2 to 3.6).** A gene symbol now loads the protein
   it names rather than one that lists it as a synonym — 12 of 20 symbols tested were wrong, `HTT`
