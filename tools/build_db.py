@@ -299,6 +299,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-examples", action="store_true", help="demo build: add illustrative usage numbers")
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "assay_db.json"))
+    ap.add_argument("--built-on", default=date.today().isoformat(), metavar="YYYY-MM-DD",
+                    help="override the build date stamped into meta.built_on, so a rebuild can be "
+                         "compared byte for byte with a file built on another day (used by CI to "
+                         "check that the committed docs/assay_db.json still matches data/)")
     args = ap.parse_args()
 
     config = json.load(open(os.path.join(DATA, "config.json"), encoding="utf-8"))
@@ -418,7 +422,7 @@ def main():
         # 0.4: papers added (gene -> the crawl's papers for it, with links)
         # 0.5: probes added (gene -> the Chemical Probes Portal's probes for it), and config gained
         #      an attribution list the page renders beside any republished third-party data
-        "meta": {"schema_version": "0.5", "built_on": date.today().isoformat(),
+        "meta": {"schema_version": "0.5", "built_on": args.built_on,
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
                             "condition_stats": len(conds), "paper_genes": len(papers),

@@ -3,24 +3,29 @@
 Open work on Assay Builder, written so a thread can be resumed cold. Each item says what it is,
 why it matters, which files it touches, what state it is in, and the next concrete action.
 
-Last reviewed: 2026-12-01. Last commit at that point: `cbf335d` "Fix assay routing; split lipid
-kinase and EC 1/4 enzyme classes". Working tree **not** clean: the paper link-outs, the mined-papers
-section and the chemical-probes feature are all uncommitted. See section 6.
+Last reviewed: 2026-12-01. Last commit at that point: `6b8b7c7` "Chemical probes update", which
+carried the paper link-outs, the mined-papers section and the chemical-probes feature together.
+Working tree **not** clean since: the user-visible defect fixes (3.2, 3.3, 3.4, 3.6) and the CI guard
+(3.5) are uncommitted. See section 6.
 
 **Conventions.** Findings reach `data/assays.csv` and `data/kits.csv` only through a `review/NN_*`
 chunk applied with `py tools\apply_review.py <chunk> --apply` — never by editing those two files by
-hand. Generated tables (`usage_stats.csv`, `condition_stats.csv`, and `probes.csv` once it exists)
-are written by scripts instead and are not reviewed row by row. "Needs the owner" means a judgement
-call nobody else can make; "engineering" means it can be built once agreed.
+hand. Generated tables (`usage_stats.csv`, `condition_stats.csv` and `probes.csv`) are written by
+scripts instead and are not reviewed row by row. "Needs the owner" means a judgement call nobody
+else can make; "engineering" means it can be built once agreed.
 
 Verify the current state at any time with:
 
 ```powershell
 py scripts\probes_from_portal.py                        # only if the Portal export is on this machine
 py tools\build_db.py                                    # must print 0 warnings
-py -m pytest tests -q                                   # 192 tests as of 2026-12-01
+py -m pytest tests -q                                   # 213 tests as of 2026-12-01
 py -I -c "import csv;A=list(csv.DictReader(open('data/assays.csv',newline='',encoding='utf-8-sig')));print(len(A),'rows,',sum('draft' in a['status'].lower() for a in A),'draft')"
 ```
+
+`tests/test_published_file.py` rebuilds the database and compares it with the committed
+`docs/assay_db.json`, so a failure there usually just means `py tools\build_db.py` has not been run
+since the last data edit. CI runs the same comparison.
 
 ---
 
@@ -260,7 +265,9 @@ the highest-value curation left.
 ## 3. Known defects and limits in the app
 
 Ordered worst first. Items 3.1-3.5 came out of the code review on 2026-11-19; 3.6-3.7 were found
-while building other things.
+while building other things. **3.2 to 3.6 were fixed on 2026-12-01** and are kept here with what was
+actually wrong, because each explains a decision in the current code. What is still open in this
+section is **3.1** (the structural one), **3.7** and **3.8**.
 
 ### 3.1 The page ships 113,054 usage rows to show about ten
 `docs/assay_db.json` is 12.8 MB (0.93 MB gzipped, so the download is tolerable). The cost is
@@ -269,34 +276,62 @@ interactive. There are 4,763 gene scopes, median 10 rows each; a visitor reads 1
 is the one structural problem in the app and it worsens as the literature tier fills. Fix: shard the
 usage table per gene and fetch one shard after lookup. Deserves its own session.
 
-### 3.2 The input box looks alive before it works
-`<input id="prot">` and the Look up button are in the static HTML, so they paint immediately, but the
-whole script is one `async` IIFE and `$("lookup").onclick` is assigned only after both fetches
-resolve. For the whole load, typing gives no suggestions and clicking does nothing, silently. Fix:
-disable both and show "Loading database…" until `D` exists.
+### 3.2 The input box looked alive before it worked — **fixed 2026-12-01**
+Both controls now carry `disabled` in the static HTML with the note "Loading the assay database…",
+and `lookup()`'s own line enables them and writes the real hint. The lookup box sits in
+`<aside class="rail">`, not in `<main>`, so it survives the "Could not load the database" path; that
+branch now says the lookup is unavailable instead of leaving "Loading…" on screen for ever.
 
-### 3.3 The function-occurrence meter will misstate its denominator
-`docs/index.html`, the `stdMeter()` line reading "measures a function used in **{score}%** of
-{campaigns.classifiable} campaigns". `score` is the weighted campaign + literature blend while the
-denominator is campaigns only. Correct today purely because `n_literature_*` is blank in every row;
-wrong the moment the literature tier is filled — which is the direction the work is going. The
-Show-details block already separates them correctly; make the meter match it.
+### 3.3 The function-occurrence meter misstated its denominator — **fixed 2026-12-01**
+`stdMeter()` printed `standardness.score`, the weighted campaign + literature blend, against the
+campaign count alone. It now leads with the campaign share against the campaign count and names the
+paper share with the paper count after it ("87% of 961 campaigns, and 75% of 40 papers"), falling
+back to papers only where there is no campaign data, drawn with the outlined `.sbar i.lit` bar the
+readout rows already use. Meter and Show-details now agree by construction.
 
-### 3.4 `readShare()` was not updated when the paper tier was added
-It picks the best matching label by `campaigns.share`, while `rShare`, `rankedReadouts` and `rPct`
-around it prefer campaigns and fall back to papers. A readout whose only evidence is papers loses to
-one with a 2% campaign share, then is displayed through the paper-aware formatter anyway.
+### 3.4 `readShare()` was not updated when the paper tier was added — **fixed 2026-12-01**
+It now ranks by `rShare`, the same campaign-first, paper-fallback measure `rankedReadouts` sorts by
+and `rPct` prints. This matters for the 30 of 323 curated readout texts that name two or more labels
+(`ADP-Glo luminescence` names both that label and `Luminescent Glo assay`; `ELISA, HTRF or LC-MS`
+names three): comparing `campaigns.share` directly made a paper-only row — share `null`, which
+coerces to 0 — lose to any row with even a 2% campaign share.
 
-### 3.5 CI checks the tables but guards neither the artefact nor the tests
-`.github/workflows/pages.yml` runs `build_db.py --out /tmp/...` and discards the result, so nothing
-verifies that the committed `docs/assay_db.json` — the file Pages serves — matches `data/`. Edit a
-CSV, forget to rebuild, and CI is green while the site is stale. Fix: build to `docs/` and add
-`git diff --exit-code docs/assay_db.json`, plus a `pytest` step; the 110 tests never run in CI.
+### 3.5 CI checked the tables but guarded neither the artefact nor the tests — **fixed 2026-12-01**
+`.github/workflows/pages.yml` now installs pytest, runs the suite, and rebuilds the database to
+compare against the committed `docs/assay_db.json`, naming the sections that differ. `build_db.py`
+gained `--built-on YYYY-MM-DD` for that comparison, because `meta.built_on` is otherwise the one
+field that changes between two builds of identical data. `tests/test_published_file.py` runs the
+same check locally and also pins that the build is reproducible and warning-free.
 
-### 3.6 Gene symbols that are another protein's alias resolve wrongly
-Looking up `ALB` returns Q8TES7, not albumin (P02768). The page's `resolveAccession()` uses the same
-UniProt query, so it most likely loads the wrong protein for any such symbol. Found while testing on
-2026-11-20, unfixed.
+### 3.6 Gene symbols that are another protein's alias resolved wrongly — **fixed 2026-12-01**
+Far worse than this item recorded. `gene_exact:` matches a protein's **synonyms** as well as its
+primary gene name, and UniProt's relevance order does not put the protein actually called that
+first, so taking `size=1` returned the wrong protein for **12 of 20** symbols checked against the
+live API:
+
+| typed | loaded | should be |
+|---|---|---|
+| `HTT` | P31645 (SLC6A4, the serotonin transporter) | P42858 huntingtin |
+| `KLK3` | P03952 (KLKB1, plasma kallikrein) | P07288 PSA |
+| `ATR` | P20848 (SERPINA2) | Q13535 ATR kinase |
+| `GCK` | Q12851 (MAP4K2) | P35557 hexokinase-4 |
+| `ALB` | Q8TES7 | P02768 albumin |
+| plus `CAD`, `BAP1`, `DAO`, `MST1`, `CCR4`, `HDAC7`, `MCM2` | | |
+
+A scan of the 5,852 cached UniProt entries found **97** symbols that are one human protein's primary
+name and another's synonym; the app has campaign data for **80** of them. The user was told nothing
+and got a full set of confident recommendations for a protein they had not asked for.
+
+All three lookups — `docs/index.html resolveAccession()`, `scripts/m4_recommend.py` and
+`scripts/probe_ligand_sources.py` — now request `fields=accession,gene_primary` with `size=10` and
+prefer the entry whose primary gene name is the symbol typed, falling back to the first result only
+where the symbol is nobody's primary name, which is what a retired alias looks like. The page also
+says so: looking up `HER2` reports "Loaded ERBB2 (P04626) from UniProt; 'HER2' is a synonym of it,
+not its own primary gene name." `probe_ligand_sources` writes its search cache under a new name so
+answers saved the old way are not reused. 15 tests in `tests/test_gene_lookup.py`.
+
+Left alone: `SHORTCUTS = {"WRN": ..., "EGFR": ...}` in `m4_recommend.py` was a hand-patched
+workaround for this and is now redundant — both resolve correctly without it.
 
 ### 3.7 PPI assays still over-fire on non-enzymes
 The Step 4 rule added on 2026-11-20 suppresses `ppi_domain` only when an enzyme class also matched.
@@ -312,7 +347,11 @@ matching short motifs, which changes that class's matching and so needs agreemen
 - **`pf.list.join(" · ")`** reaches the DOM unescaped in two places; every other interpolation goes
   through `esc()`.
 - **`build_db.py`** validates only the first value of a `role` cell, so `"primary or nonsense"`
-  passes.
+  passes. The consequence is live: `jsonschema` reports one error against the committed
+  `docs/assay_db.json`, `['assays', 26, 'role']`, because that row reads `primary or confirmation`
+  and the schema enumerates the three single values. Either the schema should allow compound roles
+  or that row should be split — a judgement about what the compound role was meant to mean, so it
+  was left alone.
 - **`NOTES.md`** is a stale roadmap from the paper-crawl work, is public, and contains mojibake
   (`batches 0â€“3`). Delete it or fix the encoding; this file supersedes it.
 - **Repo weight**: `docs/assay_db.json` is a built artefact committed on every data change, and ten
@@ -360,7 +399,22 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
 
 ## 6. Done recently, for context
 
-Not yet committed (2026-11-30 and 2026-12-01):
+Not yet committed (2026-12-01):
+
+- **The defects a user could see, and a CI guard (3.2 to 3.6).** A gene symbol now loads the protein
+  it names rather than one that lists it as a synonym — 12 of 20 symbols tested were wrong, `HTT`
+  gave the serotonin transporter — and the page says when the symbol typed is only a synonym. The
+  lookup box no longer accepts typing and clicks before the script that gives it behaviour has run.
+  The function-occurrence meter states what its percentage is of, instead of printing a
+  campaign + paper blend against the campaign count. `readShare()` ranks by the same measure the
+  display uses, so a paper-only readout can win its slot. CI runs the tests and checks that the
+  committed `docs/assay_db.json` is what `data/` builds. 21 new tests (213 in the suite);
+  `build_db.py` gained `--built-on`. Verified in headless Chrome over 8 lookup scenarios plus a run
+  against a doctored copy of the database that fills `n_literature_*`, which is the only way to
+  reach the paper half of the meter and of the readout ranking — every row in `data/` has those
+  columns blank, which is what let both bugs sit there unnoticed. See 3.2-3.6.
+
+Committed in `6b8b7c7` (2026-12-01), which carried all three of the features below:
 
 - **Chemical probes per protein, on the site (2026-12-01).** `docs/assay_db.json` gained a `probes`
   section (schema **0.5**): gene → the Chemical Probes Portal's expert-reviewed probes for it, best
@@ -391,7 +445,7 @@ Not yet committed (2026-11-30 and 2026-12-01):
 - `README.md` gained the data-source licences and citations (Chemical Probes Portal, ChEMBL,
   PubChem BioAssay, Europe PMC, BindingDB); this file was written.
 
-Committed in `cbf335d` (2026-11-20) and the two commits before it:
+Committed in `cbf335d` (2026-11-20) and the two commits before that:
 
 - `data/readout_labels.csv` is now the single source for readout label → pattern, replacing a list
   hard-coded in the page that was kept in step with `scripts/term_table.csv` by hand (32 ↔ 32, with
@@ -411,3 +465,10 @@ Verification approach worth reusing: the page was driven in headless Chrome over
 (real UniProt lookups, instrument and plate toggles, effect choices), and class changes were replayed
 through `m4_recommend.classify` over all 5,848 cached UniProt entries. Both harnesses were written to
 the scratchpad and are not in the repo — worth adding as a `tests/` fixture if this becomes routine.
+
+Added to that on 2026-12-01: a runner that serves `docs/` and can **patch the served copy of
+`assay_db.json`** before the page loads it — filling `n_literature_*` for one gene, and adding a
+readout row with paper evidence only. That is the only way to exercise the paper half of the meter
+and of the readout ranking, since every row in `data/` leaves those columns blank, and it is what
+turned 3.3 and 3.4 from reasoning into observed behaviour. Also in the scratchpad, also not in the
+repo, and the better candidate for a `tests/` fixture than the earlier harnesses.

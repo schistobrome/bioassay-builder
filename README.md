@@ -254,6 +254,11 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
 - *You edited `scripts\term_table.csv`:* the next run relabels without downloading. A new technology term also needs a row in `data\readout_labels.csv`; `tools\build_db.py` warns until it has one, and refuses to build once the relabel puts that label into the usage data.
 - *`data\usage_stats.csv` looks wrong after a merge:* copy the newest file from `data\backup\` back over it.
 - *`tools\build_db.py` says "Not built":* it lists each ERROR row. Fix that row in `data\` and rerun.
+- *A test says `docs\assay_db.json` is not what `data\` builds:* step 6 has not been run since the last
+  edit. Run `py tools\build_db.py` and commit the result. `docs\` is what GitHub Pages serves, so the
+  committed file is the database visitors get; CI compares the two and fails if they differ. It
+  rebuilds with `--built-on` set to the committed file's own date, since `meta.built_on` is otherwise
+  the one field that differs between two builds of identical data.
 
 ## What "how standard" means
 For one gene or function class: of the unique HTS campaigns whose assay type could be determined, the share that used each assay.

@@ -178,6 +178,28 @@ def http_get_text(url, timeout=60):
         return response.read().decode("utf-8", errors="replace")
 
 
+def primary_gene(result):
+    """The primary gene name on a UniProt search result, or "" if the field was not asked for."""
+    genes = result.get("genes") or [{}]
+    return ((genes[0] or {}).get("geneName") or {}).get("value") or ""
+
+
+def pick_by_gene(results, symbol):
+    """The result whose PRIMARY gene name is `symbol`, else the first.
+
+    UniProt's `gene_exact:` matches a protein's synonyms as well as its primary name, and its
+    relevance order does not put the protein actually called `symbol` first. Taking results[0]
+    returned the wrong protein for 12 of 20 symbols tested: HTT gave SLC6A4 (the serotonin
+    transporter) rather than huntingtin, KLK3 gave plasma kallikrein rather than PSA, ATR gave
+    SERPINA2. Falling back to the first is right only when the symbol is nobody's primary name,
+    which is the case for a genuinely retired alias.
+    """
+    for result in results:
+        if primary_gene(result).upper() == symbol.strip().upper():
+            return result
+    return results[0]
+
+
 def resolve_accession(query):
     q = query.strip()
     if q.upper() in SHORTCUTS:
@@ -185,11 +207,12 @@ def resolve_accession(query):
     if re.fullmatch(r"[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2}", q.upper()):
         return q.upper()
     url = "https://rest.uniprot.org/uniprotkb/search?" + urllib.parse.urlencode(
-        {"query": "gene_exact:%s AND organism_id:9606 AND reviewed:true" % q, "format": "json", "size": 1, "fields": "accession"})
+        {"query": "gene_exact:%s AND organism_id:9606 AND reviewed:true" % q, "format": "json",
+         "size": 10, "fields": "accession,gene_primary"})
     data = json.loads(http_get_text(url))
     if not data.get("results"):
         raise SystemExit("No human reviewed UniProt entry found for '%s'. Try the accession (like Q14191)." % q)
-    return data["results"][0]["primaryAccession"]
+    return pick_by_gene(data["results"], q)["primaryAccession"]
 
 
 def load_entry(accession):

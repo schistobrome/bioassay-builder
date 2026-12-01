@@ -1,5 +1,7 @@
-# Checks that the tables are valid on every push. The site itself is served from the docs/ folder
-# (Settings > Pages > Deploy from a branch > main > /docs), so run tools/build_db.py and commit docs/assay_db.json.
+# Checks that the tables are valid on every push, that the tests pass, and that the committed
+# docs/assay_db.json is the file data/ actually builds. The site is served from the docs/ folder
+# (Settings > Pages > Deploy from a branch > main > /docs), so docs/assay_db.json is what visitors
+# get: if it is stale, a green build means nothing. Rebuild and commit it with every data change.
 name: Check data
 on:
   push: {branches: [main]}
@@ -11,4 +13,35 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: python tools/build_db.py --out /tmp/assay_db_check.json
+      - run: python -m pip install --upgrade pip
+      - run: pip install pytest==8.3.4
+
+      # The tables must be valid: build_db.py exits non-zero on any ERROR and writes nothing.
+      - name: Tables build
+        run: python tools/build_db.py --out /tmp/assay_db_check.json
+
+      - name: Tests
+        run: python -m pytest tests -q
+
+      # Build again with the committed file's own build date, so the only thing that can differ is
+      # the data itself, and compare. Catches a CSV edited without rebuilding the published file.
+      - name: The committed docs/assay_db.json matches data/
+        run: |
+          BUILT=$(python -c "import json;print(json.load(open('docs/assay_db.json'))['meta']['built_on'])")
+          echo "committed file was built on $BUILT; rebuilding with that date"
+          python tools/build_db.py --built-on "$BUILT" --out /tmp/assay_db_same.json
+          python - <<'PY'
+          import json, sys
+          live = json.load(open("docs/assay_db.json"))
+          fresh = json.load(open("/tmp/assay_db_same.json"))
+          if live == fresh:
+              print("docs/assay_db.json is up to date with data/")
+              sys.exit(0)
+          keys = sorted(set(live) | set(fresh))
+          for k in keys:
+              if live.get(k) != fresh.get(k):
+                  print("differs: %s" % k)
+          print("\ndocs/assay_db.json does not match what data/ builds.")
+          print("Run `py tools\\build_db.py` and commit docs/assay_db.json.")
+          sys.exit(1)
+          PY

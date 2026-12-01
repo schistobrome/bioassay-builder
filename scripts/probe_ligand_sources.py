@@ -154,17 +154,34 @@ def get_any(record, *names):
 
 # ---------------------------------------------------------------- resolve protein
 
+def pick_by_gene(results, symbol):
+    """The result whose PRIMARY gene name is `symbol`, else the first.
+
+    `gene_exact:` matches a protein's synonyms as well as its primary name, and UniProt's relevance
+    order does not put the protein actually called `symbol` first, so taking results[0] resolved 12
+    of 20 symbols tested to the wrong protein (HTT -> SLC6A4, KLK3 -> plasma kallikrein). The
+    fallback is right only where the symbol is nobody's primary name, i.e. a retired alias.
+    """
+    for result in results:
+        genes = result.get("genes") or [{}]
+        if (((genes[0] or {}).get("geneName") or {}).get("value") or "").upper() == symbol.strip().upper():
+            return result
+    return results[0]
+
+
 def resolve(query, refresh):
     q = query.strip()
     if ACC.match(q.upper()):
         acc, gene = q.upper(), ""
     else:
-        url = ("https://rest.uniprot.org/uniprotkb/search?query=%s&format=json&size=1&fields=accession,gene_primary"
+        url = ("https://rest.uniprot.org/uniprotkb/search?query=%s&format=json&size=10&fields=accession,gene_primary"
                % urllib.parse.quote("gene_exact:%s AND organism_id:9606 AND reviewed:true" % q))
-        data, _c, err = cached("uniprot", "search_" + q, url, refresh)
+        # New cache name on purpose: entries saved under `search_` hold a size=1 answer chosen the
+        # old way, so reusing them would keep returning the wrong protein.
+        data, _c, err = cached("uniprot", "genesearch_" + q, url, refresh)
         if not data or not data.get("results"):
             return None, None, err or "no human reviewed entry"
-        acc, gene = data["results"][0]["primaryAccession"], q.upper()
+        acc, gene = pick_by_gene(data["results"], q)["primaryAccession"], q.upper()
     entry, _c, err = cached("uniprot", "entry_" + acc, "https://rest.uniprot.org/uniprotkb/%s.json" % acc, refresh)
     if entry:
         genes = entry.get("genes") or [{}]

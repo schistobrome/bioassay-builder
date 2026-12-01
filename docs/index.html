@@ -216,9 +216,11 @@ details.papers .attrib a{font:inherit;color:var(--accent);margin-left:0}
         <h3>1. Target and construct</h3>
         <div class="step" id="hint"><b>Step 1 of 3</b>Choose the protein you want to screen.</div>
         <label class="lbl" for="prot">Protein</label>
-        <div class="row"><input type="text" id="prot" list="protlist" placeholder="Gene name or UniProt accession" autocomplete="off" spellcheck="false" style="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:7px 8px"><button class="btn primary" id="lookup">Look up</button></div>
+        <!-- Both start disabled: the script that gives them behaviour runs only once the database has
+             loaded, so an enabled box would take typing and clicks and silently do nothing. -->
+        <div class="row"><input type="text" id="prot" list="protlist" placeholder="Loading…" autocomplete="off" spellcheck="false" disabled style="width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:4px;padding:7px 8px"><button class="btn primary" id="lookup" disabled>Look up</button></div>
         <datalist id="protlist"></datalist>
-        <p class="note" id="lookupnote" aria-live="polite">Human proteins, looked up live in UniProt. Start typing a gene name for suggestions (proteins with campaign data), or enter any gene name or accession such as O60885.</p>
+        <p class="note" id="lookupnote" aria-live="polite">Loading the assay database…</p>
         <div class="stepblock" id="sb2" hidden>
           <div class="step"><b>Step 2 of 3</b>Drag the handles to set the residues your construct covers. Blue bands are annotated domains.</div>
           <div class="row"><input type="number" id="cs" min="1" aria-label="First residue"><span>to</span><input type="number" id="ce" aria-label="Last residue"></div>
@@ -342,6 +344,10 @@ try{
    kits:db.kits.map(k=>({...k,applies_to_entries:asStr(k.applies_to_entries),product_code:k.product_code||"",status:(k.verification||{}).status||"",url:k.url||""}))};
 }catch(e){
   document.querySelector("main").innerHTML='<div class="welcome"><h2>Could not load the database</h2><p>'+String(e.message).replace(/</g,"&lt;")+'. Open this page from the published site (not as a local file) and check that docs/assay_db.json exists.</p></div>';
+  /* The lookup box is in the rail, not in main, so it survives this and must stop saying "Loading". */
+  const n=document.getElementById("lookupnote");
+  if(n)n.textContent="Protein lookup is unavailable because the assay database did not load.";
+  const b=document.getElementById("prot");if(b)b.placeholder="Unavailable";
   return;
 }
 /* autosuggest: gene names of every protein with campaign data, plus the built-in examples.
@@ -567,9 +573,19 @@ function stdMeter(r){
   if(!u) return `<div class="std none"><div class="l">Function occurrence</div><div class="v">no campaign data yet</div></div>`;
   const t=u.top,s=t.standardness.score;
   if(s==null) return `<div class="std none"><div class="l">Function occurrence</div><div class="v">no usable count</div></div>`;   /* hand-made rows with blank counts */
-  /* the count is of campaigns that measured this assay's FUNCTION (evidence label), not this specific format */
-  return `<div class="std"><div class="l">Function occurrence</div><div class="sbar"><i style="width:${pct(s)}"></i></div>
-   <div class="v">measures a function used in <b>${pct(s)}</b> of ${(t.campaigns.classifiable||0).toLocaleString("en-US")} campaigns${t.standardness.confidence==="low"?" (few)":""}${u.level==="class"?' <span class="pill">class-wide</span>':""}${u.effect==="any"?' <span class="pill">all directions</span>':""}${caution(u)}${t.is_example?' <span class="pill draft">example</span>':""}</div></div>`;
+  /* the count is of campaigns that measured this assay's FUNCTION (evidence label), not this specific format.
+     `standardness.score` is a weighted blend of the campaign share and the paper share (build_db.py),
+     so showing it against the campaign count alone was correct only while every n_literature_* was
+     blank. Lead with campaigns against the campaign count, name papers separately, and fall back to
+     papers only when there is no campaign data — the same split the Show-details block makes. */
+  const nc=t.campaigns.classifiable||0, haveC=!!(nc&&t.campaigns.share!=null), haveL=!!t.literature.total;
+  const n=x=>x.toLocaleString("en-US");
+  const bar=`<div class="sbar"><i class="${haveC?"":"lit"}" style="width:${pct(haveC?t.campaigns.share:t.literature.share)}"></i></div>`;
+  const said=haveC?`measures a function used in <b>${pct(t.campaigns.share)}</b> of ${n(nc)} campaigns`
+                  :`measures a function used in <b>${pct(t.literature.share)}</b> of ${n(t.literature.total)} papers`;
+  const also=haveC&&haveL?`, and ${pct(t.literature.share)} of ${n(t.literature.total)} papers`:"";
+  return `<div class="std"><div class="l">Function occurrence</div>${bar}
+   <div class="v">${said}${also}${t.standardness.confidence==="low"?" (few)":""}${u.level==="class"?' <span class="pill">class-wide</span>':""}${u.effect==="any"?' <span class="pill">all directions</span>':""}${caution(u)}${t.is_example?' <span class="pill draft">example</span>':""}</div></div>`;
 }
 /* ---- assay quality, DMSO and compound interference: curated per entry in assays.csv (qc_metric, dmso_pct, interference),
    wording and thresholds from the NIH Assay Guidance Manual (AGM, NCBI Bookshelf NBK53196; printed page numbers in comments) ---- */
@@ -632,8 +648,12 @@ function readoutTexts(r,d=0){        /* "Same readout as K1" entries use the rea
 const TECH=D.readoutLabels.flatMap(([lab,p])=>{try{return [[lab,new RegExp(p,"i")]];}catch(_){console.warn("readout_labels: bad pattern for",lab);return [];}});
 function readShare(text,u){       /* the usage row of the most-used technology this curated readout names */
   let best=null;
+  /* Rank by rShare, the same campaign-first, paper-fallback measure that rankedReadouts sorts by and
+     rPct prints. Comparing `campaigns.share` directly made a paper-only row (share null, which
+     coerces to 0) lose to any row with even a 2% campaign share, and the loser was then displayed
+     through the paper-aware formatter anyway. */
   for(const [lab,re] of TECH){if(!re.test(text)) continue; const x=u.reads.find(y=>y.readout===lab);
-    if(x&&(!best||x.campaigns.share>best.campaigns.share)) best=x;}
+    if(x&&(!best||rShare(x)>rShare(best))) best=x;}
   return best;
 }
 function rankedReadouts(r){        /* curated readouts, most used for this protein first; ones with no data keep their curated order */
@@ -946,11 +966,18 @@ const wordIn=(p,t)=>new RegExp("(?<![a-z0-9])"+p.replace(/[.*+?^${}()|[\]\\]/g,"
 const ACC=/^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
 const cache={};
 async function getJson(url){const r=await fetch(url,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("UniProt answered "+r.status);return r.json();}
+const primaryGene=r=>((((r.genes||[])[0]||{}).geneName)||{}).value||"";
 async function resolveAccession(q){
   q=q.trim();if(ACC.test(q.toUpperCase()))return q.toUpperCase();
+  /* `gene_exact` matches a protein's synonyms as well as its primary name, and UniProt's relevance
+     order does not put the protein actually called `q` first, so taking size=1 loaded the wrong
+     protein for 12 of 20 symbols tested: HTT gave SLC6A4, KLK3 gave plasma kallikrein, ATR gave
+     SERPINA2. Ask for several and prefer the entry whose PRIMARY gene name is the symbol typed;
+     fall back to the first only when the symbol really is nobody's primary name (an old alias). */
   for(const qq of ["gene_exact:"+q+" AND organism_id:9606 AND reviewed:true","gene:"+q+" AND organism_id:9606 AND reviewed:true"]){
-    const d=await getJson("https://rest.uniprot.org/uniprotkb/search?query="+encodeURIComponent(qq)+"&format=json&size=1&fields=accession");
-    if(d.results&&d.results.length)return d.results[0].primaryAccession;}
+    const d=await getJson("https://rest.uniprot.org/uniprotkb/search?query="+encodeURIComponent(qq)+"&format=json&size=10&fields=accession,gene_primary");
+    const rs=d.results||[];if(!rs.length)continue;
+    return (rs.find(r=>primaryGene(r).toUpperCase()===q.toUpperCase())||rs[0]).primaryAccession;}
   return null;
 }
 function findValues(o,key,out=[]){if(Array.isArray(o))o.forEach(x=>findValues(x,key,out));else if(o&&typeof o==="object")for(const[k,v]of Object.entries(o)){if(k===key&&Array.isArray(v))v.forEach(x=>x&&x.value&&out.push(x.value));else findValues(v,key,out);}return out;}
@@ -1003,7 +1030,12 @@ async function lookup(){
     if(!acc){note.textContent="No human reviewed UniProt entry found for '"+q+"'. Try the accession, for example Q14191.";return;}
     if(!cache[acc]){const e=await getJson("https://rest.uniprot.org/uniprotkb/"+acc+".json");cache[acc]=buildProtein(e);}
     const P=cache[acc];const key=(P.gene||acc).toUpperCase();D.proteins[key]=P;
-    note.textContent="Loaded "+key+" ("+acc+") from UniProt"+(P.organism&&!/sapiens/i.test(P.organism)?"; note: organism is "+P.organism:"")+".";
+    /* Say so when the symbol typed is only a synonym of what loaded, so a user who meant the other
+       protein can see it rather than reading recommendations for the wrong one. */
+    const asked=q.toUpperCase(),alias=!ACC.test(asked)&&key!==asked;
+    note.textContent="Loaded "+key+" ("+acc+") from UniProt"
+      +(alias?"; '"+q+"' is a synonym of it, not its own primary gene name":"")
+      +(P.organism&&!/sapiens/i.test(P.organism)?"; note: organism is "+P.organism:"")+".";
     setProt(key);
   }catch(err){
     const demo=D.proteins[q.toUpperCase()];
@@ -1013,6 +1045,11 @@ async function lookup(){
 }
 $("lookup").onclick=lookup;
 $("prot").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookup();}});
+/* Only now does the box do anything, so only now does it stop looking disabled. */
+const LOOKUP_HINT="Human proteins, looked up live in UniProt. Start typing a gene name for suggestions (proteins with campaign data), or enter any gene name or accession such as O60885.";
+$("prot").placeholder="Gene name or UniProt accession";
+$("prot").disabled=false;$("lookup").disabled=false;
+$("lookupnote").textContent=LOOKUP_HINT;
 ["cs","ce"].forEach(i=>$(i).onchange=()=>setRange($("cs").value,$("ce").value));
 $("presets").onclick=e=>{const b=e.target.closest("[data-pre]");if(b){const [s,en]=b.dataset.pre.split("-");setRange(s,en)}};
 $("cconfirm").onclick=()=>{if(S.stage<2){S.stage=2;$("sb3").hidden=false;$("sb3").scrollIntoView({block:"nearest",behavior:"smooth"});}};
