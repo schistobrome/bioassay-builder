@@ -93,6 +93,67 @@
     },
     "plate_estimate": {
      "type": "object"
+    },
+    "attribution": {
+     "type": "array",
+     "description": "Published sources whose data is redistributed in this file, so the page can render the credit its licence asks for rather than leaving it in the README. The page looks up the entry whose `covers` names the section it is drawing.",
+     "items": {
+      "type": "object",
+      "required": [
+       "covers",
+       "name",
+       "url"
+      ],
+      "properties": {
+       "covers": {
+        "type": "string",
+        "description": "the section of this file the credit belongs to, e.g. 'probes'"
+       },
+       "name": {
+        "type": "string",
+        "description": "the source's own name"
+       },
+       "url": {
+        "type": "string",
+        "description": "the source's home page"
+       },
+       "licence": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "the licence the data is used under, as the source states it"
+       },
+       "licence_url": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "link to the licence text"
+       },
+       "citation": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "the citation the source asks for"
+       },
+       "citation_url": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "link to that citation"
+       },
+       "note": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "anything a reader of the data needs told, such as whose ratings these are"
+       }
+      }
+     }
     }
    }
   },
@@ -310,9 +371,43 @@
       "type": "object",
       "description": "curated from the NIH Assay Guidance Manual; the app holds the wording for each code",
       "properties": {
-       "qc_metric": {"type": ["string", "null"], "enum": ["hts", "hcs", "potency", null], "description": "hts: Z' >= 0.4 or SW >= 2; hcs: 0 < Z' <= 0.5 acceptable; potency: replicate MSR < 3"},
-       "dmso_pct": {"type": ["string", "null"], "description": "curated starting point for final DMSO, a number (upper limit) or a range such as 1-2"},
-       "interference": {"type": "array", "items": {"type": "string", "enum": ["luciferase", "fluorescence", "absorbance", "proximity", "aggregation", "thiol_redox", "cytotoxicity", "imaging", "label_free"]}}
+       "qc_metric": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "enum": [
+         "hts",
+         "hcs",
+         "potency",
+         null
+        ],
+        "description": "hts: Z' >= 0.4 or SW >= 2; hcs: 0 < Z' <= 0.5 acceptable; potency: replicate MSR < 3"
+       },
+       "dmso_pct": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "curated starting point for final DMSO, a number (upper limit) or a range such as 1-2"
+       },
+       "interference": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": [
+          "luciferase",
+          "fluorescence",
+          "absorbance",
+          "proximity",
+          "aggregation",
+          "thiol_redox",
+          "cytotoxicity",
+          "imaging",
+          "label_free"
+         ]
+        }
+       }
       }
      },
      "sources": {
@@ -546,6 +641,233 @@
      "fetched_on": {
       "type": "string",
       "description": ""
+     }
+    }
+   }
+  },
+  "readout_labels": {
+   "type": "array",
+   "description": "[label, pattern] from data/readout_labels.csv: which words in an assay's curated readouts name each usage readout label. The page compiles each pattern with new RegExp(pattern, \"i\"), so the pattern must be valid in a browser as well as in Python.",
+   "items": {
+    "type": "array",
+    "minItems": 2,
+    "maxItems": 2,
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "condition_stats": {
+   "type": "array",
+   "description": "Assay conditions reported by public campaign texts, from data/condition_stats.csv. Shown per assay as 'Reported by campaigns'."
+  },
+  "papers": {
+   "type": "object",
+   "description": "Gene symbol (upper case, as the page keys proteins) -> the open-access papers the literature crawl read an assay record out of, newest first. Built from crawl/evidence.csv and crawl/paper_links.csv by tools/build_db.py mined_papers(). This is provenance shown beside the protein, NOT curated evidence: it changes no recommendation, rating or usage share, and curated claims still arrive only through a review chunk the owner applies.",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "pmcid",
+      "url",
+      "records",
+      "entries"
+     ],
+     "properties": {
+      "pmcid": {
+       "type": "string",
+       "description": "Europe PMC identifier, e.g. PMC10102174"
+      },
+      "url": {
+       "type": "string",
+       "description": "link to the full text the record was read from"
+      },
+      "doi": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "null for a paper whose fetched record is no longer on disk"
+      },
+      "title": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "cut to 200 characters"
+      },
+      "journal": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": ""
+      },
+      "year": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": ""
+      },
+      "records": {
+       "type": "integer",
+       "description": "assay records read out of this paper for this gene, at confidence high or medium"
+      },
+      "entries": {
+       "type": "array",
+       "description": "playbook entry_ids whose function the paper's assays matched; an id that is no longer in assays.csv is dropped and reported",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "probes": {
+   "type": "object",
+   "description": "Gene symbol, or UniProt accession where no symbol resolved, upper case as the page keys proteins -> the Chemical Probes Portal's expert-reviewed chemical probes for that protein, best rated in cells first and unrated last. Built from data/probes.csv by tools/build_db.py probes(), which scripts/probes_from_portal.py generates from the Portal's export. Redistributed under CC BY-SA 4.0 with the attribution in config.attribution, which the page renders beside the data. The ratings, mechanisms and potencies are the Portal's expert assessments, NOT ours, and they change no recommendation, rating or usage share on the page. The Portal's 264 compounds flagged unsuitable carry no target at all, so they are not here.",
+   "additionalProperties": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "id",
+      "name",
+      "url"
+     ],
+     "properties": {
+      "id": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the slug from the Portal's own URL, e.g. 'ruxolitinib' or 'jib-04'; unique per compound"
+      },
+      "name": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the compound name as the Portal gives it"
+      },
+      "url": {
+       "type": "string",
+       "description": "the Portal's page for this compound; a row without a usable link is dropped with a warning"
+      },
+      "target": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the Portal's name for this particular target, taken position by position from its comma-separated target list so each accession keeps its own"
+      },
+      "mechanism": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the Portal's Mechanism of action, e.g. Inhibitor, Antagonist, Degrader (PROTAC), Molecular Glue"
+      },
+      "effect": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "enum": [
+        "inhibition",
+        "activation",
+        "degradation",
+        null
+       ],
+       "description": "the page's effect axis, mapped from mechanism. null for Modulator and Other, which name a mechanism without a direction; the page shows those whatever direction the user picked"
+      },
+      "rating_cell": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "the Portal's expert rating for use in cells, 0 exclusive to 4 inclusive. null means not yet rated, never a score of zero: 417 of the Portal's rows are 0.0 with no ratings recorded, and publishing those as 0 would show an expert-reviewed probe at the bottom of the scale"
+      },
+      "rating_organism": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "description": "the same rating for use in whole organisms; null means not yet rated"
+      },
+      "n_ratings": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "description": "how many expert reviews the rating rests on; 0 wherever both ratings are null"
+      },
+      "potency": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "biochemical potency, verbatim free text such as '16 +/- 11 nM' or '0.5 nM, 0.6 nM, 1 nM'. Never parsed into a number; cut to 80 characters"
+      },
+      "potency_assay": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "how the biochemical potency was measured. The Portal's free prose, not a controlled term, and cut to 180 characters because it runs to 992"
+      },
+      "potency_cells": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "cell potency, verbatim free text; cut to 80 characters"
+      },
+      "potency_measure": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "what the cell potency measures: IC50, EC50, DC50, Dmax and so on, with the Portal's inconsistent spacing closed up"
+      },
+      "control": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the compound the Portal names as the control, normally the structurally matched inactive analogue, which is what a counterscreen wants. 258 of 584 are a bare canSAR identifier rather than a name; the page says which it is showing"
+      },
+      "pains": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "true where the Portal flags the structure as a frequent hitter (PAINS); null otherwise"
+      },
+      "toxicophore": {
+       "type": [
+        "boolean",
+        "null"
+       ],
+       "description": "true where the Portal flags a structural alert for toxicity; null otherwise"
+      },
+      "chembl_id": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "ChEMBL compound id, filled on 86% of the Portal's rows"
+      },
+      "reference_url": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "description": "the first reference the Portal gives, normalised to a link. The column is named 'Reference (PMID)' but holds no PMIDs: it is a comma-separated mix of DOIs and PubMed URLs"
+      }
      }
     }
    }

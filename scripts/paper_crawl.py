@@ -17,10 +17,13 @@ Subcommands
   show      ID|PMC ... [--max N] [--flag subject]   print block text
   skip      "reason" ID|PMC ... a block id, or a bare PMCID = every block of it not yet done
   todo                          blocks still to read, per target
-  log                           rebuild evidence.csv, term_occurrences.csv, targets.csv counts
+  log                           rebuild evidence.csv, term_occurrences.csv, paper_links.csv and
+                                the targets.csv counts
   summary                       write crawl/summaries/pass_NN.md for the periodic review pass
 
-Nothing here edits data/. Findings reach the app only through a review chunk the owner applies.
+Nothing here edits data/. A finding becomes a recommendation only through a review chunk the owner
+applies. The papers themselves are published as provenance: tools/build_db.py reads evidence.csv and
+paper_links.csv and puts each gene's papers, with links, on that protein's page. No quotes.
 """
 import argparse
 import collections
@@ -52,18 +55,25 @@ EVIDENCE = os.path.join(CRAWL, "evidence.csv")
 OCCURRENCES = os.path.join(CRAWL, "term_occurrences.csv")
 CATALOG = os.path.join(CRAWL, "term_catalog.csv")
 ALIASES = os.path.join(CRAWL, "alias_issues.csv")
+PAPER_LINKS = os.path.join(CRAWL, "paper_links.csv")
 WORKLISTS = os.path.join(CRAWL, "worklists")
 SUMMARIES = os.path.join(CRAWL, "summaries")
 
 TARGET_COLS = ["gene", "batch", "picked_on", "primary_class", "status", "papers", "papers_with_subject",
                "blocks", "records", "skipped", "new_entry_links", "new_readouts", "new_terms", "notes"]
-PAPER_COLS = ["pmcid", "gene", "batch", "year", "title_verdict", "score", "n_blocks", "subject_blocks", "title"]
+PAPER_COLS = ["pmcid", "url", "doi", "gene", "batch", "year", "title_verdict", "score", "n_blocks",
+              "subject_blocks", "title"]
 SKIP_COLS = ["assay_id", "reason", "read_on"]
-EVIDENCE_COLS = ["gene", "batch", "pmcid", "assay_id", "confidence", "scope", "function_labels",
+# `url` travels with the pmcid in every log, so a row can be checked against the paper itself
+# without going through the stored quote. ls.paper_url builds it from the pmcid alone.
+EVIDENCE_COLS = ["gene", "batch", "pmcid", "url", "assay_id", "confidence", "scope", "function_labels",
                  "technology_labels", "new_technology", "effect_direction", "pharmacology",
                  "protein_classes", "entries", "new_entry_links", "new_readouts", "quote", "title"]
 OCC_COLS = ["catalog_term", "field", "verbatim", "nearest_controlled_value", "gene", "batch", "pmcid",
-            "assay_id", "quote"]
+            "url", "assay_id", "quote"]
+# One row per paper we have ever logged: the link, and the citation fields when we still hold the
+# record. Written by `log`, so an older review chunk that carries only pmcids can be resolved.
+LINK_COLS = ["pmcid", "url", "doi", "doi_url", "year", "journal", "license", "title"]
 # `variants` are paper verbatims and are matched EXACTLY by catalog_lookup(), so nothing phrased
 # for the labeller belongs there. label_synonyms / label_suppresses carry the ChEMBL-side wording
 # through to scripts/term_table.csv instead; see tools/papers_to_review.py.
@@ -107,6 +117,14 @@ def write_rows(path, cols, rows):
 def append_rows(path, cols, rows):
     new = not os.path.exists(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not new:
+        # A column added to one of these logs would otherwise be appended under the old header, so
+        # every later row would be one field out of step. Rewrite the file under the new header
+        # first; existing rows keep their values and the new columns come through blank.
+        with open(path, newline="", encoding="utf-8-sig") as h:
+            old = next(csv.reader(h), [])
+        if old and old != cols:
+            write_rows(path, cols, read_rows(path))
     with open(path, "a", newline="", encoding="utf-8") as h:
         w = csv.DictWriter(h, fieldnames=cols, extrasaction="ignore")
         if new:
@@ -288,7 +306,8 @@ def cmd_worklist(args):
     new = []
     for p in index.get("papers") or []:
         if p.get("gene") in genes and (p["pmcid"], p["gene"]) not in known:
-            new.append({"pmcid": p["pmcid"], "gene": p["gene"], "batch": batch, "year": p.get("year"),
+            new.append({"pmcid": p["pmcid"], "url": ls.paper_url(p["pmcid"]), "doi": p.get("doi") or "",
+                        "gene": p["gene"], "batch": batch, "year": p.get("year"),
                         "title_verdict": p.get("title_verdict"), "score": p.get("score"),
                         "n_blocks": len(by_paper.get(p["pmcid"], [])),
                         "subject_blocks": sum(r["flag"] == "subject" for r in by_paper.get(p["pmcid"], [])),
@@ -529,6 +548,35 @@ def linked_today():
     return out
 
 
+def write_paper_links():
+    """crawl/paper_links.csv, and the link columns of crawl/papers.csv.
+
+    The url needs only the pmcid, so every logged paper gets one. The citation fields are filled
+    from the records still on disk; papers fetched before build_output/papers was last pruned keep
+    a blank doi, which is why the url is the identifier we link on and not the doi.
+    """
+    meta = ls.paper_meta()
+    papers = read_rows(PAPER_LOG)
+    for r in papers:
+        r["url"] = ls.paper_url(r["pmcid"])
+        r["doi"] = r.get("doi") or (meta.get(r["pmcid"]) or {}).get("doi") or ""
+    write_rows(PAPER_LOG, PAPER_COLS, papers)
+
+    titles = {}
+    for r in papers:
+        titles.setdefault(r["pmcid"], r.get("title") or "")
+    rows = []
+    for pm in sorted(set(titles) | set(meta)):
+        m = meta.get(pm) or {}
+        rows.append({"pmcid": pm, "url": ls.paper_url(pm), "doi": m.get("doi") or "",
+                     "doi_url": m.get("doi_url") or "", "year": m.get("year") or "",
+                     "journal": m.get("journal") or "", "license": m.get("license") or "",
+                     "title": (m.get("title") or titles.get(pm) or "")[:200]})
+    write_rows(PAPER_LINKS, LINK_COLS, rows)
+    print("paper links: %d papers, %d with a doi  %s"
+          % (len(rows), sum(1 for r in rows if r["doi"]), os.path.relpath(PAPER_LINKS, ROOT)))
+
+
 def cmd_log(args):
     survey = survey_rows()
     entries = ls.load_entries()
@@ -539,6 +587,7 @@ def cmd_log(args):
         batch_of.setdefault(p["pmcid"], p["batch"])
     titles = {p["pmcid"]: p["title"] for p in read_rows(PAPER_LOG)}
     look = catalog_lookup()
+    write_paper_links()
     ev, occ = [], []
     for path in sorted(glob.glob(os.path.join(PAPERS, "PMC*.json"))):
         d = ls.read_json(path, {}) or {}
@@ -562,7 +611,8 @@ def cmd_log(args):
             known = set((camp.get(g) or {}).get("readouts") or ())
             unm = unm_by.get(a.get("assay_id"), []) + [u.get("verbatim", "") for u in a.get("unmapped_terms") or []
                                                          if u.get("field") in VOCAB_FIELDS]
-            ev.append({"gene": g, "batch": b, "pmcid": pm, "assay_id": a.get("assay_id"),
+            ev.append({"gene": g, "batch": b, "pmcid": pm, "url": ls.paper_url(pm),
+                       "assay_id": a.get("assay_id"),
                        "confidence": a.get("confidence"), "scope": a.get("scope"),
                        "function_labels": "; ".join(a.get("function_labels") or []),
                        "technology_labels": "; ".join(techs),
@@ -584,7 +634,7 @@ def cmd_log(args):
             v = (u.get("verbatim") or "").strip()
             occ.append({"catalog_term": look.get(v.lower(), ""), "field": u.get("field"), "verbatim": v,
                         "nearest_controlled_value": u.get("nearest_controlled_value") or "",
-                        "gene": g, "batch": b, "pmcid": pm, "assay_id": aid,
+                        "gene": g, "batch": b, "pmcid": pm, "url": ls.paper_url(pm), "assay_id": aid,
                         "quote": " ".join((u.get("quote") or "").split())[:300]})
     write_rows(EVIDENCE, EVIDENCE_COLS, ev)
     write_rows(OCCURRENCES, OCC_COLS, occ)

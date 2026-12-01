@@ -11,6 +11,22 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
+# The paper crawl's own logs. Read for provenance only -- see mined_papers().
+CRAWL = os.path.join(ROOT, "crawl")
+# A crawl record at this confidence is left out of every count in the pipeline (PAPER_INTEGRATION.md),
+# so it is left out here too.
+PAPER_MIN_CONFIDENCE = {"high", "medium"}
+PAPER_TITLE_MAX = 200
+# data/probes.csv, written by scripts/probes_from_portal.py from the Chemical Probes Portal export.
+# Optional: a clone without it builds and the page simply shows no probes.
+PROBES = os.path.join(DATA, "probes.csv")
+# The effect directions the Portal's mechanisms map onto, which are the ones the page already offers.
+# Blank is allowed: Modulator and Other name a mechanism without a direction.
+PROBE_EFFECTS = {"", "inhibition", "activation", "degradation"}
+# The Portal's `Potency assay` fields are free prose, up to 992 characters, and 701 pairs run past 80.
+# Publishing them whole would add more text than the rest of the section; the link has the full text.
+PROBE_TEXT_MAX = 180
+PROBE_RATING_MAX = 4.0
 CATEGORIES = {"biochemical_hts", "cell_functional", "biophysical_binding", "orthogonal_confirmation", "mechanistic_counterscreen"}
 ROLES = {"primary", "confirmation", "counterscreen"}
 LEVELS = {"very_low", "low", "moderate", "high", "very_high"}
@@ -126,6 +142,159 @@ def priority(text):
     return {"best": min(nums) if nums else None, "text": text}
 
 
+def mined_papers(entry_ids):
+    """Per gene, the open-access papers the literature crawl read an assay record out of.
+
+    This is provenance, not curation. Each row is a paper and a link to it, with the playbook
+    entries whose function the paper's assays matched. Nothing here changes a recommendation, a
+    rating, a usage share or a count: curated claims still arrive only through a review chunk the
+    owner applies, and the page says as much where it shows these.
+
+    Both inputs are crawl logs, which `scripts/paper_crawl.py log` rebuilds. The link comes from
+    paper_links.csv rather than being rebuilt from the PMCID, so there is exactly one place that
+    decides what a paper's URL is. A PMCID missing from that file is reported and dropped, because
+    a paper we cannot link is of no use on the page.
+    """
+    ev_path = os.path.join(CRAWL, "evidence.csv")
+    link_path = os.path.join(CRAWL, "paper_links.csv")
+    if not os.path.exists(ev_path) or not os.path.exists(link_path):
+        # A clone without the crawl logs still builds; the page simply shows no papers.
+        return {}
+    links = {r["pmcid"]: r for r in read("paper_links.csv", link_path) if r["pmcid"]}
+    for pm, r in sorted(links.items()):
+        if not re.match(r"^https?://\S+$", r.get("url") or ""):
+            warn("crawl/paper_links.csv %s: '%s' is not a URL" % (pm, r.get("url")))
+    by_gene, unlinked, unknown = {}, set(), {}
+    for r in read("evidence.csv", ev_path):
+        gene, pm = (r.get("gene") or "").strip().upper(), (r.get("pmcid") or "").strip()
+        if not gene or not pm or r.get("confidence") not in PAPER_MIN_CONFIDENCE:
+            continue
+        link = links.get(pm)
+        if not link or not re.match(r"^https?://\S+$", link.get("url") or ""):
+            unlinked.add(pm)
+            continue
+        row = by_gene.setdefault(gene, {}).setdefault(pm, {
+            "pmcid": pm, "url": link["url"], "doi": link.get("doi") or None,
+            "title": (link.get("title") or "")[:PAPER_TITLE_MAX] or None,
+            "journal": link.get("journal") or None, "year": link.get("year") or None,
+            "records": 0, "entries": []})
+        row["records"] += 1
+        for e in lst(r.get("entries")):
+            if e not in entry_ids:
+                unknown.setdefault(e, set()).add(pm)
+            elif e not in row["entries"]:
+                row["entries"].append(e)
+    if unlinked:
+        warn("crawl/evidence.csv: %d paper(s) are not in crawl/paper_links.csv, so they are left "
+             "out of the site: %s. Run `python scripts/paper_crawl.py log`."
+             % (len(unlinked), ", ".join(sorted(unlinked)[:6])))
+    for e, pms in sorted(unknown.items()):
+        warn("crawl/evidence.csv: entry '%s' is not in assays.csv, so it is not shown against the "
+             "%d paper(s) that matched it (%s)" % (e, len(pms), ", ".join(sorted(pms)[:3])))
+    out = {}
+    for gene, papers in by_gene.items():
+        # Newest first: the most recent methods are the ones worth reading.
+        out[gene] = sorted((dict(p, entries=sorted(p["entries"])) for p in papers.values()),
+                           key=lambda p: (-int(p["year"] or 0), p["pmcid"]))
+    return out
+
+
+def tidy(text, limit=PROBE_TEXT_MAX):
+    """Collapse the Portal's free text onto one line and cut it to a length a card can hold.
+    35 potency_assay and 88 potency_assay_cells values contain a newline."""
+    flat = re.sub(r"\s+", " ", (text or "").strip())
+    return (flat[:limit].rstrip() + "…") if len(flat) > limit else flat
+
+
+def probes():
+    """Per gene, the expert-reviewed chemical probes the Chemical Probes Portal lists for it.
+
+    This answers a question the playbook could not: every assay's `reagents` ends with a generic
+    "control inhibitor", and this names a specific compound for the specific protein on screen.
+
+    The ratings, mechanisms and potencies are the Portal's own expert assessments, not ours, and the
+    page says so where it shows them. Nothing here changes an assay's rating, its usage shares or
+    which assays are recommended; it sits beside them, like the crawl's papers.
+
+    data/probes.csv is generated wholesale by scripts/probes_from_portal.py and is not reviewed row
+    by row, so this trusts its shape but still reports anything it cannot use rather than publishing
+    it. Rows with no gene -- the 264 compounds flagged unsuitable, which carry no target at all --
+    cannot be shown per protein and are left out.
+    """
+    if not os.path.exists(PROBES):
+        return {}
+    by_gene, dropped = {}, 0
+    for r in read("probes.csv", PROBES):
+        # The page keys a protein as its gene symbol or, failing that, its accession
+        # (`const key=(P.gene||acc).toUpperCase()`), so key probes the same way. 10 of the Portal's
+        # 686 accessions have no cached UniProt entry to take a symbol from; keying those by
+        # accession reaches them anyway instead of dropping them.
+        gene = (r.get("gene") or "").strip().upper() or (r.get("accession") or "").strip().upper()
+        if not gene:
+            dropped += 1
+            continue
+        where = "probes.csv %s/%s" % (r.get("probe_id") or "?", gene)
+        if not re.match(r"^https?://\S+$", r.get("url") or ""):
+            warn("%s: '%s' is not a URL, so the compound could not be linked and was left out"
+                 % (where, r.get("url")))
+            continue
+        effect = (r.get("effect") or "").strip().lower()
+        if effect not in PROBE_EFFECTS:
+            warn("%s: effect '%s' is not one of %s; shown under every direction instead"
+                 % (where, effect, sorted(PROBE_EFFECTS - {""})))
+            effect = ""
+        ratings = {}
+        for key in ("rating_cell", "rating_organism"):
+            text = (r.get(key) or "").strip()
+            if not text:
+                ratings[key] = None
+                continue
+            try:
+                value = float(text)
+            except ValueError:
+                warn("%s: %s '%s' is not a number; shown as unrated" % (where, key, text))
+                ratings[key] = None
+                continue
+            if not 0 < value <= PROBE_RATING_MAX:
+                warn("%s: %s is %g, outside the Portal's 0-%g scale; shown as unrated"
+                     % (where, key, value, PROBE_RATING_MAX))
+                ratings[key] = None
+            else:
+                ratings[key] = value
+        by_gene.setdefault(gene, []).append({
+            "id": r.get("probe_id") or None, "name": r.get("probe_name") or None, "url": r["url"],
+            "target": r.get("target_name") or None, "mechanism": r.get("mechanism") or None,
+            "effect": effect or None,
+            "rating_cell": ratings["rating_cell"], "rating_organism": ratings["rating_organism"],
+            "n_ratings": num(r.get("n_ratings") or "", where),
+            "potency": tidy(r.get("potency"), 80) or None,
+            "potency_assay": tidy(r.get("potency_assay")) or None,
+            "potency_cells": tidy(r.get("potency_cells"), 80) or None,
+            "potency_measure": r.get("potency_measure") or None,
+            # Normally the structurally matched inactive analogue, which is what a counterscreen
+            # wants. 258 of 584 are a bare canSAR id rather than a name, so the page shows it as an
+            # identifier when it looks like one.
+            "control": r.get("control_compound") or None,
+            "pains": r.get("pains") == "yes" or None,
+            "toxicophore": r.get("toxicophore") == "yes" or None,
+            "chembl_id": r.get("chembl_id") or None,
+            "reference_url": lst(r.get("reference_url", ""))[:1] and lst(r["reference_url"])[0] or None,
+        })
+    if dropped:
+        # Expected: the Portal's 264 unsuitable compounds carry no target at all. Stated so the
+        # number is never a surprise, but not a warning, because there is nothing to fix.
+        print("Note: %d probe row(s) name no target, so they cannot be shown per protein. These are "
+              "the Portal's compounds flagged unsuitable, which carry no target." % dropped)
+    out = {}
+    for gene, found in by_gene.items():
+        # Best rated in cells first, because that is the rating that bears on using the compound in
+        # an assay; unrated last rather than treated as zero. Name breaks ties so the order is stable.
+        out[gene] = sorted(found, key=lambda p: (-(p["rating_cell"] or -1),
+                                                 -(p["rating_organism"] or -1),
+                                                 (p["name"] or "").lower()))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-examples", action="store_true", help="demo build: add illustrative usage numbers")
@@ -185,8 +354,11 @@ def main():
             err("assays.csv %s: bad role '%s'" % (e, a["role"]))
         for col in ("screening_suitability", "biological_relevance"):
             if a[col] not in LEVELS: err("assays.csv %s: %s must be one of %s, got '%s'" % (e, col, sorted(LEVELS), a[col]))
+        # A source may be a DOI, a PMCID (the page links those to the Europe PMC full text, which is
+        # the copy the paper crawl reads) or a plain URL. Anything else is probably a typo.
         for d in lst(a.get("sources_doi", "")):
-            if not re.match(r"^(10\.\d{4,9}/\S+|https?://\S+)$", d): warn("assays.csv %s: '%s' does not look like a DOI" % (e, d))
+            if not re.match(r"^(10\.\d{4,9}/\S+|PMC\d+|https?://\S+)$", d):
+                warn("assays.csv %s: '%s' is not a DOI, a PMCID or a URL" % (e, d))
         if not a["status"]: warn("assays.csv %s: no review status" % e)
         if a.get("effect", "").lower() not in ASSAY_EFFECTS: err("assays.csv %s: effect must be blank, both, inhibition or activation, got '%s'" % (e, a["effect"]))
         if a.get("qc_metric", "") not in QC_METRICS: err("assays.csv %s: qc_metric must be blank or one of %s, got '%s'" % (e, sorted(QC_METRICS - {""}), a["qc_metric"]))
@@ -239,11 +411,20 @@ def main():
             1 if (nc is None or nc < min_n) else 0,
             source_index[src]])
 
+    papers = mined_papers(entry_ids)
+    probe_rows = probes()
     out = {
         # 0.3: readout_labels added (was hard-coded as TECH in docs/index.html)
-        "meta": {"schema_version": "0.3", "built_on": date.today().isoformat(),
+        # 0.4: papers added (gene -> the crawl's papers for it, with links)
+        # 0.5: probes added (gene -> the Chemical Probes Portal's probes for it), and config gained
+        #      an attribution list the page renders beside any republished third-party data
+        "meta": {"schema_version": "0.5", "built_on": date.today().isoformat(),
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
-                 "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats), "condition_stats": len(conds)},
+                 "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
+                            "condition_stats": len(conds), "paper_genes": len(papers),
+                            "papers": len({p["pmcid"] for ps in papers.values() for p in ps}),
+                            "probe_genes": len(probe_rows),
+                            "probes": len({p["id"] for ps in probe_rows.values() for p in ps})},
                  "includes_example_data": bool(args.include_examples)},
         "config": config,
         "function_classes": [{
@@ -279,6 +460,12 @@ def main():
                         "sources": sources},
         "condition_stats": conds,
         "citations": cites,
+        # gene -> the papers the crawl read an assay record out of, with a link to each. Provenance
+        # for the protein on screen, not a curated claim; see mined_papers().
+        "papers": papers,
+        # gene -> the Chemical Probes Portal's expert-reviewed probes for it. Their ratings, not
+        # ours, and they change no recommendation; see probes().
+        "probes": probe_rows,
         # [label, pattern]: which words in an assay's curated readouts name each usage readout label.
         # The page compiles each pattern with new RegExp(pattern, "i").
         "readout_labels": readout_labels,
@@ -294,7 +481,11 @@ def main():
     if size_mb > MAX_JSON_MB:
         print("WARNING: %s is %.1f MB (limit we aim for: %d MB). The page will load slowly on phones; see AUDIT.md."
               % (os.path.relpath(args.out, ROOT), size_mb, MAX_JSON_MB))
-    print("Built %s: %d assays, %d kits, %d usage rows, %d condition rows, %d warning(s)." % (os.path.relpath(args.out, ROOT), len(assays), len(kits), len(stats), len(conds), len(WARNINGS)))
+    print("Built %s: %d assays, %d kits, %d usage rows, %d condition rows, %d crawl paper(s) for %d "
+          "protein(s), %d probe(s) for %d protein(s), %d warning(s)."
+          % (os.path.relpath(args.out, ROOT), len(assays), len(kits), len(stats), len(conds),
+             out["meta"]["counts"]["papers"], len(papers),
+             out["meta"]["counts"]["probes"], len(probe_rows), len(WARNINGS)))
 
 
 if __name__ == "__main__":

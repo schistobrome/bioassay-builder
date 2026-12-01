@@ -160,6 +160,22 @@ details.defs dl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 1
 details.defs dt{font-weight:600}
 details.defs dd{margin:0;color:var(--muted)}
 details.defs code{font:12px var(--f-mono);background:var(--surface2);padding:1px 5px;border-radius:3px}
+/* mined papers for the protein on screen; sits inside .summary, whose `a` rule it has to undo */
+details.papers{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+details.papers>summary{cursor:pointer;font-size:14px;font-weight:600}
+details.papers ol{margin:8px 0 0;padding-left:22px;font-size:13px}
+details.papers li{margin:0 0 9px}
+details.papers li>a{font:inherit;color:var(--accent);margin-left:0}
+details.papers .meta a{margin-left:0}
+details.papers .ent{margin-top:2px}
+details.papers .ent a{font:inherit;color:var(--accent);margin-left:0}
+/* Chemical probes. Same shell as the papers block, so `details.papers` carries the shared rules and
+   this adds only what differs: a rating chip, and the attribution line that the licence asks for. */
+details.papers .stars{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+details.papers .unrated{color:var(--muted);font-weight:400}
+details.papers .flag{border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;font-size:11px;color:var(--muted)}
+details.papers .attrib{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+details.papers .attrib a{font:inherit;color:var(--accent);margin-left:0}
 .std{min-width:150px;max-width:210px}
 .std .l{font:11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .sbar{height:10px;background:var(--surface2);border-radius:2px;margin:3px 0;overflow:hidden}
@@ -320,7 +336,7 @@ function expandUsage(u){
 let D;
 try{
   const [db,prots]=await Promise.all([fetch("assay_db.json").then(r=>{if(!r.ok)throw new Error("assay_db.json "+r.status);return r.json()}),fetch("demo_proteins.json").then(r=>{if(!r.ok)throw new Error("demo_proteins.json "+r.status);return r.json()})]);
-  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usage:expandUsage(db.usage_stats),conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],
+  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usage:expandUsage(db.usage_stats),conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},
    playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",screening_suitability:a.screening_suitability,biological_relevance:a.biological_relevance,rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
      qc_metric:(a.quality||{}).qc_metric||"",dmso_pct:(a.quality||{}).dmso_pct||"",interference:asStr((a.quality||{}).interference),systems:asStr(a.systems)})),
    kits:db.kits.map(k=>({...k,applies_to_entries:asStr(k.applies_to_entries),product_code:k.product_code||"",status:(k.verification||{}).status||"",url:k.url||""}))};
@@ -366,7 +382,7 @@ const AVAIL = {kit:"Commercial kit available",method:"Method only (no kit record
 const FULLCOV = 0.9, PARTIALCOV = 0;
 const $ = id => document.getElementById(id);
 const INST_DEFAULT=["plate","htrf","cell"];   /* must match the checkboxes ticked in the HTML */
-const S = {inst:new Set(INST_DEFAULT),prot:null,start:1,end:1,stage:0,effect:null,unspec:false,sort:'relevance',scope:new Set(Object.keys(SCOPES)),avail:new Set(Object.keys(AVAIL)),cats:new Set(Object.keys(CATS)),plates:new Set(),plan:new Set(),open:new Set()};
+const S = {inst:new Set(INST_DEFAULT),prot:null,start:1,end:1,stage:0,effect:null,unspec:false,sort:'relevance',scope:new Set(Object.keys(SCOPES)),avail:new Set(Object.keys(AVAIL)),cats:new Set(Object.keys(CATS)),plates:new Set(),plan:new Set(),open:new Set(),papersOpen:false,probesOpen:false};
 const split = s => (s||"").split(/[;|]/).map(x=>x.trim()).filter(Boolean);
 const isCell = r => /cell/i.test(r.scope||"") && !/free/i.test(r.scope||"");
 /* Primary only for a lab that has the instrument: without it the entry is listed under Confirmation.
@@ -389,7 +405,18 @@ function platesOf(r){
   }
   return {list:plateEst(r),src:"est"};
 }
-const doiUrl = d => /^https?:/.test(d)?d:"https://doi.org/"+d;
+/* A source is a DOI, a PMCID, or a plain URL, and each gets its own link and label. A PMCID points
+   at the Europe PMC full text -- the same link form crawl/paper_links.csv uses -- because that is
+   the copy the paper crawl read, whereas a DOI resolves to the publisher. */
+function srcLink(d){
+  d=(d||"").trim();
+  const pmc=/(PMC\d+)\b/i.exec(d);
+  if(pmc&&(/^PMC\d+$/i.test(d)||/europepmc\.org/i.test(d)||/\/pmc\//i.test(d)))
+    return {url:"https://europepmc.org/articles/"+pmc[1].toUpperCase(),label:"Europe PMC",text:pmc[1].toUpperCase()};
+  const bare=d.replace(/^https?:\/\/(dx\.)?doi\.org\//,"");
+  if(/^10\.\d{4,9}\//.test(bare)) return {url:"https://doi.org/"+bare,label:"DOI",text:bare};
+  return {url:d,label:"Source",text:d.replace(/^https?:\/\//,"").replace(/\/$/,"").slice(0,60)};
+}
 
 function merge(spans){const a=[...spans].sort((x,y)=>x[0]-y[0]),m=[];for(const [s,e] of a){if(m.length&&s<=m[m.length-1][1]+1)m[m.length-1][1]=Math.max(m[m.length-1][1],e);else m.push([s,e]);}return m;}
 /* Anchors are [start, end, name?]. Back-to-back anchors (for example Kelch 1-6, one beta-propeller) form one block;
@@ -767,7 +794,7 @@ function render(){
           ${r.dmso_pct?`<dt>DMSO</dt><dd>${esc(dmsoTxt(r.dmso_pct))} <span class="meta">(curated starting point; confirm with your own ${isCell(r)?"cells":"protein"} and readout)</span></dd>`:""}
           ${(()=>{const k=split(r.interference).filter(x=>INTF[x]);return k.length?`<dt>Compound interference</dt><dd>${k.map(x=>`<div>${esc(INTF[x][0])}${agmLink(INTF[x][1])}</div>`).join("")}</dd>`:""})()}
           ${r.rating_notes?`<dt>Rating notes</dt><dd>${esc(r.rating_notes)}</dd>`:""}
-          <dt>Sources</dt><dd>${dois.length?dois.map(d=>`<a class="btn small" href="${esc(doiUrl(d))}" target="_blank" rel="noopener">DOI ↗ ${esc(d.replace(/^https?:\/\/(dx\.)?doi\.org\//,""))}</a>`).join(" "):"<span class='meta'>none recorded yet</span>"}</dd>
+          <dt>Sources</dt><dd>${dois.length?dois.map(d=>{const s=srcLink(d);return `<a class="btn small" href="${esc(s.url)}" target="_blank" rel="noopener">${s.label} ↗ ${esc(s.text)}</a>`;}).join(" "):"<span class='meta'>none recorded yet</span>"}</dd>
           <dt>Review status</dt><dd>${esc(r.status)}</dd>
           ${r.learn_more_url?`<dt>Learn more</dt><dd><a class="btn small" href="${esc(r.learn_more_url)}" target="_blank" rel="noopener">How this assay works ↗</a></dd>`:""}</dl>
           <div class="kits"><h4>Vendor options</h4>${kits.length?kits.map(kt=>`<div class="kit"><b>${esc(kt.vendor)}</b>: ${esc(kt.product)}${kt.product_code&&kt.product_code!=="see vendor"?` <span class="meta">(${/\d/.test(kt.product_code)?"catalog no. and pack size as listed: ":""}${esc(kt.product_code)})</span>`:""}<br><span class="meta">${esc(kt.target_scope)} · ${esc(kt.format)}</span>
@@ -781,6 +808,90 @@ function render(){
   if(notapp.length) html+=`<div class="dropped"><b>Not relevant when you want ${esc(S.effect)}:</b><br>${notapp.map(r=>esc(r.assay_name)+" ["+r.entry_id+"]").join("<br>")}</div>`;
   if(dropped.length) html+=`<div class="dropped"><b>Dropped because the domain is outside your construct:</b><br>${dropped.map(r=>esc(r.assay_name)+" ["+r.entry_id+"]").join("<br>")}</div>`;
   $("out").innerHTML=html;
+  toolCompounds();              /* a reagent you can order comes before provenance you can read */
+  minedPapers(shownIds);        /* after the cards, so an assay named by a paper can be linked to its card */
+}
+/* The Chemical Probes Portal's expert-reviewed probes for this protein.
+
+   This answers the question every assay card leaves open: each one's reagents end with a generic
+   "control inhibitor", and this names a specific compound for the specific protein on screen.
+
+   The ratings, mechanisms and potencies are the Portal's, not ours. They change nothing about the
+   assays listed, their ratings or the percentages above. Attribution is rendered here rather than
+   only in the README because this is republished third-party data under CC BY-SA 4.0, and the
+   person reading the rating is the one who needs to know whose rating it is. */
+function toolCompounds(){
+  const all=D.probes[S.prot]||[];
+  if(!all.length) return;
+  /* A probe with no mechanism direction (the Portal's Modulator and Other) is shown whatever the
+     user picked, rather than being filed under a direction the Portal did not claim. */
+  const ps=all.filter(p=>!p.effect||p.effect===S.effect);
+  if(!ps.length){
+    $("summary").insertAdjacentHTML("beforeend",
+      `<div class="meta">The Chemical Probes Portal lists ${all.length} reviewed probe${all.length>1?"s":""} for ${esc(S.prot)}, but none for ${esc(S.effect)}.</div>`);
+    return;
+  }
+  const rate=(v,what)=>v==null?"":`<span class="stars">${v.toFixed(1)}</span><span class="meta"> of 4 ${what}</span>`;
+  const items=ps.map(p=>{
+    const scores=[rate(p.rating_cell,"in cells"),rate(p.rating_organism,"in organisms")].filter(Boolean);
+    const flags=[p.pains?`<span class="flag" title="The Portal flags this compound's structure as a frequent hitter (PAINS).">PAINS</span>`:"",
+                 p.toxicophore?`<span class="flag" title="The Portal flags a structural alert for toxicity.">toxicophore</span>`:""].join("");
+    /* `Potency in cells` names the measure for the cell potency, not the biochemical one, so it is
+       shown against potency_cells. */
+    const bits=[p.mechanism?esc(p.mechanism):"",p.target?esc(p.target):"",
+                p.potency?esc(p.potency):"",
+                p.potency_cells?esc(p.potency_cells)+(p.potency_measure?" "+esc(p.potency_measure):"")+" in cells":""].filter(Boolean);
+    /* 258 of 584 control compounds are a bare canSAR identifier rather than a name, so say which
+       it is instead of presenting an opaque number as if it were a compound you could order. */
+    const ctl=p.control?(/^canSAR\d+$/i.test(p.control)
+        ? `Inactive analogue: <span class="meta">canSAR compound ${esc(p.control.replace(/^canSAR/i,""))} (no name given)</span>`
+        : `Inactive analogue: ${esc(p.control)}`):"";
+    return `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name||p.id)}</a>
+      ${scores.length?scores.join(`<span class="meta"> · </span>`):`<span class="unrated">not yet rated</span>`}${flags}
+      ${bits.length?`<div class="meta">${bits.join(" · ")}</div>`:""}
+      ${p.potency_assay?`<div class="meta">Measured by: ${esc(p.potency_assay)}</div>`:""}
+      ${ctl?`<div class="ent">${ctl}</div>`:""}</li>`;
+  }).join("");
+  const src=(D.cfg.attribution||[]).find(a=>a.covers==="probes");
+  const credit=src?`<div class="attrib">Probe data from <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)} ↗</a>, used under <a href="${esc(src.licence_url)}" target="_blank" rel="noopener">${esc(src.licence)} ↗</a>. Please cite <a href="${esc(src.citation_url)}" target="_blank" rel="noopener">${esc(src.citation)} ↗</a>.</div>`:"";
+  const hidden=all.length-ps.length;
+  $("summary").insertAdjacentHTML("beforeend",
+    `<details class="papers probes"${S.probesOpen?" open":""}><summary>Chemical probes for ${esc(S.prot)} (${ps.length})</summary>
+      <div class="meta">Compounds reviewed by the Chemical Probes Portal's expert panel as chemical probes for ${esc(S.prot)}, best rated first. The 0-4 score is <b>their reviewers' rating, not ours</b>: 4 means the panel considers it a well-characterised probe at a stated concentration. Use one as the reference inhibitor an assay's reagents call for, and its inactive analogue as the counterscreen control. None of this changes the assays listed, their ratings or the percentages above.${hidden?` ${hidden} further probe${hidden>1?"s":""} for ${esc(S.prot)} ${hidden>1?"are":"is"} not shown because ${hidden>1?"their mechanisms are":"its mechanism is"} not ${esc(S.effect)}.`:""} A protein with no probes here has none reviewed by the Portal, which says nothing about compounds in the literature.</div>
+      <ol>${items}</ol>${credit}</details>`);
+  const el=$("summary").querySelector("details.probes");
+  if(el) el.ontoggle=()=>{S.probesOpen=el.open};      /* survives the next render */
+}
+/* The papers the literature crawl read for this protein, with a link to each.
+
+   Provenance, not curation. The assay types are what was extracted from a paper's methods; they
+   have not been through review, and they change nothing about the lists, ratings or percentages on
+   the page. Only proteins the crawl has covered have any, so the block is absent for most. */
+function minedPapers(shownIds){
+  const ps=D.papers[S.prot]||[];
+  if(!ps.length) return;
+  const entry=id=>{
+    const r=D.playbook.find(x=>x.entry_id===id);
+    const name=esc(r?r.assay_name:id)+` <span class="meta" style="display:inline">[${esc(id)}]</span>`;
+    return shownIds.has(id)?`<a href="#a-${esc(id)}">${name}</a>`:name;
+  };
+  const items=ps.map(p=>{
+    /* The title already links to the full text, so the PMCID is shown as the identifier it is and
+       not as a second link to the same page. The DOI is the only other link. */
+    const bits=[p.journal?esc(p.journal):"",p.year?esc(p.year):"",esc(p.pmcid),
+                p.doi?`<a href="${esc(srcLink(p.doi).url)}" target="_blank" rel="noopener">doi:${esc(p.doi)} ↗</a>`:""].filter(Boolean);
+    return `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title||p.pmcid)}</a>
+      <div class="meta">${bits.join(" · ")}</div>
+      <div class="ent">${p.entries.length?"Assays read from it: "+p.entries.map(entry).join(", ")
+        :'<span class="meta">An assay was read from it, but no playbook entry covers that function yet.</span>'}</div></li>`;
+  }).join("");
+  $("summary").insertAdjacentHTML("beforeend",
+    `<details class="papers"${S.papersOpen?" open":""}><summary>Papers read for ${esc(S.prot)} (${ps.length})</summary>
+      <div class="meta">Open-access papers whose methods were read for ${esc(S.prot)} in our literature crawl, newest first. What an assay was read as is extracted from the paper, not reviewed curation: it does not affect the assays listed, their ratings or the percentages above. Proteins the crawl has not reached have no papers here, which says nothing about the literature on them.</div>
+      <ol>${items}</ol></details>`);
+  /* :not(.probes) because the probes block above is also a details.papers and comes first. */
+  const el=$("summary").querySelector("details.papers:not(.probes)");
+  if(el) el.ontoggle=()=>{S.papersOpen=el.open};      /* survives the next render */
 }
 function renderPlan(){
   const rows=D.playbook.filter(r=>S.plan.has(r.entry_id));
@@ -947,6 +1058,7 @@ const DEFS=[
 ["Orthogonal confirmation","An assay that measures the same question with a different detection principle than the primary, so technology-specific artifacts are less likely to repeat. In this database it is a category label chosen by the curator. It does not mean the assay is harder to miniaturize; that is what the HTS suitability rating shows."],
 ["Selectivity / counterscreen","Tests that separate true target effects from artifacts or from effects on related proteins (readout interference, related family members, parental cells)."],
 ["HTS suitability (5 levels)","very low, low, moderate, high, very high. How well the assay scales to screening: miniaturization, cost, speed, automation. Curator rating."],
+["Chemical probe rating (0 to 4)","The Chemical Probes Portal's rating, not ours, given by their expert reviewers and shown separately for use in cells and in whole organisms. 4 means the panel considers the compound a well-characterised probe at a stated concentration; lower scores mean weaker evidence, poorer selectivity or a caveat on its use. A compound the panel has not scored is shown as not yet rated, never as zero. Mechanisms, potencies and inactive analogues on that block are the Portal's too. These compounds are suggestions for the reference inhibitor and counterscreen control an assay needs; they do not affect which assays are recommended or any percentage on this page."],
 ["Biological relevance (5 levels)","very low to very high. How directly the readout reflects the biology you care about. Curator rating."],
 ["Priority P1 to P4","P1 develop first; P2 develop next as follow-up or orthogonal; P3 mechanism or selectivity follow-up; P4 specialized. This reading of the reviewer's scale is not yet confirmed. Assays with two values (P1/P2) are sorted by the lower number."],
 ["Construct coverage thresholds","Each annotated domain of a function is checked on its own, and the best-covered one counts: a protein-protein interaction or reader assay needs one intact interface, not all of them. Back-to-back repeats that fold together (for example the six Kelch repeats of KEAP1) count as one domain. Best domain at least "+Math.round(FULLCOV*100)+"% inside your construct: assays apply. Between 0% and "+Math.round(FULLCOV*100)+"%: assays are shown with a warning. 0% for every domain: assays for that function are dropped. If UniProt annotates no domain, coverage cannot be checked and assays are shown."],

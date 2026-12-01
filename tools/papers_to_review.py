@@ -50,7 +50,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 PAPERS = os.path.join(ROOT, "build_output", "papers")
 
-REVIEW_COLS = ["evidence", "confidence", "decision", "your_note"]
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from literature_stats import paper_url      # noqa: E402  the one place a paper link is built
+
+# `paper_urls` is the link-out: one Europe PMC link per supporting paper, so a row can be checked
+# against the paper itself instead of against the quote in `evidence`. It is regenerated on every
+# render and is not an OWNER_FIELD. apply_review.py ignores chunk columns the target table does not
+# have, so this column never reaches data/.
+REVIEW_COLS = ["evidence", "paper_urls", "confidence", "decision", "your_note"]
 TODAY = datetime.now().strftime("%Y-%m-%d")
 
 
@@ -73,6 +80,16 @@ def header_of(path):
 
 def split(text):
     return [t.strip() for t in re.split(r"[;|]", text or "") if t.strip()]
+
+
+def links(pmcids, limit=6):
+    """A set, list or '; '-joined string of PMCIDs -> that many Europe PMC links.
+
+    Capped at the same `limit` as the PMC list in the evidence text: a row supported by thirty
+    papers does not need thirty links to be checkable, and crawl/paper_links.csv has the rest.
+    """
+    ids = sorted(split(pmcids) if isinstance(pmcids, str) else pmcids)
+    return "; ".join(paper_url(p) for p in ids[:limit] if p)
 
 
 def write_rows(path, cols, rows):
@@ -183,7 +200,7 @@ def build_entry_proposals(readout_rows, assays):
               % (s["papers"], ", ".join(readouts), ", ".join(sorted(c for c in s["classes"] if c)),
                  (s["quote"] or "")[:160], ", ".join(sorted(s["pmcids"])[:6])))
         out.append({"entry_id": e, "field": "readouts", "current_value": cur,
-                    "proposed_value": merged, "evidence": ev,
+                    "proposed_value": merged, "evidence": ev, "paper_urls": links(s["pmcids"]),
                     "confidence": "high" if s["papers"] >= 4 else "medium",
                     "decision": "", "your_note": ""})
     return out, orphans
@@ -292,6 +309,7 @@ def build_new_entries(entry_rows, assays, assays_header, ledger):
         row.update({
             "evidence": "Proteins: %s. PMC: %s. %s" % (r.get("proteins"), r.get("pmcids"),
                                                        (r.get("quote") or "")[:160]),
+            "paper_urls": links(r.get("pmcids")),
             "confidence": "high" if num(r.get("n_proteins")) >= 3 and num(r.get("n_papers")) >= 3
                           else "medium" if num(r.get("n_proteins")) >= 2 else "low",
             "decision": "", "your_note": "",
@@ -335,6 +353,7 @@ def build_system_proposals(system_rows, assays):
                     "evidence": "%d paper(s) name %s as the preparation. %s. PMC: %s"
                                 % (s["papers"], ", ".join(systems), (s["quote"] or "")[:160],
                                    ", ".join(sorted(s["pmcids"])[:6])),
+                    "paper_urls": links(s["pmcids"]),
                     "confidence": "high" if s["papers"] >= 4 else "medium",
                     "decision": "", "your_note": ""})
     return out
@@ -380,7 +399,7 @@ def build_term_proposals(term_rows):
             "definition": t.get("definition"), "variants": variants,
             "n_papers": t.get("n_papers"), "n_proteins": t.get("n_proteins"),
             "proteins": t.get("proteins"), "pmcids": t.get("pmcids"),
-            "evidence": (t.get("quote") or "")[:200],
+            "evidence": (t.get("quote") or "")[:200], "paper_urls": links(t.get("pmcids")),
             "confidence": "high" if num(t.get("n_papers")) >= 4 else "medium",
             "decision": "", "your_note": ""})
     return out

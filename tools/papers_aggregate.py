@@ -57,6 +57,7 @@ CRAWL = os.path.join(ROOT, "crawl")
 OUT = os.path.join(ROOT, "build_output", "papers")
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from literature_stats import paper_url      # noqa: E402  the one place a paper link is built
 try:
     import readout_gaps as rg
     GENERIC = {g.lower() for g in rg.GENERIC_TECHNIQUES}
@@ -155,6 +156,13 @@ def split(text):
 
 
 def write_rows(path, cols, rows):
+    """`url` and `paper_urls` are filled from `pmcid`/`pmcids` here rather than at each call site,
+    so every candidate file links out to the papers behind the row."""
+    for r in rows:
+        if "url" in cols and not r.get("url"):
+            r["url"] = paper_url(r.get("pmcid"))
+        if "paper_urls" in cols and not r.get("paper_urls"):
+            r["paper_urls"] = "; ".join(paper_url(p) for p in split(r.get("pmcids")))
     with open(path, "w", newline="", encoding="utf-8") as h:
         w = csv.DictWriter(h, fieldnames=cols)
         w.writeheader()
@@ -438,22 +446,22 @@ def main(argv=None):
 
     write_rows(os.path.join(OUT, "readout_candidates.csv"),
                ["class_id", "scope", "readout", "n_papers", "n_proteins", "entries_seen",
-                "proteins", "pmcids", "quote"], ro)
+                "proteins", "pmcids", "paper_urls", "quote"], ro)
     write_rows(os.path.join(OUT, "new_entry_candidates.csv"),
                ["class_id", "scope", "function_label", "n_papers", "n_proteins", "readouts_seen",
-                "proteins", "pmcids", "quote"], ne)
+                "proteins", "pmcids", "paper_urls", "quote"], ne)
     write_rows(os.path.join(OUT, "term_candidates.csv"),
                ["term_id", "proposed_term", "kind", "nearest_controlled_value", "definition",
                 "variants", "label_synonyms", "label_suppresses", "n_papers", "n_proteins",
-                "proteins", "pmcids", "quote", "catalog_status"], terms)
+                "proteins", "pmcids", "paper_urls", "quote", "catalog_status"], terms)
     write_rows(os.path.join(OUT, "link_candidates.csv"),
-               ["gene", "entry_id", "n_papers", "pmcids", "quote"], lk)
+               ["gene", "entry_id", "n_papers", "pmcids", "paper_urls", "quote"], lk)
     write_rows(os.path.join(OUT, "record_problems.csv"),
-               ["function_label", "gene", "pmcid", "scope", "technology_labels", "problem"], bad)
+               ["function_label", "gene", "pmcid", "url", "scope", "technology_labels", "problem"], bad)
     write_rows(os.path.join(OUT, "readout_suppressed.csv"),
                ["class_id", "scope", "proposed_readout", "already_listed_as", "n_records"], sup)
     syscols = ["class_id", "scope", "system", "kind", "n_papers", "n_proteins", "entries_seen",
-               "proteins", "pmcids", "quote"]
+               "proteins", "pmcids", "paper_urls", "quote"]
     write_rows(os.path.join(OUT, "system_candidates.csv"), syscols,
                sorted(systems, key=lambda r: (-r["n_papers"], r["class_id"])))
     write_rows(os.path.join(OUT, "system_candidates_below_threshold.csv"), syscols,

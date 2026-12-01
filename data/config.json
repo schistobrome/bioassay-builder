@@ -46,5 +46,18 @@
     "below": [
       "96"
     ]
-  }
+  },
+  "attribution": [
+    {
+      "covers": "probes",
+      "name": "The Chemical Probes Portal",
+      "url": "https://www.chemicalprobes.org",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "citation": "Sarper, Sanfelice et al., The Chemical Probes Portal — 2026, Nucleic Acids Research 2026, gkag1180",
+      "citation_url": "https://doi.org/10.1093/nar/gkag1180",
+      "note": "Expert ratings, mechanisms and potencies are the Portal's, not ours. The 0-4 star rating is their reviewers' assessment of a compound as a chemical probe."
+    }
+  ],
+  "attribution_note": "Published sources whose data is redistributed in docs/assay_db.json. The page renders these where it shows the data, which is what each licence asks for; README.md carries the full list including sources that are only read, never republished."
 }

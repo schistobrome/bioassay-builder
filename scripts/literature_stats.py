@@ -99,6 +99,60 @@ def split(text):
     return [t.strip() for t in re.split(r"[;|]", text or "") if t.strip()]
 
 
+# ---------------------------------------------------------------- linking back to the paper
+
+# Europe PMC's own canonical HTML link for a PMC record, as their REST API reports it in
+# fullTextUrlList (site Europe_PMC, documentStyle html). Note the plural "articles".
+EPMC_ARTICLE = "https://europepmc.org/articles/%s"
+
+
+def paper_url(pmcid, doi=None):
+    """A link to the paper we actually read.
+
+    The PMC link is preferred over the DOI. Every paper in the crawl corpus is in the Europe PMC
+    open-access subset by construction, so this link always resolves to the full text the quote was
+    taken from, and it needs nothing but the PMCID -- which every crawl row already carries, while
+    the DOI is only on disk for the papers whose records we still hold. A DOI resolves to the
+    publisher, which may show an abstract only.
+    """
+    if pmcid:
+        return EPMC_ARTICLE % pmcid
+    return "https://doi.org/" + doi.strip() if doi else ""
+
+
+def doi_url(doi):
+    doi = (doi or "").strip()
+    if not doi:
+        return ""
+    return doi if doi.startswith("http") else "https://doi.org/" + doi
+
+
+def paper_meta():
+    """pmcid -> bibliographic record for every fetched paper still on disk.
+
+    Reads the per-paper JSONs and index.json together: index.json is overwritten by every fetch, so
+    papers from earlier runs survive only as their own file.
+    """
+    out = {}
+
+    def take(p):
+        pm = p.get("pmcid")
+        if not pm:
+            return
+        row = out.setdefault(pm, {"pmcid": pm, "url": paper_url(pm)})
+        for k in ("pmid", "doi", "title", "journal", "year", "license"):
+            if not row.get(k) and p.get(k):
+                row[k] = str(p[k])
+        row["doi_url"] = doi_url(row.get("doi"))
+
+    for path in sorted(glob.glob(os.path.join(PAPERS, "PMC*.json"))):
+        d = read_json(path, {}) or {}
+        take(d.get("paper") or d)
+    for p in (read_json(os.path.join(PAPERS, "index.json"), {}) or {}).get("papers") or []:
+        take(p)
+    return out
+
+
 # ---------------------------------------------------------------- matching papers to playbook entries
 
 def load_entries():

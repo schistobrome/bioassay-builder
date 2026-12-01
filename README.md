@@ -17,9 +17,211 @@ The data lives in plain tables (CSV files) in `data/`. A script checks them and 
 | `data/citations.csv` | a paper or study supporting assay or mechanism |
 | `data/function_classes.csv` | a protein functional domain or class |
 | `data/readout_labels.csv` | one readout technology: the words that name it in `assays.csv` readouts (one row per technology term in `scripts/term_table.csv`) |
-| `data/config.json` | settings (weights, thresholds) |
+| `data/probes.csv` | one chemical probe and one of its targets, from the Chemical Probes Portal |
+| `data/config.json` | settings (weights, thresholds) and the attribution the page renders |
 
 Lists inside a cell are separated by `;`. Levels are exactly: very_low, low, moderate, high, very_high.
+
+Two of these tables are generated rather than curated, and are rewritten wholesale by a script
+instead of being reviewed row by row: `usage_stats.csv` (by `scripts/build_database.py`) and
+`probes.csv` (by `scripts/probes_from_portal.py`). Curated claims still reach `assays.csv` and
+`kits.csv` only through a `review/NN_*` chunk the owner applies.
+
+One section of `docs/assay_db.json` does not come from `data/`. The build also reads the paper
+crawl's own logs (`crawl/evidence.csv` and `crawl/paper_links.csv`) and publishes, per gene, the
+open-access papers an assay record was read out of, with a link to each. The page shows them under
+"Papers read for GENE" beside that protein. That is provenance: it changes no recommendation,
+rating or percentage, and no quoted text is published. See
+[docs/PAPER_CRAWL.md](docs/PAPER_CRAWL.md).
+
+## Data sources and attribution
+
+This project is built on public resources. Please cite them, not us, when their data informs your work.
+
+### The Chemical Probes Portal
+
+[www.chemicalprobes.org](https://www.chemicalprobes.org)
+
+An expert review-based public resource for assessing, selecting and using chemical probes. It
+provides per-target probe recommendations with expert ratings for use in cells and in organisms,
+the mechanism of action, potency and the assay it was measured in, and a recommended control
+compound — together with a curated list of compounds judged *unsuitable* as probes. We use it to
+name a real reference and control compound for the protein a user looks up, in place of a generic
+"control inhibitor".
+
+**Licence.** The Portal's site footer licenses the resource under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and its FAQ states that the whole
+database may be downloaded. No page on the site sets out redistribution terms in prose, so the
+footer licence is what we rely on. Share-alike means a dataset derived from it inherits BY-SA; this
+project already carries ChEMBL data under CC BY-SA 3.0, so that is not a new condition here. The
+Portal's `/terms-of-use` and `/about` pages return 404 as of 2026-12-01.
+
+Please cite the Portal's current paper, which is what its home page asks for:
+
+- Sarper M, Sanfelice D, et al. *The Chemical Probes Portal—2026: expanding and enhancing this
+  expert review-based public resource to sustain chemical probe selection and application in
+  bioscience.* Nucleic Acids Research, 2026; gkag1180.
+  [doi:10.1093/nar/gkag1180](https://doi.org/10.1093/nar/gkag1180)
+
+Earlier Portal papers, which its FAQ and cite-us page still list:
+
+- Sanfelice D, et al. *The Chemical Probes Portal – 2024.* Nucleic Acids Research, 2025;
+  53(D1):D1663–D1669. [doi:10.1093/nar/gkae1062](https://doi.org/10.1093/nar/gkae1062)
+- Antolin AA, et al. *The Chemical Probes Portal: an expert review-based public resource to empower
+  chemical probe assessment, selection and use.* Nucleic Acids Research, 2023; 51(D1):D1492–D1502.
+  [doi:10.1093/nar/gkac909](https://doi.org/10.1093/nar/gkac909)
+- Arrowsmith C, et al. *The promise and peril of chemical probes.* Nature Chemical Biology, 2015;
+  11(8):536–541. [doi:10.1038/nchembio.1867](https://doi.org/10.1038/nchembio.1867)
+
+**How it reaches the app.** The export is kept under `data/public/chemical_probes_portal/`
+(gitignored, like every other `data/public/` source), so each machine needs its own copy.
+`py scripts\probes_from_portal.py` converts it to `data/probes.csv`, one row per probe-target pair,
+and `tools/build_db.py` publishes it as the `probes` section of `docs/assay_db.json`. The page shows
+it under "Chemical probes for GENE" beside that protein, filtered to the effect direction the user
+chose, with the credit and licence rendered in the block itself — which is where someone reading an
+expert rating needs to be told whose rating it is. Ratings, mechanisms, potencies and control
+compounds are the Portal's; they change no recommendation, assay rating or percentage of ours.
+Without the export the build still works and the page simply shows no probes.
+
+### Bioactivity and literature sources
+
+Licence and citation lines below were read from each resource's own pages, or from NCBI's
+E-utilities, on **2026-11-30**. Two licences could not be retrieved and are marked as such rather
+than guessed — check those before redistributing their data.
+
+#### ChEMBL
+
+[www.ebi.ac.uk/chembl](https://www.ebi.ac.uk/chembl/) — assay descriptions and campaign records
+behind the usage statistics.
+
+**Licence: CC BY-SA 3.0 Unported.** "The ChEMBL data is made available on a Creative Commons
+Attribution-Share Alike 3.0 Unported License"
+([ChEMBL interface documentation, Data Licensing](https://chembl.gitbook.io/chembl-interface-documentation/about)).
+Share-alike applies, so a derived dataset carries the same obligation. Access to the web interface is
+additionally covered by [EMBL-EBI's Terms of Use](https://www.ebi.ac.uk/about/terms-of-use/).
+
+Please cite:
+
+- Zdrazil B, Felix E, Hunter F, Manners EJ, Blackshaw J, Corbett S, de Veij M, Ioannidis H,
+  Mendez Lopez D, Mosquera JF, Magarinos MP, Bosc N, Arcila R, Kizilören T, Gaulton A, Bento AP,
+  Adasme MF, Monecke P, Landrum GA, Leach AR. *The ChEMBL Database in 2023: a drug discovery
+  platform spanning multiple bioactivity data types and time periods.* Nucleic Acids Research, 2024;
+  52(D1):D1180–D1192. [doi:10.1093/nar/gkad1004](https://doi.org/10.1093/nar/gkad1004)
+  (ChEMBL's own page still shows this as the ahead-of-print `gkad1004`; the pagination above is the
+  final record.)
+- To reference a specific release, ChEMBL asks for the release DOI from its
+  [Downloads page](https://chembl.gitbook.io/chembl-interface-documentation/downloads) — currently
+  CHEMBL37, [doi:10.6019/CHEMBL.database.37](https://doi.org/10.6019/CHEMBL.database.37)
+
+#### PubChem BioAssay
+
+[pubchem.ncbi.nlm.nih.gov](https://pubchem.ncbi.nlm.nih.gov/) — assay descriptions and campaign
+records.
+
+**Licence: no single licence; depositor-dependent.** PubChem is named in
+[NCBI's Policies and Disclaimers](https://www.ncbi.nlm.nih.gov/home/about/policies/) among resources
+that "incorporate material contributed or licensed by individuals, companies, or organizations that
+may be protected by U.S. and foreign copyright laws", and "All persons reproducing, redistributing,
+or making commercial use of this information are expected to adhere to the terms and conditions
+asserted by the copyright holder." Material created by or for the US government is public domain,
+with acknowledgment of NLM requested. **BioAssay records are deposited by third parties, so no
+blanket reuse right should be assumed.**
+
+Please cite:
+
+- Kim S, Chen J, Cheng T, Gindulyte A, He J, He S, Li Q, Shoemaker BA, Thiessen PA, Yu B,
+  Zaslavsky L, Zhang J, Bolton EE. *PubChem 2027 update.* Nucleic Acids Research, 2026; online ahead
+  of print. [doi:10.1093/nar/gkag1164](https://doi.org/10.1093/nar/gkag1164)
+
+When scripting against NCBI, their policies page asks for no more than 3 requests per second, bulk
+work off-peak, and the `tool` parameter set — see `scripts/download_bulk.py` and `pubchem_local.py`,
+which prefer the bulk FTP files over the API for exactly this reason.
+
+#### Europe PMC
+
+[europepmc.org](https://europepmc.org/) — open-access papers for the literature evidence tier,
+queried through the EMBL-EBI REST API at `https://www.ebi.ac.uk/europepmc/webservices/rest`.
+
+**Licence: per article, not per database.** From the
+[open access subset page](https://europepmc.org/downloads/openaccess), articles in the subset "are
+still protected by copyright, but are made available under a Creative Commons license, or similar,
+that generally allows more liberal redistribution and reuse than a traditional copyrighted work."
+The line that matters most for reuse: "Please refer to the license statement in each article for
+specific terms of use. The license terms are not identical for all articles in this subset." The
+same page warns that "The majority of the full text articles in Europe PMC are subject to
+traditional copyright restrictions and are not part of this subset", so only the open-access subset
+is safe to mine — which is what `scripts/fetch_papers.py` restricts itself to.
+
+The pipeline records each paper's licence in the `license` field. Across the 516 paper records
+fetched so far: 347 CC BY, 120 CC BY-NC-ND, 45 CC BY-NC, 2 CC0, 1 CC BY-ND. The NC and ND terms
+matter, because `crawl/evidence.csv` stores verbatim quotes from methods sections — see
+[TODO.md](TODO.md) item 1.8.
+
+Every crawl row that names a paper also carries a link to it —
+`https://europepmc.org/articles/<PMCID>`, the form Europe PMC's API reports for a PMC record — and
+`crawl/paper_links.csv` is the lookup from PMCID to link, DOI, journal, year and licence. Linking
+to a paper carries no licence condition, so the link is the part of the evidence trail that is
+always safe to publish; the quote is what item 1.8 is about.
+
+The subset page states no attribution requirement of its own; attribution follows from each
+article's licence. Europe PMC's site-wide `/Copyright` page returned HTTP 403 to our automated
+request on 2026-11-30, so everything quoted here comes from the subset page.
+
+Please cite:
+
+- Jeffryes M, Bhatnagar R, Chandrasekaran U, Faulk L, Hassan I, Lewis-Ayling C, Mansurova M,
+  Mubashar SI, Nijjer D, Palanisamy MJ, Poluru J, Roddie R, Rufai AM, Selim M, Shafique Z,
+  Tirunagari S, Venkatesan A, Xing L, Parkinson H, Harrison M. *Europe PMC in 2026.* Nucleic Acids
+  Research, 2026; online ahead of print.
+  [doi:10.1093/nar/gkag1168](https://doi.org/10.1093/nar/gkag1168)
+- Europe PMC Consortium. *Europe PMC: a full-text literature database for the life sciences and
+  platform for innovation.* Nucleic Acids Research, 2015; 43(D1):D1042–D1048.
+  [doi:10.1093/nar/gku1061](https://doi.org/10.1093/nar/gku1061)
+
+#### BindingDB
+
+[www.bindingdb.org](https://www.bindingdb.org/) — additional campaign records (optional pipeline
+step 3).
+
+**Licence: dual, depending on who curated the record.** From BindingDB's Info page: "Data imported
+from ChEMBL are provided under their Creative Commons Attribution-Share Alike 3.0 Unported License.
+All data curated by BindingDB staff are provided under the Creative Commons Attribution 4.0
+License." So **CC BY 4.0** for BindingDB's own curation, and **CC BY-SA 3.0** for the ChEMBL-derived
+subset, which carries the share-alike obligation with it.
+
+Worth knowing when counting campaigns: BindingDB is partly a mirror of our other two sources. Its
+Info page says the collection includes "data extracted from the literature and patents by the
+BindingDB project, selected PubChem confirmatory BioAssays, and ChEMBL entries for which a well
+defined protein target (`TARGET_TYPE='PROTEIN'`) is provided." Those records are therefore not
+independent of the ChEMBL and PubChem campaigns, which is why `scripts/build_database.py`
+deduplicates campaigns across sources before counting them.
+
+> [!NOTE]
+> `bindingdb.org` was unreachable from our network on 2026-11-30 — every page failed with an expired
+> TLS certificate. Pipeline step 3 reads local TSV files, so it is unaffected, but downloading a
+> fresh copy will fail until the certificate is renewed.
+
+Please cite:
+
+- Liu T, Hwang L, Burley SK, Nitsche CI, Southan C, Walters WP, Gilson MK. *BindingDB in 2024: a
+  FAIR knowledgebase of protein-small molecule binding data.* Nucleic Acids Research, 2025;
+  53(D1):D1633–D1644. [doi:10.1093/nar/gkae1075](https://doi.org/10.1093/nar/gkae1075)
+- Gilson MK, Liu T, Baitaluk M, Nicola G, Hwang L, Chong J. *BindingDB in 2015: A public database
+  for medicinal chemistry, computational chemistry and systems pharmacology.* Nucleic Acids
+  Research, 2016; 44(D1):D1045–D1053.
+  [doi:10.1093/nar/gkv1072](https://doi.org/10.1093/nar/gkv1072)
+
+### Also used
+
+Terms for these two have not been checked in this round.
+
+| Source | Used for |
+|---|---|
+| [UniProt](https://www.uniprot.org/) | protein entries, EC numbers, keywords, GO function terms and domain annotations; looked up live by the website |
+| [NIH Assay Guidance Manual](https://www.ncbi.nlm.nih.gov/books/NBK53196/) | assay quality targets, DMSO guidance and the compound-interference wording, cited per chapter in the app |
+
+Vendor kit listings in `data/kits.csv` were read from vendor web pages on the date recorded in each
+row. Confirm readout, format and availability on the datasheet before ordering.
 
 ## Helpers (`scripts`)
 - `scripts/find_literature.py "BRD4 AlphaScreen"` finds papers (Europe PMC) and writes candidates to consider adding to data files
@@ -39,7 +241,8 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
 | 3. BindingDB (optional) | `py scripts\bindingdb_label.py --folder data\public\bindingdb` | BindingDB TSVs, `build_cache\m2_data\` | `build_cache\summary_bdb\` |
 | 4. Plate formats and conditions | `py scripts\plate_formats.py` and `py scripts\conditions.py` | `build_cache\m1_data\` | `build_cache\plates\`, `build_cache\conditions\` |
 | 5. Aggregate and merge | `py scripts\build_database.py --aggregate-only --merge --replace-m2` | everything in `build_cache\`, `data\assays.csv` | `build_output\*.csv`, `data\usage_stats.csv`, `data\condition_stats.csv` (a backup goes to `data\backup\`) |
-| 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json` | `docs\assay_db.json` |
+| 5b. Chemical probes (optional) | `py scripts\probes_from_portal.py` | `data\public\chemical_probes_portal\ChemicalProbesPortal-*.csv`, `build_cache\m1_data\` | `data\probes.csv` |
+| 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` |
 | 7. Checks (optional) | `py scripts\equipment_scan.py`, `py tools\audit_gaps.py`, `py -m unittest discover -s tests` | `build_cache\`, `build_output\`, `data\` | `build_output\equipment_*.csv`, `build_output\audit\` |
 
 `scripts\build_pipeline.py` is an older name for step 2 and translates old options.
