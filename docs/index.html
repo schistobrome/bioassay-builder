@@ -130,6 +130,8 @@ select,input[type=number]{width:100%;background:var(--surface2);border:1px solid
 .bars i{width:18px;height:8px;background:var(--surface2);border-radius:1px}
 .bars i.on{background:var(--accent)}
 .meter .v{font-size:12px}
+.meter.none .v{color:var(--muted)}
+.meter .ev{display:block;font:11px var(--f-mono);color:var(--muted)}
 .card .body{padding:0 14px 12px;border-top:1px solid var(--line)}
 .card .always{padding:0 14px 10px;color:var(--muted);font-size:13px}
 .card .mostused{margin-top:4px}
@@ -296,7 +298,7 @@ details.papers .attrib a{font:inherit;color:var(--accent);margin-left:0}
       <div id="results" hidden>
         <div class="summary" id="summary"></div>
         <div class="flow" id="flow"></div>
-        <div class="sortrow"><label for="sort">Order within each stage by</label><select id="sort"><option value="relevance">relevance (function occurrence and biological relevance)</option><option value="priority">development priority</option><option value="standard">function occurrence (most common first)</option></select></div>
+        <div class="sortrow"><label for="sort">Order within each stage by</label><select id="sort"><option value="relevance">relevance (function occurrence, the protein's own assays before generic checks)</option><option value="priority">development priority</option><option value="standard">function occurrence (most common first)</option></select></div>
         <div id="out"></div>
       </div>
       <details class="defs" id="defs">
@@ -338,8 +340,8 @@ function expandUsage(u){
 let D;
 try{
   const [db,prots]=await Promise.all([fetch("assay_db.json").then(r=>{if(!r.ok)throw new Error("assay_db.json "+r.status);return r.json()}),fetch("demo_proteins.json").then(r=>{if(!r.ok)throw new Error("demo_proteins.json "+r.status);return r.json()})]);
-  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},
-   playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",screening_suitability:a.screening_suitability,biological_relevance:a.biological_relevance,rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
+  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},screening:db.screening_stats||{},
+   playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
      qc_metric:(a.quality||{}).qc_metric||"",dmso_pct:(a.quality||{}).dmso_pct||"",interference:asStr((a.quality||{}).interference),systems:asStr(a.systems)})),
    kits:db.kits.map(k=>({...k,applies_to_entries:asStr(k.applies_to_entries),product_code:k.product_code||"",status:(k.verification||{}).status||"",url:k.url||""}))};
 }catch(e){
@@ -403,7 +405,11 @@ const mainRole = r => { const k=(split(r.role.replace(/ or /g,";"))[0]||"primary
   return k==="primary"&&need&&!S.inst.has(need)?"confirmation":k; };
 const pnum = r => { const m = (r.development_priority||"").match(/P(\d)/g); return m? Math.min(...m.map(x=>+x[1])) : 9; };
 const esc = t => String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const plateEst = r => { const l=LV[r.screening_suitability]||0; return l>=4?["96","384","1536"]:l===3?["96","384"]:["96"]; };
+/* Last-resort plate formats, from the MEASURED HTS-suitability level (data/screening_stats.csv),
+   not from the curator rating this used to read. With no measured level there is nothing to guess
+   from, so platesOf() says the formats are unknown instead of inventing "96-well". */
+const plateEst = r => { const s=D.screening[r.entry_id]; if(!s) return [];
+  const l=LV[s.level]||0; return l>=4?["96","384","1536"]:l===3?["96","384"]:["96"]; };
 const PORDER=["96","384","1536"];
 function platesOf(r){
   if(split(r.plate_formats).length) return {list:split(r.plate_formats),src:"curated"};
@@ -454,7 +460,17 @@ function classStatus(c){
   if(f>PARTIALCOV) return {st:"partial",note:"WARNING: only "+Math.round(f*100)+"% of "+lbl(best)+" is inside your construct"+(blocks.length>1?" (the best covered of "+blocks.length+" annotated domains)":"")};
   return {st:"outside",note:(blocks.length>1?"none of "+blocks.map(lbl).join(", ")+" is inside":lbl(best)+" is OUTSIDE")+" your construct, so these assays are dropped"};
 }
-function meter(label,key){const n=LV[key]||0;return `<div class="meter"><div class="l">${label}</div><div class="bars" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div><div class="v">${LVL[key]||"-"}</div></div>`;}
+function meter(label,key,evidence){const n=LV[key]||0;return `<div class="meter"><div class="l">${label}</div><div class="bars" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div><div class="v">${LVL[key]||"-"}${evidence?`<span class="ev">${evidence}</span>`:""}</div></div>`;}
+/* HTS suitability, measured rather than rated. The level counts the public assay records that ran
+   this entry's readouts as a primary screen, weighted by how often campaigns used each readout;
+   scripts/screening_from_pubchem.py holds the method. An entry with no row gets the same treatment
+   as a protein with no campaigns -- it says so -- because the rating it used to show was a curator
+   guess with no rubric, and replacing a measurement with that guess would undo the point. */
+function htsMeter(r){
+  const s=D.screening[r.entry_id],n=x=>x.toLocaleString("en-US");
+  if(!s) return `<div class="meter none"><div class="l">HTS suitability</div><div class="v">not enough screening data</div></div>`;
+  return meter("HTS suitability",s.level,`${n(s.n_screening)} of ${n(s.n_records)} records were screens`);
+}
 const PLABEL={"96":"96-well","384":"384-well","1536":"1536-well and denser","low":"6 to 48-well"};
 const MINP=5, PLATE_SHARE=0.10;   /* a plate format is "typical" when at least 10% of the campaigns that state a format used it */
 const MINC=5;          /* fewer classifiable campaigns than this: look at the wider group instead */
@@ -593,20 +609,22 @@ function caution(u){
   return tip?` <span class="caution" tabindex="0" role="img" aria-label="Caution: ${esc(tip)}" data-tip="${esc(tip)}">⚠</span>`:"";
 }
 const pct=x=>Math.round(x*100)+"%";
-/* Default order (decided 2026-11-11): most relevant assays first within each stage.
-   relevance = 0.6 x campaign occurrence, scaled so the most-used assay in the same stage counts 1
-               (occurrence is for THIS protein; a class-wide fallback counts half; no data counts 0)
-             + 0.4 x the assay's biological-relevance rating (1-5, scaled to 0-1).
-   Scaling within the stage keeps real usage in charge: a rating alone cannot lift an assay with no campaigns above
-   the assay most campaigns used. Generic checks (thermal shift, SPR, ITC, ...) come after the protein's own function
-   assays; ties: development priority. */
+/* Default order (decided 2026-11-11; the curator rating dropped out of it 2026-12-02): most
+   relevant assays first within each stage.
+   relevance = campaign occurrence for THIS protein, scaled so the most-used assay in the same stage
+               counts 1 (a class-wide fallback counts half; no data counts 0).
+   Until 2026-12-02 this was 0.6 x that plus 0.4 x the curator's biological-relevance rating. The
+   rating is no longer shown on a card, and ordering a page by a number the reader cannot see is not
+   defensible, so the term is gone and the order rests only on measured usage. Generic checks
+   (thermal shift, SPR, ITC, ...) still come after the protein's own function assays, which is what
+   separates this order from plain "function occurrence"; ties: development priority. */
 const isGeneric=r=>split(r.classes).every(c=>c==="generic");
 function occurrence(r){
   const u=usageFor(r), s=u&&u.top.standardness.score;
   return (s==null||s===false)?0:s*(u.level==="class"?0.5:1);
 }
 function relevance(r,stageMax){
-  return 0.6*(stageMax>0?occurrence(r)/stageMax:0)+0.4*((LV[r.biological_relevance]||0)/5);
+  return stageMax>0?occurrence(r)/stageMax:0;
 }
 function stdMeter(r){
   const u=usageFor(r);
@@ -747,7 +765,9 @@ function suppressPPI(classes,stat){
 /* ---- dimming: one place decides it, so the cards and the "all primaries dimmed" hint cannot disagree ---- */
 function dimOf(r){
   const specific=[...S.plates].filter(x=>x!=="und"), pf=platesOf(r), need=instMissing(r);
-  const plateBad=specific.length>0&&!specific.some(x=>pf.list.includes(x));
+  /* An empty pf.list means the plate format is not known (no curated list, no campaign data, and
+     no measured HTS level to estimate from). Not knowing is not a reason to dim an assay. */
+  const plateBad=pf.list.length>0&&specific.length>0&&!specific.some(x=>pf.list.includes(x));
   return {need,plateBad,pf,dim:plateBad||need.length>0};
 }
 function dimHint(r,d){
@@ -840,8 +860,8 @@ function render(){
           <div class="pills"><span class="pill">${CATS[r.assay_category]||r.assay_category}</span>${isCell(r)?'<span class="pill cell">cell-based</span>':'<span class="pill cell" style="background:var(--surface2);color:var(--muted)">cell-free</span>'}
           <span class="pill pri">${esc(r.development_priority)}</span>${level==="partial"?'<span class="pill draft">domain only partly in construct</span>':""}
           ${draft?'<span class="pill draft">draft</span>':""}${kits.length?`<span class="pill avail">${kits.length} vendor option${kits.length>1?"s":""}</span>`:""}
-          <span class="pill">${pf.list.join(" · ")}-well${pf.src==="est"?" (est.)":pf.src==="data"?" (from data)":""}</span>${specific.length>0&&!specific.some(x=>pf.list.includes(x))?'<span class="pill draft">not typical for your plate format</span>':""}${need.length?`<span class="pill draft">needs: ${esc(need.join(" and "))}</span>`:""}${washNote?'<span class="pill">wash steps (by hand without a plate washer)</span>':""}</div></div>
-          <div class="meters">${stdMeter(r)}${meter("HTS suitability",r.screening_suitability)}${meter("Biological relevance",r.biological_relevance)}</div></header>
+          <span class="pill">${pf.list.length?`${pf.list.join(" · ")}-well${pf.src==="est"?" (est.)":pf.src==="data"?" (from data)":""}`:"plate format not known"}</span>${pf.list.length&&specific.length>0&&!specific.some(x=>pf.list.includes(x))?'<span class="pill draft">not typical for your plate format</span>':""}${need.length?`<span class="pill draft">needs: ${esc(need.join(" and "))}</span>`:""}${washNote?'<span class="pill">wash steps (by hand without a plate washer)</span>':""}</div></div>
+          <div class="meters">${stdMeter(r)}${htsMeter(r)}</div></header>
         <div class="always">${esc(r.measures)}${mostUsed(r)}</div>
         ${open?`<div class="body"><dl class="dl">
           <dt>Why use it</dt><dd>${esc(r.rationale)}</dd>
@@ -1140,20 +1160,19 @@ const DEFS=[
 ["Biochemical HTS","Purified-component assay built for screening many compounds (for example a fluorogenic enzyme assay)."],
 ["Cell-based functional","Measures a response in living cells, such as cAMP, calcium or reporter signal. Cell-based assays are the usual primary screens for GPCRs and ion channels."],
 ["Biophysical binding","Detects direct compound binding to the protein (for example thermal shift, SPR, ITC, ASMS) without requiring a functional readout."],
-["Orthogonal confirmation","An assay that measures the same question with a different detection principle than the primary, so technology-specific artifacts are less likely to repeat. In this database it is a category label chosen by the curator. It does not mean the assay is harder to miniaturize; that is what the HTS suitability rating shows."],
+["Orthogonal confirmation","An assay that measures the same question with a different detection principle than the primary, so technology-specific artifacts are less likely to repeat. In this database it is a category label chosen by the curator. It does not mean the assay is harder to miniaturize; that is what the measured HTS suitability shows."],
 ["Selectivity / counterscreen","Tests that separate true target effects from artifacts or from effects on related proteins (readout interference, related family members, parental cells)."],
-["HTS suitability (5 levels)","very low, low, moderate, high, very high. How well the assay scales to screening: miniaturization, cost, speed, automation. Curator rating."],
+["HTS suitability (5 levels)","very low, low, moderate, high, very high. How well the assay scales to screening. Measured, not rated: until 2 December 2026 this was a curator's judgment with no written rubric, and it is now counted from public screening deposits. The count is of individual assay records, one PubChem AID each, that ran one of this assay's readouts AS a primary screen: PubChem's own outcome method says screening, or the record's name says uHTS or qHTS, or its own text puts it in a 1536-well plate. Each of the assay's readouts contributes in proportion to how often campaigns actually used it, so an assay is described as it is run rather than as it could in principle be run. Levels are floors on that count: "+(D.cfg.screening?D.cfg.screening.levels.map(([k,n])=>k.replace(/_/g," ")+" from "+n).join(", "):"-")+". The figure under each bar is the evidence, in the form 'k of N records were screens'. Counting is done per readout and per record rather than per campaign for two reasons found by measuring: a campaign holds several assays, so a paper whose primary screen is HTRF in 1536-well plates would otherwise credit 1536-well to its ITC follow-up; and matching records to one assay entry by function as well as readout leaves two thirds of entries below the evidence floor. An assay needs at least "+(D.cfg.screening?D.cfg.screening.min_records:20)+" matching records before any level is shown; below that the card says there is not enough screening data rather than falling back to a number nobody can check. Known limit: the deposits are mostly from the NIH screening networks of 2004 to 2012, so a readout that became routine later is under-counted — mobility shift (Caliper) has 126 records and one screening record. Absence of evidence here is weaker evidence than presence."],
 ["Chemical probe rating (0 to 4)","The Chemical Probes Portal's rating, not ours, given by their expert reviewers and shown separately for use in cells and in whole organisms. 4 means the panel considers the compound a well-characterised probe at a stated concentration; lower scores mean weaker evidence, poorer selectivity or a caveat on its use. A compound the panel has not scored is shown as not yet rated, never as zero. Mechanisms, potencies and inactive analogues on that block are the Portal's too. These compounds are suggestions for the reference inhibitor and counterscreen control an assay needs; they do not affect which assays are recommended or any percentage on this page."],
-["Biological relevance (5 levels)","very low to very high. How directly the readout reflects the biology you care about. Curator rating."],
 ["Priority P1 to P4","P1 develop first; P2 develop next as follow-up or orthogonal; P3 mechanism or selectivity follow-up; P4 specialized. This reading of the reviewer's scale is not yet confirmed. Assays with two values (P1/P2) are sorted by the lower number."],
 ["Construct coverage thresholds","Each annotated domain of a function is checked on its own, and the best-covered one counts: a protein-protein interaction or reader assay needs one intact interface, not all of them. Back-to-back repeats that fold together (for example the six Kelch repeats of KEAP1) count as one domain. Best domain at least "+Math.round(FULLCOV*100)+"% inside your construct: assays apply. Between 0% and "+Math.round(FULLCOV*100)+"%: assays are shown with a warning. 0% for every domain: assays for that function are dropped. If UniProt annotates no domain, coverage cannot be checked and assays are shown."],
 ["How function classes are found","From UniProt: EC numbers, keywords, GO function terms and domain names. Any one match is enough. A few classes cancel others (for example a GPCR is not treated as a receptor ectodomain)."],
 ["Function occurrence","How often public screening campaigns for this protein (or its function class) studied the biological function this assay measures. A campaign is one independent study: one PubChem deposit, one paper or one patent, counted once even when ChEMBL, PubChem and BindingDB all hold a copy. The number is: campaigns whose text matches the assay's function (for example 'ion channel activity' or 'kinase activity'), divided by all campaigns whose function could be determined from their text. A cell-based assay is only counted from cell-based campaigns, and a cell-free assay from cell-free ones. It is NOT yet specific to the detection format: assays that measure the same function in the same setting (for example patch clamp, thallium flux and membrane-potential dye) show the same occurrence. The format split is the 'Most used' line on each card and the readout shares under Show details. Shares do not add to 100% because one campaign can study several functions. The bar is a weighted score: "+Math.round(D.cfg.prevalence.weights.campaigns*100)+"% campaign share + "+Math.round(D.cfg.prevalence.weights.literature*100)+"% literature share (campaign share alone when literature counts are missing, which is the case today). Levels: "+D.cfg.prevalence.levels.map(([k,f])=>k.replace("_"," ")+" from "+Math.round(f*100)+"%").join(", ")+". Public assay text often does not name the function or technology, so the denominator is smaller than the number of campaigns found. Fewer than "+D.cfg.prevalence.min_campaigns_for_confidence+" classifiable campaigns is flagged \"few\"."],
 ["Inhibition, activation and unspecified results","Each campaign is labeled inhibition, activation, mixed (both) or unspecified (its text names no direction, as in many binding or plain activity assays). Function occurrence is recomputed for the direction you choose: inhibition counts campaigns labeled inhibition or mixed; activation counts campaigns labeled activation or mixed. Tick 'Include unspecified results' to add the unspecified campaigns to either direction. This is useful for inhibition, because binding and unlabeled assays are usually run to find inhibitors or binders. Direction labels come from keywords in the assay text and are not perfect. Degradation is a modality rather than a direction: choosing it adds the targeted-protein-degradation assays (cellular degradation, ternary complex, rescue counterscreen), and because no campaign is labeled degradation, its usage shares pool all directions."],
 ["PPI assays on enzymes","Protein-protein interaction assays are offered when UniProt annotates an interaction domain (SH2, SH3, WD repeats, Kelch and others). Many enzymes carry such a domain without it being the screening interface, so when the protein also matches an enzyme class (kinase, protease, phosphatase and so on) and your construct includes the catalytic domain, PPI assays are left out. Set the construct to the interaction domain alone (for example MDM2 1-120 or KEAP1 321-609) and they come back. E3 ligases are not counted as enzymes here, because they are usually screened at their substrate-binding interface."],
-["Order of assays","Within each stage (primary, confirmation, counterscreen) the most relevant assays come first. Relevance combines how often campaigns for this protein used the assay's function (function occurrence; a class-wide fallback counts half) with the assay's biological-relevance rating. Assays for the protein's own functions come before the generic checks that apply to any protein (thermal shift, SPR, ITC and so on). You can switch to ordering by development priority or by function occurrence alone."],
+["Order of assays","Within each stage (primary, confirmation, counterscreen) the most relevant assays come first. Relevance is how often campaigns for this protein used the assay's function (function occurrence; a class-wide fallback counts half), and nothing else. Until 2 December 2026 it was 60% that and 40% the curator's biological-relevance rating; that rating is no longer shown on a card, and ordering a page by a number the reader cannot see is not defensible, so the term was dropped and the order now rests only on measured usage. Assays for the protein's own functions still come before the generic checks that apply to any protein (thermal shift, SPR, ITC and so on), which is what separates this order from 'function occurrence' on its own. You can also switch to ordering by development priority."],
 ["Class-wide fallback (⚠)","If the protein has fewer than "+MINC+" classified campaigns for the chosen direction, the app shows the numbers for its whole function class instead, marked 'class-wide' with a ⚠ sign. Hover over or tab to the sign to see how many campaigns the protein itself has. The sign also appears when even the class has fewer than "+MINC+" campaigns (treat as anecdotal), and when only data pooled over all directions exist."],
-["Plate formats","Order of trust: (1) a reviewed list in the database; (2) the formats that at least "+Math.round(PLATE_SHARE*100)+"% of public campaigns stated in their assay text, when at least "+MINP+" campaigns state one (the shares are listed under Show details, and are of campaigns that state a format, since many texts do not); (3) an estimate from HTS suitability: high or very high = 96, 384 and 1536; moderate = 96 and 384; low or very low = 96. Compound and source plates are ignored. Assays are dimmed, never hidden, when none of your selected formats fit."],
+["Plate formats","Order of trust: (1) a reviewed list in the database; (2) the formats that at least "+Math.round(PLATE_SHARE*100)+"% of public campaigns stated in their assay text, when at least "+MINP+" campaigns state one (the shares are listed under Show details, and are of campaigns that state a format, since many texts do not); (3) an estimate from the measured HTS suitability: high or very high = 96, 384 and 1536; moderate = 96 and 384; low or very low = 96. Tier 3 used to read the curator's suitability rating; it now reads the measured level, and when an assay has no measured level the card says the plate format is not known instead of guessing 96-well. Not knowing never dims an assay. Compound and source plates are ignored. Assays are dimmed, never hidden, when none of your selected formats fit."],
 ["Reported conditions","Under Show details, 'Reported by campaigns' lists values that public assay texts state: buffer, pH, temperature, incubation time, detergent, reducing agent, DMSO, MgCl2, NaCl, ATP, BSA and assay volume. For each assay type the app shows the median and the middle half of the stated values (numbers) or the shares of each choice (buffers, detergents and so on). A value is the first one stated in a campaign's text, so a campaign that also mentions a detection buffer may be misread. n is the number of campaigns that state the value; protein-specific values need at least 10, class-wide values at least 5. These are descriptive statistics, not a recommendation."],
 ["Liquid and plate handling","These items do not dim assays. They only produce notes: for example 1536-well work usually needs nanoliter compound transfer plus a bulk dispenser, and assays with wash steps (ELISA, filtration) are flagged when no plate washer is ticked. Which equipment public campaigns actually mention is listed by scripts/equipment_scan.py (build_output/equipment_mentions.csv)."],
 ["Most used readouts","The readouts that public campaigns for this protein used most for this assay, with the share of campaigns that used each (the same campaigns as function occurrence, limited to those that state a readout). Only the readout of the measurement itself counts: a paper with an HTRF kinase assay and a binding panel credits HTRF to the kinase assay only. Selectivity panels (campaigns that tested 20 or more proteins) are left out, because they use the panel provider's platform whatever the protein. With too few campaigns for the protein, the numbers come from its function class. This is how often a readout was used, not a judgment of which is best. The curated readout list under Show details is sorted the same way. A share marked \'in papers\' comes from open-access papers mined for this protein and is shown only where no campaign for it states that readout: ChEMBL and PubChem record what a campaign measured far more reliably than how it was measured, so a method can be standard in the literature and invisible in the campaign data. Paper shares are of the papers mined, never mixed into the campaign percentages, and their bars are outlined rather than filled."],

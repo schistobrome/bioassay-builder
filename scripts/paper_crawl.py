@@ -63,7 +63,7 @@ TARGET_COLS = ["gene", "batch", "picked_on", "primary_class", "status", "papers"
                "blocks", "records", "skipped", "new_entry_links", "new_readouts", "new_terms", "notes"]
 PAPER_COLS = ["pmcid", "url", "doi", "gene", "batch", "year", "title_verdict", "score", "n_blocks",
               "subject_blocks", "title"]
-SKIP_COLS = ["assay_id", "reason", "read_on"]
+SKIP_COLS = ["assay_id", "gene", "reason", "read_on"]
 # `url` travels with the pmcid in every log, so a row can be checked against the paper itself
 # without going through the stored quote. ls.paper_url builds it from the pmcid alone.
 EVIDENCE_COLS = ["gene", "batch", "pmcid", "url", "assay_id", "confidence", "scope", "function_labels",
@@ -333,11 +333,34 @@ def load_worklist(batch=None):
 
 
 def skipped_ids():
-    return {r["assay_id"] for r in read_rows(SKIPPED)}
+    """Blocks already judged not to be an assay, as a (assay_id, gene) set plus a legacy id set.
+
+    A block id is shared by every gene of a batch that queued the same paper, so a skip has to
+    record which target it was judged against. "The only wet assays are cholinesterase and docking,
+    not HDAC1" is a verdict about HDAC1 and says nothing about ACHE, which queued that same block in
+    batch 5 -- where the cholinesterase assay IS the evidence. Keying on the id alone hid 60 of
+    batch 5's 794 blocks behind verdicts recorded for a different protein, silently, because `todo`
+    counted them as read.
+
+    `gene` was added on 2026-12-02 and backfilled from the batch worklists using each skip's date;
+    107 of 2,939 rows were queued under several genes inside one batch, so the gene they were judged
+    against cannot be recovered. Those keep a blank gene and still resolve every gene, which is
+    exactly what they did before, so the backfill cannot lose a verdict.
+    """
+    pairs, legacy = set(), set()
+    for r in read_rows(SKIPPED):
+        gene = (r.get("gene") or "").strip()
+        if gene:
+            pairs.add((r["assay_id"], gene))
+        else:
+            legacy.add(r["assay_id"])
+    return pairs, legacy
 
 
 def is_done(row, skipped):
-    return row["assay_id"] in skipped or os.path.exists(os.path.join(ROOT, row["write_to"]))
+    pairs, legacy = skipped
+    return ((row["assay_id"], row["gene"]) in pairs or row["assay_id"] in legacy
+            or os.path.exists(os.path.join(ROOT, row["write_to"])))
 
 
 # ---------------------------------------------------------------- reading helpers
@@ -381,13 +404,29 @@ def cmd_show(args):
 
 
 def cmd_skip(args):
+    """Record that a block is not an assay of a target.
+
+    The verdict is written per (block, gene), because a block queued under two proteins can be an
+    assay of one and not the other -- see skipped_ids(). A block the current batch queued under
+    several genes is skipped for all of them unless --gene narrows it, which keeps the behaviour
+    this command has always had within one batch while stopping the verdict leaking into later
+    batches that queue the same paper for a different protein.
+    """
     rows = load_worklist()
     sk = skipped_ids()
-    ids = [r["assay_id"] for r in select(args.ids, rows) if not is_done(r, sk)]
-    ids += [i for i in args.ids if not re.fullmatch(r"PMC\d+", i) and i not in {r["assay_id"] for r in rows}]
+    want = select(args.ids, rows)
+    if args.gene:
+        want = [r for r in want if r["gene"].upper() == args.gene.upper()]
+    pairs = [(r["assay_id"], r["gene"]) for r in want if not is_done(r, sk)]
+    # An id the worklist does not hold at all: still recorded, with no gene, as before.
+    pairs += [(i, "") for i in args.ids
+              if not re.fullmatch(r"PMC\d+", i) and i not in {r["assay_id"] for r in rows}]
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    append_rows(SKIPPED, SKIP_COLS, [{"assay_id": i, "reason": args.reason, "read_on": now} for i in ids])
-    print("%d block(s) skipped: %s" % (len(ids), args.reason))
+    append_rows(SKIPPED, SKIP_COLS, [{"assay_id": i, "gene": g, "reason": args.reason,
+                                      "read_on": now} for i, g in pairs])
+    genes = sorted({g for _, g in pairs if g})
+    print("%d block(s) skipped%s: %s"
+          % (len(pairs), " for " + ", ".join(genes) if genes else "", args.reason))
 
 
 def alias_share(gene, alias, survey):
@@ -767,6 +806,8 @@ def main(argv=None):
     p = sub.add_parser("show"); p.add_argument("ids", nargs="+"); p.add_argument("--max", type=int, default=3000)
     p.add_argument("--flag"); p.add_argument("--all", action="store_true", help="include blocks already done")
     p = sub.add_parser("skip"); p.add_argument("reason"); p.add_argument("ids", nargs="+")
+    p.add_argument("--gene", help="skip only for this target, when the block is queued under "
+                                  "several in this batch")
     p = sub.add_parser("record"); p.add_argument("spec", help="JSON file: a list of lean assay objects")
     p = sub.add_parser("alias"); p.add_argument("gene"); p.add_argument("alias")
     p.add_argument("--kind", choices=ALIAS_KINDS, required=True)

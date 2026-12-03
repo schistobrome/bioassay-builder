@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "assay_db.schema.json",
  "title": "Assay Builder database (compiled)",
- "description": "What docs/assay_db.json must contain. Source of truth is the CSV tables in data/; tools/build_db.py checks them and writes this structure. The usage rows are not in this file: they are one file per scope under docs/usage/, listed in 'usage_index' and described by usage_shard.schema.json.",
+ "description": "What docs/assay_db.json must contain. Source of truth is the CSV tables in data/; tools/build_db.py checks them and writes this structure. The usage rows are not in this file: they are one file per scope under docs/usage/, listed in 'usage_index' and described by usage_shard.schema.json. Per-entry HTS suitability is in 'screening_stats', measured rather than rated; the curator columns screening_suitability and biological_relevance are still required in data/assays.csv but are no longer published.",
  "type": "object",
  "required": [
   "meta",
@@ -237,8 +237,6 @@
      "assay_category",
      "scope",
      "role",
-     "screening_suitability",
-     "biological_relevance",
      "review"
     ],
     "properties": {
@@ -293,26 +291,6 @@
         "description": "as written, e.g. P2/P3"
        }
       }
-     },
-     "screening_suitability": {
-      "type": "string",
-      "enum": [
-       "very_low",
-       "low",
-       "moderate",
-       "high",
-       "very_high"
-      ]
-     },
-     "biological_relevance": {
-      "type": "string",
-      "enum": [
-       "very_low",
-       "low",
-       "moderate",
-       "high",
-       "very_high"
-      ]
      },
      "rating_notes": {
       "type": "string",
@@ -653,6 +631,73 @@
   "condition_stats": {
    "type": "array",
    "description": "Assay conditions reported by public campaign texts, from data/condition_stats.csv. Shown per assay as 'Reported by campaigns'."
+  },
+  "screening_stats": {
+   "type": "object",
+   "description": "entry_id -> the measured HTS-suitability level for that playbook entry, and the evidence behind it. Replaces assays[].screening_suitability, which was a curator rating with no written rubric. Written by scripts/screening_from_pubchem.py into data/screening_stats.csv: the level is a floor (config.screening.levels) on n_screening, the number of individual public assay records -- one PubChem AID each -- that ran one of the entry's readouts as a primary screen, weighted across readouts by how often campaigns used each. An entry absent from this object has no measured level and the page says so; it is NOT a zero.",
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "level",
+     "n_records",
+     "n_screening"
+    ],
+    "properties": {
+     "level": {
+      "enum": [
+       "very_low",
+       "low",
+       "moderate",
+       "high",
+       "very_high"
+      ]
+     },
+     "basis_readout": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The readout carrying the most campaign weight for this entry. Reported for auditing; it is not necessarily the readout that contributes most to the level."
+     },
+     "readout_labels": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Every readout label of this entry that the count drew on."
+     },
+     "n_readouts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many of those readouts carried campaign weight."
+     },
+     "n_records": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Public assay records using those readouts: the denominator the card prints."
+     },
+     "n_screening": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Of those, how many were primary screens."
+     },
+     "n_primary": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Records whose PubChem activity_outcome_method is `screening`."
+     },
+     "n_uhts": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Records whose own name says uHTS or qHTS."
+     },
+     "n_plate_1536": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Records whose own text puts them in a 1536-well plate."
+     }
+    }
+   }
   },
   "papers": {
    "type": "object",

@@ -29,6 +29,32 @@
     "min_campaigns_for_confidence": 10,
     "note": "share = campaigns using the assay / campaigns whose assay type could be determined. Shares do not add to 100% because one campaign can use several assays."
   },
+  "screening": {
+    "levels": [
+      [
+        "very_high",
+        100
+      ],
+      [
+        "high",
+        30
+      ],
+      [
+        "moderate",
+        10
+      ],
+      [
+        "low",
+        3
+      ],
+      [
+        "very_low",
+        0
+      ]
+    ],
+    "min_records": 20,
+    "note": "HTS suitability. Each level is a floor on the number of public assay records that ran this entry's assay as a primary screen: PubChem's outcome method says screening, or the record's own name says uHTS/qHTS, or its own text puts it in a 1536-well plate. Counted on individual assay records rather than campaigns, because one paper's confirmatory assay must not borrow its primary screen's evidence. Fewer than min_records matching records and no level is published at all."
+  },
   "coverage": {
     "full": 0.9,
     "partial": 0.0

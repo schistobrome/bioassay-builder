@@ -220,6 +220,66 @@ def mined_papers(entry_ids):
     return out
 
 
+def screening_block(rows, entry_ids):
+    """Per entry, the measured HTS-suitability level and the evidence behind it.
+
+    One row per entry, keyed by entry_id so the page can look it up without a scan. Until
+    2026-12-02 this meter was `assays.csv`'s `screening_suitability`, a five-level curator guess
+    with no rubric written down anywhere. It is now a count of public assay records that ran the
+    entry's readouts as a primary screen; scripts/screening_from_pubchem.py explains the method and
+    the two designs that were measured and rejected before it.
+
+    An entry with no row is not a zero: the page says there is not enough screening data, the same
+    way it does for a protein with no campaigns. The curator column stays in assays.csv (the build
+    still requires it to be a valid level) but no longer reaches the page.
+    """
+    out, seen = {}, set()
+    for r in rows:
+        e = (r.get("entry_id") or "").strip()
+        where = "screening_stats.csv %s" % (e or "(blank entry_id)")
+        if not e:
+            err("%s: no entry_id" % where)
+            continue
+        if e in seen:
+            err("%s: two rows for the same entry" % where)
+            continue
+        seen.add(e)
+        if e not in entry_ids:
+            err("%s: no such entry in assays.csv" % where)
+            continue
+        if r.get("level") not in LEVELS:
+            err("%s: level must be one of %s, got '%s'" % (where, sorted(LEVELS), r.get("level")))
+            continue
+        nums = {}
+        for col in ("n_records", "n_screening", "n_primary", "n_uhts", "n_plate_1536",
+                    "n_readouts"):
+            try:
+                nums[col] = int(r[col])
+            except (KeyError, TypeError, ValueError):
+                err("%s: %s must be a whole number, got '%s'" % (where, col, r.get(col)))
+                nums = None
+                break
+        if nums is None:
+            continue
+        if nums["n_screening"] > nums["n_records"]:
+            err("%s: n_screening %d is more than n_records %d"
+                % (where, nums["n_screening"], nums["n_records"]))
+            continue
+        out[e] = {"level": r["level"], "basis_readout": r.get("basis_readout") or None,
+                  "readout_labels": lst(r.get("readout_labels", "")), **nums}
+    missing = sorted(entry_ids - seen)
+    if missing:
+        # Expected, and not a warning, because there is nothing to fix in the data: an entry gets
+        # no row when its readouts name no technology the label table can match, or when every
+        # readout it names has too few public assay records to measure. Re-running the script will
+        # not change that. The page says "not enough screening data" on those cards.
+        print("Note: %d of %d entry/entries have no measured HTS suitability, so their cards say "
+              "so: %s. Either their readouts match no label in data/readout_labels.csv, or every "
+              "label they match has fewer records than config.screening.min_records."
+              % (len(missing), len(entry_ids), ", ".join(missing)))
+    return out
+
+
 def tidy(text, limit=PROBE_TEXT_MAX):
     """Collapse the Portal's free text onto one line and cut it to a length a card can hold.
     35 potency_assay and 88 potency_assay_cells values contain a newline."""
@@ -396,6 +456,11 @@ def main():
     kits = read("kits.csv")
     cites = read("citations.csv")
     usage = read("usage_stats.csv")
+    # HTS suitability, measured by scripts/screening_from_pubchem.py. Optional: a clone without the
+    # build caches cannot regenerate it, and the page says "not enough screening data" per entry
+    # rather than falling back to a rating nobody can check.
+    screening = read("screening_stats.csv") if os.path.exists(
+        os.path.join(DATA, "screening_stats.csv")) else []
     if args.include_examples:
         usage += read("", os.path.join(ROOT, "examples", "usage_stats.example.csv"))
 
@@ -508,6 +573,7 @@ def main():
 
     papers = mined_papers(entry_ids)
     probe_rows = probes()
+    screen = screening_block(screening, entry_ids)
     out = {
         # 0.3: readout_labels added (was hard-coded as TECH in docs/index.html)
         # 0.4: papers added (gene -> the crawl's papers for it, with links)
@@ -515,10 +581,13 @@ def main():
         #      an attribution list the page renders beside any republished third-party data
         # 0.6: usage_stats replaced by usage_index; the rows now live one file per scope under
         #      docs/usage/, fetched after a lookup instead of shipped with the page
-        "meta": {"schema_version": "0.6", "built_on": args.built_on,
+        # 0.7: screening_stats added (measured HTS suitability, from public screening deposits) and
+        #      the two curator ratings dropped from the assays block
+        "meta": {"schema_version": "0.7", "built_on": args.built_on,
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
-                            "condition_stats": len(conds), "paper_genes": len(papers),
+                            "condition_stats": len(conds), "screening_stats": len(screen),
+                            "paper_genes": len(papers),
                             "papers": len({p["pmcid"] for ps in papers.values() for p in ps}),
                             "probe_genes": len(probe_rows),
                             "probes": len({p["id"] for ps in probe_rows.values() for p in ps})},
@@ -533,7 +602,10 @@ def main():
             "assay_category": a["assay_category"], "scope": a["scope"], "role": a["role"],
             "effect": (a.get("effect") or "").lower() or None,
             "development_priority": priority(a["development_priority"]),
-            "screening_suitability": a["screening_suitability"], "biological_relevance": a["biological_relevance"],
+            # screening_suitability and biological_relevance are still required in assays.csv and
+            # still validated above, but neither reaches the page: HTS suitability is published as
+            # the measured `screening_stats` block below, and biological relevance was dropped from
+            # the readout on 2026-12-02 because it was a curator rating with no rubric.
             "rating_notes": a["rating_notes"], "measures": a["measures"], "readouts": lst(a["readouts"]),
             "evidence_labels": lst(a.get("evidence_labels", "")), "conditions": a["conditions"], "reagents": a["reagents"],
             # The biological preparation an assay runs in (a Ba/F3 line, HepaRG, a donor microsome
@@ -556,6 +628,9 @@ def main():
         # scope under docs/usage/ -- see usage_scopes() and write_usage_shards().
         "usage_index": usage_scopes(stats),
         "condition_stats": conds,
+        # entry_id -> the measured HTS-suitability level and the records behind it. Replaces the
+        # curator's screening_suitability rating; see screening_block().
+        "screening_stats": screen,
         "citations": cites,
         # gene -> the papers the crawl read an assay record out of, with a link to each. Provenance
         # for the protein on screen, not a curated claim; see mined_papers().

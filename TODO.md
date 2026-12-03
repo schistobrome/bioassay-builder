@@ -3,24 +3,26 @@
 Open work on Assay Builder, written so a thread can be resumed cold. Each item says what it is,
 why it matters, which files it touches, what state it is in, and the next concrete action.
 
-Last reviewed: 2026-12-01. Last commit at that point: `0c2abe5` "Fix commit", after `57efba6` "Fix
+Last reviewed: 2026-12-02. Last commit at that point: `0c2abe5` "Fix commit", after `57efba6` "Fix
 gene lookup loading the wrong protein; guard the published database" and `6b8b7c7` "Chemical probes
-update". Working tree **not** clean since: the usage-table sharding (3.1) and the aggregate re-run
-that gave LK1, OX1 and LY1 their numbers (section 5) are uncommitted, including about 4,800 new
-files under `docs/usage/`. See section 6.
+update". Working tree **not** clean since, with three rounds of work uncommitted: the usage-table
+sharding (3.1), the aggregate re-run that gave LK1, OX1 and LY1 their numbers (section 5), and the
+grounding of HTS suitability with the removal of biological relevance (3.9). That includes about
+4,800 new files under `docs/usage/`. See section 6.
 
 **Conventions.** Findings reach `data/assays.csv` and `data/kits.csv` only through a `review/NN_*`
 chunk applied with `py tools\apply_review.py <chunk> --apply` — never by editing those two files by
-hand. Generated tables (`usage_stats.csv`, `condition_stats.csv` and `probes.csv`) are written by
-scripts instead and are not reviewed row by row. "Needs the owner" means a judgement call nobody
-else can make; "engineering" means it can be built once agreed.
+hand. Generated tables (`usage_stats.csv`, `condition_stats.csv`, `probes.csv` and
+`screening_stats.csv`) are written by scripts instead and are not reviewed row by row. "Needs the
+owner" means a judgement call nobody else can make; "engineering" means it can be built once agreed.
 
 Verify the current state at any time with:
 
 ```powershell
 py scripts\probes_from_portal.py                        # only if the Portal export is on this machine
+py scripts\screening_from_pubchem.py                    # needs build_cache/; about 3 min
 py tools\build_db.py                                    # must print 0 warnings
-py -m pytest tests -q                                   # 234 tests as of 2026-12-01 (about 75 s)
+py -m pytest tests -q                                   # 267 tests as of 2026-12-02 (about 45 s)
 py -I -c "import csv;A=list(csv.DictReader(open('data/assays.csv',newline='',encoding='utf-8-sig')));print(len(A),'rows,',sum('draft' in a['status'].lower() for a in A),'draft')"
 ```
 
@@ -411,6 +413,57 @@ matching short motifs, which changes that class's matching and so needs agreemen
   and the 15.8 MB of usage shards beside it are about 4,800 separate files, so a data change creates
   new blobs only for the scopes that actually changed instead of one 13.6 MB blob every time.
 
+### 3.9 Both card ratings were curator guesses with no rubric — **HTS suitability grounded, biological relevance removed, 2026-12-02**
+
+Every card carried two five-level meters, "HTS suitability" and "Biological relevance". Both were
+single columns of `data/assays.csv`, typed by hand. Searching the whole repository found **no
+rubric**: the only definition of either scale anywhere was the one-line gloss in the page's own
+glossary. Two things made that worse than a cosmetic problem.
+
+- `biological_relevance` carried **40% of the default sort** (`relevance()` was `0.6 × occurrence +
+  0.4 × rating/5`), and every one of the 113 entries sat in the top three levels — `low` and
+  `very_low` were never used, so it was a three-level scale wearing five bars.
+- `screening_suitability` silently generated a **plate-format claim**: `plateEst` mapped the rating
+  to "96, 384 and 1536" / "96 and 384" / "96 only", and `platesOf` used it whenever an entry had no
+  curated `plate_formats` (70 of 113) and the protein had thin plate data. The page was telling
+  scientists an assay runs in 1536-well plates because someone had typed `high`.
+
+**What was done.** `scripts/screening_from_pubchem.py` (new) counts, per readout, how many
+individual public assay records ran that readout *as a primary screen*: PubChem's own
+`activity_outcome_method` is `screening`, or the record's name says uHTS/qHTS, or its own text puts
+it in a 1536-well plate. An entry's readouts are weighted by how often campaigns used each, from the
+readout rows of `usage_stats.csv`. Output is `data/screening_stats.csv`; `build_db.py` validates and
+publishes it as `screening_stats` (schema 0.7); the card shows the level with its evidence, "k of N
+records were screens". Biological relevance is gone from the card, from the glossary and from the
+ordering, which now rests on measured occurrence alone. Both columns stay in `assays.csv` and are
+still validated, so a review chunk cannot slip in an unrated entry; neither reaches the page.
+
+**Three designs were measured and discarded; the script's docstring keeps the numbers.** Per
+campaign (a campaign holds several assays, so a 1536-well screen credited its own ITC follow-up —
+caught by "Crystallography / cryo-EM: 95% dense plates"); as a share rather than a count (a share
+punishes a readout also used for confirmation: TR-FRET 27% against thermal shift's 58%, while having
+112 screening records to its 26); and per entry by the best readout available (63 of 101 entries
+came out `very_high`, and GPCR6 — radioligand binding on membranes — inherited TR-FRET's score).
+
+**Result.** 101 of 113 entries have a measured level: very_high 26, high 32, moderate 22, low 17,
+very_low 4 — all five bands in use. Against the curator ratings they replace: 38% exact agreement,
+86% within one level, 13 entries moved two levels. The instructive ones are `GPCR6` high → low
+(radioligand binding on membranes: 234 screening records in 1,627, and radioligand binding on its
+own has 8 in 430) and `E11` high → low (radiometric). Twelve entries get no level and say so rather
+than falling back to a guess: AGG1, E5, ENZ2, ENZ4, G3, GPCR7, GTP5, K2, K4, PDE2, Ph3, U5.
+
+**What is left here.**
+- The 12 unmeasured entries are unmeasured for two different reasons, and only one is fixable:
+  AGG1, ENZ2, ENZ4, GPCR7, K2, K4, PDE2, Ph3 and U5 name readouts that match **no row** in
+  `data/readout_labels.csv` (K2 is "same readout as K1", GPCR7 is a counterscreen with no readout of
+  its own). Giving those entries readouts the label table can match would measure them. E5, G3 and
+  GTP5 name only readouts with too few deposits, which no edit fixes.
+- The evidence base skews to the NIH MLSCN/MLPCN era (roughly 2004-2012), so a readout that became
+  routine later is under-counted: mobility shift (Caliper) has 126 records and 1 screening record.
+  Stated in the glossary and the README. Fixing it needs a newer deposit source, not a code change.
+- Whether to delete the two curator columns from `assays.csv` is the owner's call. They are dead
+  weight on the page now but harmless, and deleting a column means an `apply_review.py` pass.
+
 ---
 
 ## 4. Counterscreens
@@ -450,17 +503,59 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
   LY1, OX1; rows lost by ENZ1, ENZ3, K1, K3, K6, T4 — the lipid kinases leaving K1/K3/K6 and T4 no
   longer applying to `abc_transporter`. Condition rows 3,717 → 3,726. The build reports 0 warnings,
   so no new readout label needed a row in `data/readout_labels.csv`.
-- **Further crawl batches**: recommended against. A 20-protein sample showed the marginal yield of
-  batch 4 was +0 entry proposals, +1 new entry, +5 term proposals against the 0-3 baseline. Fix the
-  systemic issues (2.1, 2.6) before harvesting more.
+- **Batch 5 is read through (2026-12-02).** 20 targets, the most-used proteins that had no papers:
+  130 papers, 794 blocks, all 20 targets read, plus the 9 EGFR blocks the skip fix reopened in
+  batch 3. **117 evidence rows and 14 new terms (T082-T095)**; the site now shows 324 papers for
+  125 proteins, up from 251 for 89. Written up in `crawl/summaries/pass_06.md`.
+  - **Three targets returned nothing because the symbol is an ordinary word**: CA1 (hippocampal
+    CA1 region), CA2 (Ca2+ and hippocampal CA2) and KIT (the word "kit"), 61 of KIT's 67 blocks
+    being about assay kits. Logged in `crawl/alias_issues.csv`, now 17 open collisions costing 62
+    papers. HTR1A yielded nothing for the ordinary reason — behavioural papers. **A precision
+    check on the symbol at `pick` time would stop a whole fetch-and-read cycle being spent on
+    papers that cannot hold the evidence; this is the batch's main systemic finding.**
+  - **14 proteins were found inside papers fetched for a different target** (CHEK2, ADRB1, SOX2,
+    NFIB, SRF, HSP90AA1, HDAC10, PYGL, OGA, ITK, NTRK3, ADRA2A, LDHA, F10). NFIB and RB1 have
+    evidence but no protein class, so no entry can link to them.
+- **The same block id can mean different sections in different batches — open.** 38 ids over 6
+  papers are numbered differently between worklists, yet all write to the same
+  `agent_queue/<PMC>/<An>.json`, so a record written under one batch's numbering marks a different
+  section done under another. I checked all 12 affected ids that already carry a record: each
+  record's quote matches exactly one section and its `source_section` agrees, so nothing is
+  misattributed today. The hazard is live and the skip fix does not cover it. Keying `write_to`
+  on the section rather than the ordinal would close it. **Decide before picking batch 6.**
+- **A skip verdict used to leak between targets — fixed 2026-12-02.** `worklist` gives one shared
+  id to a block, and `is_done()` keyed on that id alone, so "the only wet assays are cholinesterase
+  and docking, not HDAC1" (batch 3) silently marked the same block read for ACHE in batch 5, where
+  the cholinesterase assay *is* the evidence. `crawl/skipped.csv` gained a `gene` column, backfilled
+  from the worklists by skip date (2,832 of 2,939 recovered; the other 107 stay global, so no
+  verdict was lost), and `skip` gained `--gene`. This reopened 60 batch-5 blocks **and 9 EGFR blocks
+  in batch 3, a batch recorded as finished** — so earlier batches may have lost evidence the same
+  way and are worth a second pass. Pinned by `tests/test_crawl_skip_scope.py`.
+- **Split three over-broad technology terms** — the clearest finding of pass 6. "Enzyme fragment
+  complementation" now covers PathHunter beta-galactosidase, split TEV, NanoBiT and HiBiT/LgBiT;
+  "BRET / NanoBRET" covers plain donor-acceptor pairs, TRUPATH, enhanced bystander BRET
+  (rGFP-FYVE) and a conformational nanobody sensor; "Fluorogenic / FRET substrate" covers direct
+  AMC substrates, PhosphoSens and Z'-LYTE's coupled protease. A scientist choosing between these
+  needs the distinction and the app cannot show it.
+- **Further crawl batches**: still recommended against. A 20-protein sample
+  showed the marginal yield of batch 4 was +0 entry proposals, +1 new entry, +5 term proposals
+  against the 0-3 baseline. Fix the systemic issues (2.1, 2.6) before harvesting more.
 - **`crawl/worklists/*.log`** (50 KB) could be gitignored.
 
 ---
 
 ## 6. Done recently, for context
 
-Not yet committed (2026-12-01):
+Not yet committed (2026-12-01 and 2026-12-02):
 
+- **HTS suitability is measured and biological relevance is gone (3.9).** Both card meters were
+  curator columns with no rubric anywhere in the repo, and the second carried 40% of the default
+  sort while using only its top three levels. HTS suitability is now counted from public screening
+  deposits by the new `scripts/screening_from_pubchem.py` into `data/screening_stats.csv`, published
+  as `screening_stats` (schema **0.7**), and rendered with its evidence. 101 of 113 entries get a
+  level, all five bands in use, 38% exact agreement with the ratings replaced and 86% within one
+  level. `plateEst` now reads the measured level and says "plate format not known" instead of
+  guessing 96-well. 33 tests in `tests/test_screening_stats.py`. See 3.9.
 - **The usage table is sharded (3.1).** The page's first fetch went from 13.62 MB to 1.90 MB, and it
   no longer expands 113,054 rows before it is usable. The rows are one file per scope under
   `docs/usage/`, fetched after a lookup: three proteins looked up in the browser pulled 111 KB over

@@ -14,6 +14,7 @@ The data lives in plain tables (CSV files) in `data/`. A script checks them and 
 | `data/assays.csv` | one assay type (a generic method) |
 | `data/kits.csv` | one commercial kit or service |
 | `data/usage_stats.csv` | how often assay is used in one scope (gene or function class) |
+| `data/screening_stats.csv` | one assay type's measured HTS suitability, counted from public screening deposits |
 | `data/citations.csv` | a paper or study supporting assay or mechanism |
 | `data/function_classes.csv` | a protein functional domain or class |
 | `data/readout_labels.csv` | one readout technology: the words that name it in `assays.csv` readouts (one row per technology term in `scripts/term_table.csv`) |
@@ -22,10 +23,11 @@ The data lives in plain tables (CSV files) in `data/`. A script checks them and 
 
 Lists inside a cell are separated by `;`. Levels are exactly: very_low, low, moderate, high, very_high.
 
-Two of these tables are generated rather than curated, and are rewritten wholesale by a script
-instead of being reviewed row by row: `usage_stats.csv` (by `scripts/build_database.py`) and
-`probes.csv` (by `scripts/probes_from_portal.py`). Curated claims still reach `assays.csv` and
-`kits.csv` only through a `review/NN_*` chunk the owner applies.
+Four of these tables are generated rather than curated, and are rewritten wholesale by a script
+instead of being reviewed row by row: `usage_stats.csv` and `condition_stats.csv` (by
+`scripts/build_database.py`), `probes.csv` (by `scripts/probes_from_portal.py`) and
+`screening_stats.csv` (by `scripts/screening_from_pubchem.py`). Curated claims still reach
+`assays.csv` and `kits.csv` only through a `review/NN_*` chunk the owner applies.
 
 One section of `docs/assay_db.json` does not come from `data/`. The build also reads the paper
 crawl's own logs (`crawl/evidence.csv` and `crawl/paper_links.csv`) and publishes, per gene, the
@@ -242,6 +244,7 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
 | 4. Plate formats and conditions | `py scripts\plate_formats.py` and `py scripts\conditions.py` | `build_cache\m1_data\` | `build_cache\plates\`, `build_cache\conditions\` |
 | 5. Aggregate and merge | `py scripts\build_database.py --aggregate-only --merge --replace-m2` | everything in `build_cache\`, `data\assays.csv` | `build_output\*.csv`, `data\usage_stats.csv`, `data\condition_stats.csv` (a backup goes to `data\backup\`) |
 | 5b. Chemical probes (optional) | `py scripts\probes_from_portal.py` | `data\public\chemical_probes_portal\ChemicalProbesPortal-*.csv`, `build_cache\m1_data\` | `data\probes.csv` |
+| 5c. HTS suitability | `py scripts\screening_from_pubchem.py` | `build_cache\m1_data\pubchem_raw\`, `build_cache\m2_data\`, `data\assays.csv`, `data\readout_labels.csv`, `data\usage_stats.csv` | `data\screening_stats.csv` |
 | 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` and `docs\usage\` |
 | 7. Checks (optional) | `py scripts\equipment_scan.py`, `py tools\audit_gaps.py`, `py -m unittest discover -s tests` | `build_cache\`, `build_output\`, `data\` | `build_output\equipment_*.csv`, `build_output\audit\` |
 
@@ -262,7 +265,7 @@ Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_c
   of identical data.
 
 **How the site loads its data.** `docs\assay_db.json` (about 1.9 MB) holds the assay rows, kits,
-configuration, conditions, papers and probes, and is fetched when the page opens. The usage table is
+configuration, conditions, HTS suitability, papers and probes, and is fetched when the page opens. The usage table is
 not in it: its 113,000 rows are written one file per scope under `docs\usage\gene\<GENE>.json` and
 `docs\usage\class\<class_id>.json`, and the page fetches only the scopes it reads once a protein has
 been looked up — that protein's own file plus the one to three function classes it matched, a few
@@ -274,3 +277,43 @@ For one gene or function class: of the unique HTS campaigns whose assay type cou
 Shares do not add to 100% because one campaign can use several assays. The score mixes campaign share and literature share
 using the weights in `data/config.json`. Rows with fewer than 10 classifiable campaigns are flagged low confidence.
 Public assay text is often too sparse to determine technology, so always show "based on k of N campaigns".
+
+## What "HTS suitability" means
+
+It is measured, not rated. Until 2 December 2026 the meter showed `assays.csv`'s
+`screening_suitability`: a five-level curator judgment whose only definition anywhere in the
+repository was the one-line gloss on the page. `scripts/screening_from_pubchem.py` now counts, for
+each of an assay's readouts, how many individual public assay records ran that readout **as a
+primary screen** — PubChem's own `activity_outcome_method` says `screening`, or the record's name
+says uHTS or qHTS, or its own text puts it in a 1536-well plate. An assay's readouts contribute in
+proportion to how often campaigns actually used each one, so the level describes the assay as it is
+run rather than as it could in principle be run. The five levels are floors on that count, set in
+`data/config.json` under `screening.levels`, and the card prints the evidence as "k of N records
+were screens".
+
+Three design points, each the result of measuring the alternative and discarding it; the script's
+docstring has the numbers:
+
+- **Per assay record, not per campaign.** A campaign is one paper, patent or deposit and holds
+  several assays, so a paper screening at 1536-well would credit 1536-well to its own ITC follow-up.
+  Measured that way, crystallography came out at "95% dense plates".
+- **A count, not a share.** A share punishes a readout that is also used for confirmation: TR-FRET
+  scored 27% against thermal shift's 58%, while having 112 screening records to its 26.
+- **Weighted by use, not by the best readout available.** Taking an assay's best readout put 63 of
+  101 entries at `very_high` and made GPCR6, which is radioligand binding on membranes, inherit
+  TR-FRET's score.
+
+An assay with fewer than `screening.min_records` matching records gets no level, and the card says
+there is not enough screening data. That is deliberate: falling back to the curator rating would
+undo the point of the change. It affects 12 of 113 entries, either because their readouts match no
+row in `data/readout_labels.csv` or because every readout they name is too thinly deposited.
+
+**Known limit.** The deposits are mostly from the NIH MLSCN and MLPCN screening networks of roughly
+2004 to 2012, so a readout that became routine later is under-counted — mobility shift (Caliper) has
+126 records and one screening record. Absence of evidence here is weaker than presence.
+
+`biological_relevance` was dropped from the page on the same day, and from the ordering with it. It
+was a curator rating with no rubric, every entry sat in the top three levels, and it carried 40% of
+the default sort — so the page was ordering assays by a number the reader could not see. Both
+columns are still required in `data/assays.csv`, and `tools/build_db.py` still refuses to build when
+either is blank, so a review chunk cannot slip in an unrated entry; neither is published any more.
