@@ -545,6 +545,33 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
   verdict was lost), and `skip` gained `--gene`. This reopened 60 batch-5 blocks **and 9 EGFR blocks
   in batch 3, a batch recorded as finished** — so earlier batches may have lost evidence the same
   way and are worth a second pass. Pinned by `tests/test_crawl_skip_scope.py`.
+- **Batches 0-4 swept for what the leak hid — done 2026-12-03.** Nothing was left behind by the
+  fix itself: no block in batches 0-4 is open on a verdict recorded against another gene. What
+  remained was the 107 rows the backfill could not attribute, which still resolved every gene. They
+  were hiding **100 (block, gene) judgements over 39 blocks, all in batch 3**, and the hiding
+  verdict was the same canned line every time — "supporting method, ADME/safety counter-screen or
+  downstream cell biology". True for a kinase target, wrong when the target *is* the CYP.
+  - **41 of the 100 were wrong: 14 blocks held evidence, now 25 records and 25 evidence rows**
+    (621 → 646) over ten proteins. CYP inhibition and IC50-shift TDI in liver microsomes for
+    CYP1A2/2C9/2C19/2D6; Vivid and P450-Glo activity for CYP1A2/2C9/2C19/2D6; CYP protein-level
+    induction by western blot for CYP1A2/2C9; TaqMan mRNA induction for CYP2C9/3A4; recombinant
+    CYP3A4 with midazolam; and FLT3/MAPK14 PROTAC work — KINOMEscan, immunoblot and degradation
+    proteomics — in a paper whose only record was a NanoBRET panel.
+  - **Three proteins gained their first papers**: CYP2A6 and CYP2B6 (coumarin and bupropion as
+    probes in a paper fetched for four other CYPs) and FABP1 (a DAUDA displacement assay in a
+    paper fetched for CYP2C9). The site now shows 324 papers for **128** proteins.
+  - The other 59 judgements were right: bioanalytical and statistics sections, viability and
+    cytotoxicity counter-screens, compound stability, chemistry methods and docking. Each now
+    carries a per-gene verdict naming what it is, in place of the blank-gene row, so those rows no
+    longer reach targets nobody judged them against. **48 blank-gene rows are still global**, all
+    on blocks that now carry a record; they are moot for the genes read so far but would still
+    mark those blocks done for a future target.
+  - Two new terms catalogued, T096 (LC-MS/MS of probe metabolites with recombinant CYPs) and T097
+    (DAUDA fluorescent fatty-acid probe displacement with spectral deconvolution).
+  - **A record still marks its block done for every gene.** PMC10489644's inhibition panel is
+    recorded for four CYPs; a future batch picking CYP2B6 or CYP2C8 would find that block closed
+    although nobody judged it for them. `is_done()` tests the file's existence, not the gene it
+    was written for. This is the same shape as the skip leak and the last one left — open.
 - **Split three over-broad technology terms** — the clearest finding of pass 6. "Enzyme fragment
   complementation" now covers PathHunter beta-galactosidase, split TEV, NanoBiT and HiBiT/LgBiT;
   "BRET / NanoBRET" covers plain donor-acceptor pairs, TRUPATH, enhanced bystander BRET
