@@ -137,21 +137,51 @@ class TestARecordIsCheckedAgainstItsOwnBlock(unittest.TestCase):
 
 
 class TestTheWorklistsOnDiskAgree(unittest.TestCase):
+    """The tables were written on Windows and hold backslashes, while CI runs on Linux, so every
+    comparison here goes through rel_norm(). Comparing the raw strings passed on Windows and failed
+    on the runner, which is how this was found."""
+
     def test_every_row_names_the_file_its_section_implies(self):
         """The migration of 2026-12-03 rewrote the column; this stops it drifting back."""
         rows = paper_crawl.load_worklist()
         self.assertGreater(len(rows), 0)
         wrong = [r["assay_id"] for r in rows
-                 if r["write_to"] != paper_crawl.write_path(r["pmcid"], r["section"],
-                                                            r["block_path"])]
+                 if paper_crawl.rel_norm(r["write_to"])
+                 != paper_crawl.rel_norm(paper_crawl.write_path(r["pmcid"], r["section"],
+                                                                r["block_path"]))]
         self.assertEqual(wrong[:5], [], "%d row(s) carry a stale write_to" % len(wrong))
 
     def test_no_two_sections_of_one_paper_share_a_file(self):
         by_path = {}
         for r in paper_crawl.load_worklist():
-            by_path.setdefault(r["write_to"], set()).add(r["section"])
+            by_path.setdefault(paper_crawl.rel_norm(r["write_to"]), set()).add(r["section"])
         shared = {p: s for p, s in by_path.items() if len(s) > 1}
         self.assertEqual(shared, {})
+
+
+class TestTablePathsWorkOnEitherPlatform(unittest.TestCase):
+    """CI exit code 1 on b6917eb: os.path.split cannot split a Windows path on Linux, so the
+    section key came back as ('', 'build_output\\papers\\...') and no read row ever matched."""
+
+    WIN = r"build_output\papers\agent_queue\PMC12913817\Inhibition_assays.json"
+    NIX = "build_output/papers/agent_queue/PMC12913817/Inhibition_assays.json"
+
+    def test_both_separators_give_the_same_key(self):
+        self.assertEqual(paper_crawl.block_of({"write_to": self.WIN}),
+                         paper_crawl.block_of({"write_to": self.NIX}))
+
+    def test_the_key_is_the_pmcid_and_the_section(self):
+        self.assertEqual(paper_crawl.block_of({"write_to": self.WIN}),
+                         ("PMC12913817", "Inhibition_assays"))
+
+    def test_both_separators_resolve_to_the_same_file(self):
+        self.assertEqual(paper_crawl.in_root(self.WIN), paper_crawl.in_root(self.NIX))
+
+    def test_the_resolved_path_is_under_the_repo(self):
+        self.assertTrue(paper_crawl.in_root(self.WIN).startswith(ROOT))
+
+    def test_rel_norm_leaves_a_plain_name_alone(self):
+        self.assertEqual(paper_crawl.rel_norm("x.json"), "x.json")
 
 
 if __name__ == "__main__":

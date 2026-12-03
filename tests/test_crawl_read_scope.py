@@ -33,8 +33,8 @@ def block(gene="CYP2B6", write_to=HERE, assay_id="PMC10489644-A1"):
 
 
 def key_of(write_to=HERE):
-    head, tail = os.path.split(write_to)
-    return os.path.basename(head), os.path.splitext(tail)[0]
+    """Through block_of, so the fixture cannot disagree with the code it is testing."""
+    return paper_crawl.block_of({"write_to": write_to})
 
 
 class TestAReadRowResolvesOneTarget(unittest.TestCase):

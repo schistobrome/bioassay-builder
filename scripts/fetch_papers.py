@@ -810,8 +810,13 @@ def queue_for_agent(paper, gene, blocks):
     pdir = os.path.join(AGENT_DIR, pmcid)
     os.makedirs(pdir, exist_ok=True)
     todos = []
+    # The record's file is named after the section, not after n: a paper fetched again for a second
+    # target is segmented again and its blocks come back in a different order, so an ordinal name
+    # let one section's record mark another section read. paper_crawl owns the naming.
+    import paper_crawl as pcr
     for n, (section, _text) in enumerate(blocks, 1):
         assay_id = "%s-A%d" % (pmcid, n)
+        name = pcr.block_key(section, paper["blocks"][n - 1]["path"]) + ".json"
         todos.append({
             "assay_id": assay_id,
             "pmcid": pmcid,
@@ -819,8 +824,8 @@ def queue_for_agent(paper, gene, blocks):
             "section": section,
             "block_path": paper["blocks"][n - 1]["path"],
             "block_chars": paper["blocks"][n - 1]["chars"],
-            "write_to": os.path.relpath(os.path.join(pdir, "A%d.json" % n), ROOT),
-            "done": os.path.exists(os.path.join(pdir, "A%d.json" % n)),
+            "write_to": os.path.relpath(os.path.join(pdir, name), ROOT),
+            "done": os.path.exists(os.path.join(pdir, name)),
         })
     write_json(os.path.join(pdir, "paper.json"), {
         "pmid": paper.get("pmid"), "pmcid": pmcid, "doi": paper.get("doi"),

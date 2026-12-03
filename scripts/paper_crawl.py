@@ -256,7 +256,8 @@ def block_key(section, block_path=""):
     """
     s = re.sub(r"[^A-Za-z0-9]+", "_", section or "").strip("_")
     if not s:
-        stem = re.sub(r"[^A-Za-z0-9]+", "_", os.path.splitext(os.path.basename(block_path))[0] or "")
+        base = rel_norm(block_path).rsplit("/", 1)[-1]
+        stem = re.sub(r"[^A-Za-z0-9]+", "_", os.path.splitext(base)[0] or "")
         return "block_" + (stem.strip("_") or "untitled")
     if len(s) <= KEY_LEN:
         return s
@@ -305,7 +306,7 @@ def cmd_worklist(args):
                                      rg.normalise(g))
             pats[g] = ts.alias_pattern(al)
         try:
-            text = open(os.path.join(ROOT, t["block_path"]), encoding="utf-8").read()
+            text = open(in_root(t["block_path"]), encoding="utf-8").read()
         except OSError:
             continue
         norm = ts.normalise(t["section"] + " " + text)
@@ -401,14 +402,29 @@ def skipped_ids():
     return pairs, legacy
 
 
+def rel_norm(path):
+    """A path out of one of the CSV tables, with its separators canonicalised to `/`.
+
+    The tables are written on Windows and hold backslashes. CI runs on Linux, where a backslash is
+    an ordinary character: os.path.split would not split such a path and os.path.join would treat
+    the whole string as one file name. Every table path goes through here or in_root().
+    """
+    return re.sub(r"[\\/]+", "/", (path or "").strip())
+
+
+def in_root(path):
+    """A table path resolved against the repo root, whichever separator it was written with."""
+    return os.path.join(ROOT, *rel_norm(path).split("/"))
+
+
 def block_of(row):
     """A worklist row's block, as (pmcid, section key) -- the key the read log uses.
 
     Taken from write_to, which block_key() already made independent of the block's position in
     the paper, so one section has one key in every batch that queued it.
     """
-    head, tail = os.path.split(row["write_to"])
-    return os.path.basename(head), os.path.splitext(tail)[0]
+    parts = rel_norm(row["write_to"]).split("/")
+    return (parts[-2] if len(parts) > 1 else ""), os.path.splitext(parts[-1])[0]
 
 
 def read_ids():
@@ -441,7 +457,7 @@ def is_done(row, skipped, read=None):
     if key + (row["gene"],) in rpairs:
         return True
     # A record written before the read log existed, or one whose row names no gene.
-    return key not in rkeys and os.path.exists(os.path.join(ROOT, row["write_to"]))
+    return key not in rkeys and os.path.exists(in_root(row["write_to"]))
 
 
 # ---------------------------------------------------------------- reading helpers
@@ -478,7 +494,7 @@ def cmd_show(args):
             continue
         if args.flag and r["flag"] != args.flag:
             continue
-        txt = " ".join(open(os.path.join(ROOT, r["block_path"]), encoding="utf-8").read().split())
+        txt = " ".join(open(in_root(r["block_path"]), encoding="utf-8").read().split())
         print("\n--- %s %s [%s] %s (%d chars) -> %s" % (r["assay_id"], r["gene"], r["flag"], r["section"],
                                                        len(txt), r["write_to"]))
         print(txt[:args.max] + (" [...truncated]" if len(txt) > args.max else ""))
@@ -608,7 +624,7 @@ def pick_block(cands, rec):
         return None
     for r in cands:
         try:
-            block = squash(open(os.path.join(ROOT, r["block_path"]), encoding="utf-8").read())
+            block = squash(open(in_root(r["block_path"]), encoding="utf-8").read())
         except OSError:
             continue
         if all(q in block for q in quotes):
@@ -659,7 +675,7 @@ def cmd_record(args):
             r = dict(r, write_to=os.path.join(
                 os.path.dirname(r["write_to"]),
                 "%s__A%s.json" % (block_key(r["section"], r["block_path"]), n)))
-        block = squash(open(os.path.join(ROOT, r["block_path"]), encoding="utf-8").read())
+        block = squash(open(in_root(r["block_path"]), encoding="utf-8").read())
         a.setdefault("source_section", r["section"])
         a.setdefault("technology_labels", [])
         a.setdefault("unmapped_terms", [])
@@ -671,7 +687,7 @@ def cmd_record(args):
             print("   %s: quote not found in block: %s" % (a["assay_id"], (missing or ["(no evidence)"])[0][:90]))
             bad += 1
             continue
-        out = os.path.join(ROOT, r["write_to"])
+        out = in_root(r["write_to"])
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as h:
             json.dump(a, h, indent=2, ensure_ascii=False)
