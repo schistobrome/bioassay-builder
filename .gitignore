@@ -11,5 +11,7 @@ review/
 docs/Bookshelf_NBK53196.pdf
 build_output/
 data/backup/
+*.before_*
+crawl/worklists/*.log
 
 
