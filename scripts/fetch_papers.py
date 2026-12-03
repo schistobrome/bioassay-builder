@@ -935,8 +935,12 @@ def agent_merge():
         if not meta:
             log("  %-12s no paper.json, skipped" % pmcid)
             continue
+        # Record files used to be named A<n>.json after the block's position in the paper. They are
+        # now named after the section itself (paper_crawl.block_key), because a paper segmented
+        # again for a second target gives its blocks different ordinals. Both names are read; the
+        # id comes from the record, and only the old name can supply one it does not carry.
         files = sorted(f for f in os.listdir(pdir)
-                       if re.fullmatch(r"A\d+\.json", f))
+                       if f.endswith(".json") and f not in ("paper.json", "queue.json"))
         if not files:
             n_waiting += 1
             log("  %-12s no assay files written yet" % pmcid)
@@ -950,8 +954,11 @@ def agent_merge():
             if "assays" in obj or "paper" in obj:
                 bad.append("%s looks like a whole paper record; it must hold ONE assay object" % f)
                 continue
-            aid = "%s-A%s" % (pmcid, re.sub(r"\D", "", f))
-            obj.setdefault("assay_id", aid)
+            if not obj.get("assay_id"):
+                if not re.fullmatch(r"A\d+\.json", f):
+                    bad.append("%s carries no assay_id, and its name cannot supply one" % f)
+                    continue
+                obj["assay_id"] = "%s-A%s" % (pmcid, re.sub(r"\D", "", f))
             for u in obj.pop("unmapped_terms", []) or []:
                 if isinstance(u, dict):
                     u.setdefault("assay_id", obj["assay_id"])

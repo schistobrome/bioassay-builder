@@ -516,13 +516,27 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
   - **14 proteins were found inside papers fetched for a different target** (CHEK2, ADRB1, SOX2,
     NFIB, SRF, HSP90AA1, HDAC10, PYGL, OGA, ITK, NTRK3, ADRA2A, LDHA, F10). NFIB and RB1 have
     evidence but no protein class, so no entry can link to them.
-- **The same block id can mean different sections in different batches — open.** 38 ids over 6
-  papers are numbered differently between worklists, yet all write to the same
-  `agent_queue/<PMC>/<An>.json`, so a record written under one batch's numbering marks a different
-  section done under another. I checked all 12 affected ids that already carry a record: each
-  record's quote matches exactly one section and its `source_section` agrees, so nothing is
-  misattributed today. The hazard is live and the skip fix does not cover it. Keying `write_to`
-  on the section rather than the ordinal would close it. **Decide before picking batch 6.**
+- **The same block id meant different sections in different batches — fixed 2026-12-03.** 38 ids
+  over 6 papers were numbered differently between worklists, yet all wrote to the same
+  `agent_queue/<PMC>/<An>.json`. `write_to` is now keyed on the section title
+  (`paper_crawl.block_key`): the title is the same in both worklists, so the batches agree on the
+  file, and a section nobody has written up has no file. Titles are truncated to 53 characters
+  upstream, so a key longer than 48 carries a digest of the whole title; an untitled block falls
+  back to its block file, which is the old behaviour and the best available for one.
+  - **It was costing evidence, not just risking it.** No record was misattributed — each of the 12
+    affected records matches exactly one section — but a record occupying another section's file
+    marked that section read, and `todo` counted it done. Three blocks were hidden: PARP1's
+    "Theoretical Fluorescence Polarization Simulation" and "Intracellular Calcium Measurement"
+    (both skipped on reading — a Perrin-equation simulation and a Fluo-4 kit readout with no
+    named protein) and **HDAC6's "HDAC6 and HDAC10 BRET assay", a subject block holding a
+    NanoBRET intracellular target engagement assay**, now evidence row 621.
+  - `record` also used to resolve an id through a dict built over every worklist, so the batch
+    loaded last won and a record could be checked against another section's text. It now picks the
+    block whose text holds the record's quotes, and rejects a record whose quotes fit none of them.
+  - Migration: 626 existing records renamed and the `write_to` column rewritten across all six
+    worklists; 599 resolved from the worklists alone, 27 from the record's own `source_section`.
+    The merge is unchanged at 331 clean, 0 problems, and `evidence.csv` holds the same rows in a
+    different order. Pinned by `tests/test_crawl_write_keying.py`.
 - **A skip verdict used to leak between targets — fixed 2026-12-02.** `worklist` gives one shared
   id to a block, and `is_done()` keyed on that id alone, so "the only wet assays are cholinesterase
   and docking, not HDAC1" (batch 3) silently marked the same block read for ACHE in batch 5, where
@@ -540,7 +554,10 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
 - **Further crawl batches**: still recommended against. A 20-protein sample
   showed the marginal yield of batch 4 was +0 entry proposals, +1 new entry, +5 term proposals
   against the 0-3 baseline. Fix the systemic issues (2.1, 2.6) before harvesting more.
-- **`crawl/worklists/*.log`** (50 KB) could be gitignored.
+- ~~**`crawl/worklists/*.log`** could be gitignored~~ **done 2026-12-03.** `*.before_*` and
+  `crawl/worklists/*.log` added to `.gitignore`, and the two files that had already been committed
+  (`crawl/skipped.csv.before_gene_column`, `crawl/worklists/batch_05_fetch.log`) untracked with
+  `rm --cached` in `5ae1933`. Both still on disk.
 
 ---
 

@@ -29,6 +29,7 @@ import argparse
 import collections
 import csv
 import glob
+import hashlib
 import json
 import os
 import random
@@ -224,6 +225,43 @@ def cmd_pick(args):
 
 # ---------------------------------------------------------------- worklist
 
+KEY_LEN = 48
+
+
+def block_key(section, block_path=""):
+    """The file name a block's record is written to, derived from its section title.
+
+    A paper fetched again for a second target is segmented again, and its blocks come back in a
+    different order: PMC13360121's "Heterologous Protein Expression" was block 2 for EGFR in
+    batch 3 and block 6 for PARP1 in batch 4. While the file was named after the ordinal, a record
+    written for one section marked a *different* section read in the other batch, and `todo`
+    counted it as done. The section title is the same in both worklists, so it is the key.
+
+    Two titles that share their first 48 characters would still collide, so a truncated key
+    carries a digest of the whole title ("Thermal Shift-CFAST Workflow for Detecting..." and
+    "... for High-Throughput Screening" are one such pair, in that same paper). The segmenter
+    truncates section titles to 53 characters before we ever see them, so two sections agreeing
+    over that length remain indistinguishable; that limit is upstream of this function.
+
+    A few blocks carry no title at all (a paper whose methods sit under no heading). Nothing about
+    those is stable across a re-segmentation, so they fall back to the block file's own name,
+    which is the old ordinal behaviour and the best available.
+    """
+    s = re.sub(r"[^A-Za-z0-9]+", "_", section or "").strip("_")
+    if not s:
+        stem = re.sub(r"[^A-Za-z0-9]+", "_", os.path.splitext(os.path.basename(block_path))[0] or "")
+        return "block_" + (stem.strip("_") or "untitled")
+    if len(s) <= KEY_LEN:
+        return s
+    return s[:KEY_LEN] + "_" + hashlib.sha1(s.encode("utf-8")).hexdigest()[:8]
+
+
+def write_path(pmcid, section, block_path=""):
+    """Where a block's record belongs, relative to the repo root."""
+    return os.path.join(QUEUE.replace(ROOT + os.sep, ""), pmcid,
+                        block_key(section, block_path) + ".json")
+
+
 def task_rows():
     path = os.path.join(QUEUE, "TASKS.md")
     out = []
@@ -290,8 +328,7 @@ def cmd_worklist(args):
             byid[path] = aid
             r["assay_id"] = aid
         for r in rs:
-            r["write_to"] = os.path.join(QUEUE.replace(ROOT + os.sep, ""), p,
-                                         "A%s.json" % r["assay_id"].split("-A")[-1])
+            r["write_to"] = write_path(p, r["section"], r["block_path"])
     order = sorted(by_paper, key=lambda p: (by_paper[p][0]["gene"],
                                             -sum(r["flag"] == "subject" for r in by_paper[p])))
     out = []
@@ -500,22 +537,63 @@ def squash(text):
     return re.sub(r"\s+", " ", text or "").strip()
 
 
+def rec_quotes(rec):
+    return ([e.get("quote") for e in rec.get("evidence") or []]
+            + [u.get("quote") for u in rec.get("unmapped_terms") or []])
+
+
+def worklist_candidates():
+    """assay_id -> every worklist row that uses that id, newest batch first."""
+    out = collections.defaultdict(list)
+    for r in sorted(load_worklist(), key=lambda r: -num(r["batch"], int)):
+        out[r["assay_id"]].append(r)
+    return out
+
+
+def pick_block(cands, rec):
+    """Which of an id's blocks a record belongs to, or None if its quotes fit none of them.
+
+    One id can name different sections in different batches -- the paper was segmented again for
+    the second target -- so the record's own quotes decide, not the batch that happens to be read
+    last. Keying on the id alone silently validated a record against another section's text.
+    """
+    if len(cands) == 1:
+        return cands[0]
+    quotes = [squash(q) for q in rec_quotes(rec) if q]
+    if not quotes:
+        return None
+    for r in cands:
+        try:
+            block = squash(open(os.path.join(ROOT, r["block_path"]), encoding="utf-8").read())
+        except OSError:
+            continue
+        if all(q in block for q in quotes):
+            return r
+    return None
+
+
 def cmd_record(args):
     """Write lean assay records from one JSON list to their worklist paths. Each quote must occur
     verbatim (whitespace aside) in its block, or nothing is written for that record."""
     recs = json.load(open(args.spec, encoding="utf-8"))
-    rows = {r["assay_id"]: r for r in load_worklist()}
+    cands = worklist_candidates()
     ok = bad = 0
     for a in recs:
         # A block that describes several assays: give the extra ones ids A101, A102... and name the
         # block they come from in "block"; they are written beside it and merged like any other.
         parent = a.pop("block", None)
-        r = rows.get(parent or a.get("assay_id"))
+        cs = cands.get(parent or a.get("assay_id")) or []
+        r = pick_block(cs, a) if cs else None
         if not r:
-            print("   %s: not in any worklist" % a.get("assay_id")); bad += 1; continue
+            print("   %s: %s" % (a.get("assay_id"), "not in any worklist" if not cs else
+                                 "quotes match none of the %d blocks sharing this id" % len(cs)))
+            bad += 1
+            continue
         if parent:
             n = a["assay_id"].split("-A")[-1]
-            r = dict(r, write_to=os.path.join(os.path.dirname(r["write_to"]), "A%s.json" % n))
+            r = dict(r, write_to=os.path.join(
+                os.path.dirname(r["write_to"]),
+                "%s__A%s.json" % (block_key(r["section"], r["block_path"]), n)))
         block = squash(open(os.path.join(ROOT, r["block_path"]), encoding="utf-8").read())
         a.setdefault("source_section", r["section"])
         a.setdefault("technology_labels", [])
@@ -523,8 +601,7 @@ def cmd_record(args):
         a.setdefault("extraction_flags", [])
         for e in a.get("evidence") or []:
             e.setdefault("section", r["section"])
-        quotes = [e.get("quote") for e in a.get("evidence") or []] + [u.get("quote") for u in a["unmapped_terms"]]
-        missing = [q for q in quotes if q and squash(q) not in block]
+        missing = [q for q in rec_quotes(a) if q and squash(q) not in block]
         if missing or not a.get("evidence"):
             print("   %s: quote not found in block: %s" % (a["assay_id"], (missing or ["(no evidence)"])[0][:90]))
             bad += 1
