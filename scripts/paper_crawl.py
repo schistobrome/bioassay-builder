@@ -15,6 +15,9 @@ Subcommands
                                 flagged subject / biomarker_only / no_mention; records the papers
   triage    [PMC ...]           section titles and flags only, per paper, to decide what to read
   show      ID|PMC ... [--max N] [--flag subject]   print block text
+  record    SPEC.json [--gene G]  write one lean record per assay from a JSON list, each quote
+                                checked verbatim against its block; logs the block as read per
+                                target in crawl/read.csv
   skip      "reason" ID|PMC ... a block id, or a bare PMCID = every block of it not yet done
   todo                          blocks still to read, per target
   log                           rebuild evidence.csv, term_occurrences.csv, paper_links.csv and
@@ -52,6 +55,7 @@ SURVEY = os.path.join(PAPERS, "survey.csv")
 TARGETS = os.path.join(CRAWL, "targets.csv")
 PAPER_LOG = os.path.join(CRAWL, "papers.csv")
 SKIPPED = os.path.join(CRAWL, "skipped.csv")
+READ = os.path.join(CRAWL, "read.csv")
 EVIDENCE = os.path.join(CRAWL, "evidence.csv")
 OCCURRENCES = os.path.join(CRAWL, "term_occurrences.csv")
 CATALOG = os.path.join(CRAWL, "term_catalog.csv")
@@ -65,6 +69,9 @@ TARGET_COLS = ["gene", "batch", "picked_on", "primary_class", "status", "papers"
 PAPER_COLS = ["pmcid", "url", "doi", "gene", "batch", "year", "title_verdict", "score", "n_blocks",
               "subject_blocks", "title"]
 SKIP_COLS = ["assay_id", "gene", "reason", "read_on"]
+# One row per (block, target) that has been written up. Keyed on the section rather than on the
+# block id, because an id means different sections in different batches; see read_ids().
+READ_COLS = ["pmcid", "block_key", "gene", "read_on"]
 # `url` travels with the pmcid in every log, so a row can be checked against the paper itself
 # without going through the stored quote. ls.paper_url builds it from the pmcid alone.
 EVIDENCE_COLS = ["gene", "batch", "pmcid", "url", "assay_id", "confidence", "scope", "function_labels",
@@ -394,10 +401,47 @@ def skipped_ids():
     return pairs, legacy
 
 
-def is_done(row, skipped):
+def block_of(row):
+    """A worklist row's block, as (pmcid, section key) -- the key the read log uses.
+
+    Taken from write_to, which block_key() already made independent of the block's position in
+    the paper, so one section has one key in every batch that queued it.
+    """
+    head, tail = os.path.split(row["write_to"])
+    return os.path.basename(head), os.path.splitext(tail)[0]
+
+
+def read_ids():
+    """Blocks already written up, as a (pmcid, section key, gene) set plus the keys they cover.
+
+    A record used to resolve its block for every gene that queued it, because `is_done` only
+    tested whether the file existed. PMC10489644's inhibition panel is recorded for four CYPs, and
+    a later batch picking CYP2B6 would have found that block closed although nobody had judged it
+    for CYP2B6 -- the same leak the `gene` column closed for skip verdicts, one table over.
+
+    A block with a record but no row here predates the log and still resolves every gene, so
+    adding the log cannot mark anything unread.
+    """
+    pairs, keys = set(), set()
+    for r in read_rows(READ):
+        key = (r["pmcid"], r["block_key"])
+        keys.add(key)
+        gene = (r.get("gene") or "").strip()
+        if gene:
+            pairs.add(key + (gene,))
+    return pairs, keys
+
+
+def is_done(row, skipped, read=None):
     pairs, legacy = skipped
-    return ((row["assay_id"], row["gene"]) in pairs or row["assay_id"] in legacy
-            or os.path.exists(os.path.join(ROOT, row["write_to"])))
+    if (row["assay_id"], row["gene"]) in pairs or row["assay_id"] in legacy:
+        return True
+    key = block_of(row)
+    rpairs, rkeys = read if read is not None else (set(), set())
+    if key + (row["gene"],) in rpairs:
+        return True
+    # A record written before the read log existed, or one whose row names no gene.
+    return key not in rkeys and os.path.exists(os.path.join(ROOT, row["write_to"]))
 
 
 # ---------------------------------------------------------------- reading helpers
@@ -412,9 +456,9 @@ def select(ids, rows):
 def cmd_triage(args):
     utf8_stdout()
     rows = load_worklist()
-    sk = skipped_ids()
+    sk, rd = skipped_ids(), read_ids()
     papers = {r["pmcid"]: r for r in read_rows(PAPER_LOG)}
-    pend = [r for r in rows if not is_done(r, sk)]
+    pend = [r for r in rows if not is_done(r, sk, rd)]
     if args.ids:
         pend = select(args.ids, pend)
     last = None
@@ -428,9 +472,9 @@ def cmd_triage(args):
 def cmd_show(args):
     utf8_stdout()
     rows = load_worklist()
-    sk = skipped_ids()
+    sk, rd = skipped_ids(), read_ids()
     for r in select(args.ids, rows):
-        if is_done(r, sk) and not args.all:
+        if is_done(r, sk, rd) and not args.all:
             continue
         if args.flag and r["flag"] != args.flag:
             continue
@@ -450,11 +494,11 @@ def cmd_skip(args):
     batches that queue the same paper for a different protein.
     """
     rows = load_worklist()
-    sk = skipped_ids()
+    sk, rd = skipped_ids(), read_ids()
     want = select(args.ids, rows)
     if args.gene:
         want = [r for r in want if r["gene"].upper() == args.gene.upper()]
-    pairs = [(r["assay_id"], r["gene"]) for r in want if not is_done(r, sk)]
+    pairs = [(r["assay_id"], r["gene"]) for r in want if not is_done(r, sk, rd)]
     # An id the worklist does not hold at all: still recorded, with no gene, as before.
     pairs += [(i, "") for i in args.ids
               if not re.fullmatch(r"PMC\d+", i) and i not in {r["assay_id"] for r in rows}]
@@ -572,11 +616,31 @@ def pick_block(cands, rec):
     return None
 
 
+def read_genes_for(row, narrow=None):
+    """The targets a record of this block counts as read for.
+
+    Reading is done once per block and judged for the targets of the batch in hand, which is what
+    `skip` does too. Later batches that queue the same paper for a different protein are left out,
+    so a record cannot close a block for a target nobody judged it against.
+    """
+    if narrow:
+        return [narrow.upper()]
+    key = block_of(row)
+    return sorted({r["gene"] for r in load_worklist(num(row.get("batch"), int))
+                   if block_of(r) == key})
+
+
 def cmd_record(args):
     """Write lean assay records from one JSON list to their worklist paths. Each quote must occur
-    verbatim (whitespace aside) in its block, or nothing is written for that record."""
+    verbatim (whitespace aside) in its block, or nothing is written for that record.
+
+    Each record written also logs the block as read, per target, in crawl/read.csv.
+    """
     recs = json.load(open(args.spec, encoding="utf-8"))
     cands = worklist_candidates()
+    done = {(r["pmcid"], r["block_key"], r["gene"]) for r in read_rows(READ)}
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    log_rows = []
     ok = bad = 0
     for a in recs:
         # A block that describes several assays: give the extra ones ids A101, A102... and name the
@@ -589,6 +653,7 @@ def cmd_record(args):
                                  "quotes match none of the %d blocks sharing this id" % len(cs)))
             bad += 1
             continue
+        parent_row = r
         if parent:
             n = a["assay_id"].split("-A")[-1]
             r = dict(r, write_to=os.path.join(
@@ -610,18 +675,25 @@ def cmd_record(args):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as h:
             json.dump(a, h, indent=2, ensure_ascii=False)
+        pmcid, key = block_of(parent_row)
+        for g in read_genes_for(parent_row, getattr(args, "gene", None)):
+            if (pmcid, key, g) not in done:
+                done.add((pmcid, key, g))
+                log_rows.append({"pmcid": pmcid, "block_key": key, "gene": g, "read_on": now})
         ok += 1
-    print("%d record(s) written, %d rejected" % (ok, bad))
+    append_rows(READ, READ_COLS, log_rows)
+    print("%d record(s) written, %d rejected, %d block/target pair(s) logged as read"
+          % (ok, bad, len(log_rows)))
 
 
 def cmd_todo(args):
     rows = load_worklist()
-    sk = skipped_ids()
+    sk, rd = skipped_ids(), read_ids()
     left = collections.Counter()
     total = collections.Counter()
     for r in rows:
         total[(r["batch"], r["gene"])] += 1
-        if not is_done(r, sk):
+        if not is_done(r, sk, rd):
             left[(r["batch"], r["gene"])] += 1
     for k in sorted(total):
         if left[k]:
@@ -760,7 +832,7 @@ def cmd_log(args):
     # target counts and status
     targets = read_rows(TARGETS)
     wl = load_worklist()
-    sk = skipped_ids()
+    sk, rd = skipped_ids(), read_ids()
     papers = read_rows(PAPER_LOG)
     hm = [e for e in ev if e["confidence"] in ("high", "medium")]
     for t in targets:
@@ -778,7 +850,7 @@ def cmd_log(args):
         t["new_readouts"] = "; ".join(sorted({x for e in hm if e["gene"] == g
                                               for x in e["new_readouts"].split("; ") if x}))
         t["new_terms"] = len({o["verbatim"].lower() for o in occ if o["gene"] == g})
-        if mine and all(is_done(r, sk) for r in mine):
+        if mine and all(is_done(r, sk, rd) for r in mine):
             t["status"] = "read"
         elif mine:
             t["status"] = "reading"
@@ -886,6 +958,8 @@ def main(argv=None):
     p.add_argument("--gene", help="skip only for this target, when the block is queued under "
                                   "several in this batch")
     p = sub.add_parser("record"); p.add_argument("spec", help="JSON file: a list of lean assay objects")
+    p.add_argument("--gene", help="log the block as read for this target only, not for every "
+                                  "target of its batch that queued it")
     p = sub.add_parser("alias"); p.add_argument("gene"); p.add_argument("alias")
     p.add_argument("--kind", choices=ALIAS_KINDS, required=True)
     p.add_argument("--collides-with", help="what the alias actually matched")

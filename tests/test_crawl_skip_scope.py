@@ -61,8 +61,10 @@ class TestLegacyRowsKeepTheirOldReach(unittest.TestCase):
 
 
 class TestAWrittenRecordStillCounts(unittest.TestCase):
-    def test_a_block_with_a_record_on_disk_is_done_whatever_the_gene(self):
-        """The other half of is_done: a block that has been written up is read, by definition."""
+    def test_a_record_with_no_read_row_resolves_any_gene(self):
+        """The other half of is_done. A record used to resolve its block for every gene outright;
+        since 2026-12-03 the gene comes from crawl/read.csv, and only a record with no row there --
+        one written before that log existed -- keeps the old reach. See test_crawl_read_scope."""
         here = os.path.relpath(os.path.abspath(__file__), ROOT).replace("\\", "/")
         self.assertTrue(paper_crawl.is_done(block(write_to=here), (set(), set())))
 

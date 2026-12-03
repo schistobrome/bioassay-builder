@@ -819,6 +819,10 @@ class TestPaperCrawl(unittest.TestCase):
         orig = self.pc.WORKLISTS
         self.pc.WORKLISTS = tmp
         self.addCleanup(setattr, self.pc, "WORKLISTS", orig)
+        # `record` also logs the block as read, per target; keep that out of crawl/.
+        orig_read = self.pc.READ
+        self.pc.READ = os.path.join(tmp, "read.csv")
+        self.addCleanup(setattr, self.pc, "READ", orig_read)
 
         def run(quote):
             with open(spec, "w", encoding="utf-8") as h:

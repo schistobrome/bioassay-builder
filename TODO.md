@@ -568,10 +568,27 @@ anyway. Part A (the liability-screen pointer line) is done and shipped.
     mark those blocks done for a future target.
   - Two new terms catalogued, T096 (LC-MS/MS of probe metabolites with recombinant CYPs) and T097
     (DAUDA fluorescent fatty-acid probe displacement with spectral deconvolution).
-  - **A record still marks its block done for every gene.** PMC10489644's inhibition panel is
-    recorded for four CYPs; a future batch picking CYP2B6 or CYP2C8 would find that block closed
-    although nobody judged it for them. `is_done()` tests the file's existence, not the gene it
-    was written for. This is the same shape as the skip leak and the last one left — open.
+  - ~~A record still marks its block done for every gene~~ **fixed 2026-12-03, see below.**
+- **A record marked its block done for every gene — fixed 2026-12-03.** `is_done()` counted a
+  block read when its record file existed, whatever target that record was about. PMC10489644's
+  inhibition panel carries records for CYP1A2, CYP2C9, CYP2C19 and CYP2D6; a batch picking CYP2B6
+  or CYP2C8 — both in the same panel — would have found the block closed although nobody had
+  judged it for them, and `todo` would have counted it read. The same leak the `gene` column closed
+  for skip verdicts, one table over: `skip` recorded which target it judged, `record` did not.
+  - **`crawl/read.csv`** now holds one row per (block, target) written up, keyed on the pmcid and
+    the section key rather than on the block id, since an id means different sections in different
+    batches. `record` writes the rows for the targets of the batch in hand, which is what `skip`
+    does, and takes `--gene` to narrow to one.
+  - Backfilled from the 652 records on disk: 627 blocks were queued in one batch, so their targets
+    are exact. 19 were queued in two, where which batch the record was written in is not
+    recoverable — the record's own target does not name it, because a block is often recorded for a
+    protein other than the one it was fetched for — so those take the union, the reach they already
+    had. 6 blocks are in no worklist and keep file-existence behaviour. **Nothing was marked
+    unread: `todo` stayed at 0.**
+  - The last **48 blank-gene skip rows** were narrowed the same way, from the targets their block
+    was queued under. **No verdict in either table now resolves a target nobody judged it against.**
+  - Pinned by `tests/test_crawl_read_scope.py`. The old assertion in `test_crawl_skip_scope.py`
+    that a record resolves any gene now covers only a record with no read row.
 - **Split three over-broad technology terms** — the clearest finding of pass 6. "Enzyme fragment
   complementation" now covers PathHunter beta-galactosidase, split TEV, NanoBiT and HiBiT/LgBiT;
   "BRET / NanoBRET" covers plain donor-acceptor pairs, TRUPATH, enhanced bystander BRET
