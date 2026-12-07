@@ -1,70 +1,70 @@
 ﻿class_id,function_label,technology,n_campaigns,n_proteins_in_class,playbook_entries_listing_it,suggestion
-cytochrome_p450,Cytochrome P450 activity,Mass spectrometry,875,43,CYP1; G5; G7,covered
-cytochrome_p450,Cytochrome P450 activity,Fluorogenic / FRET substrate,116,43,CYP1,covered
-cytochrome_p450,Time-dependent / covalent kinetics,Mass spectrometry,101,43,CYP1; G5; G7,covered
+cytochrome_p450,Cytochrome P450 activity,Mass spectrometry,875,43,CYP1; CYP4; G5; G7,covered
+cytochrome_p450,Cytochrome P450 activity,Fluorogenic / FRET substrate,116,43,CYP1; CYP4,covered
+cytochrome_p450,Time-dependent / covalent kinetics,Mass spectrometry,101,43,CYP1; CYP4; G5; G7,covered
 cytochrome_p450,Cytochrome P450 activity,Luminescent Glo assay,57,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Cytochrome P450 activity,Radiometric,46,43,,NOT in any playbook readout list for this class
-cytochrome_p450,CYP induction,Mass spectrometry,37,43,CYP1; G5; G7,covered
+cytochrome_p450,CYP induction,Mass spectrometry,37,43,CYP1; CYP4; G5; G7,covered
 cytochrome_p450,Cytochrome P450 activity,TR-FRET / HTRF,34,43,,NOT in any playbook readout list for this class
-cytochrome_p450,Enzyme activity,Mass spectrometry,33,43,CYP1; G5; G7,covered
+cytochrome_p450,Enzyme activity,Mass spectrometry,33,43,CYP1; CYP4; G5; G7,covered
 cytochrome_p450,Cytochrome P450 activity,Absorbance / colorimetric,21,43,,NOT in any playbook readout list for this class
-cytochrome_p450,Ligand binding affinity,Mass spectrometry,15,43,CYP1; G5; G7,covered
+cytochrome_p450,Ligand binding affinity,Mass spectrometry,15,43,CYP1; CYP4; G5; G7,covered
 cytochrome_p450,Cytochrome P450 activity,Radioligand binding,14,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Enzyme activity,TR-FRET / HTRF,13,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Ligand binding affinity,Absorbance / colorimetric,12,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Enzyme activity,Radiometric,12,43,,NOT in any playbook readout list for this class
-cytochrome_p450,Histone demethylase activity,Mass spectrometry,11,43,CYP1; G5; G7,covered
+cytochrome_p450,Histone demethylase activity,Mass spectrometry,11,43,CYP1; CYP4; G5; G7,covered
 cytochrome_p450,Receptor radioligand binding,Radiometric,9,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Reporter gene expression,Luciferase reporter,9,43,,NOT in any playbook readout list for this class
-cytochrome_p450,Time-dependent / covalent kinetics,Fluorogenic / FRET substrate,9,43,CYP1,covered
+cytochrome_p450,Time-dependent / covalent kinetics,Fluorogenic / FRET substrate,9,43,CYP1; CYP4,covered
 cytochrome_p450,Enzyme activity,Radioligand binding,7,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Cytochrome P450 activity,Luciferase reporter,7,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Enzyme activity,Absorbance / colorimetric,6,43,,NOT in any playbook readout list for this class
-cytochrome_p450,Covalent adduct formation,Mass spectrometry,5,43,CYP1; G5; G7,covered
-cytochrome_p450,Enzyme activity,Fluorogenic / FRET substrate,5,43,CYP1,covered
+cytochrome_p450,Covalent adduct formation,Mass spectrometry,5,43,CYP1; CYP4; G5; G7,covered
+cytochrome_p450,Enzyme activity,Fluorogenic / FRET substrate,5,43,CYP1; CYP4,covered
 cytochrome_p450,Cell proliferation / viability,Luminescent Glo assay,5,43,,NOT in any playbook readout list for this class
 cytochrome_p450,Transporter activity,Luminescent Glo assay,5,43,,NOT in any playbook readout list for this class
-e3_ligase,Ligand binding affinity,Fluorescence polarization,134,137,U1,covered
+e3_ligase,Ligand binding affinity,Fluorescence polarization,134,137,U1; U7,covered
 e3_ligase,Ligand binding affinity,SPR / BLI,79,137,G2; U6,covered
-e3_ligase,Ligand binding affinity,TR-FRET / HTRF,59,137,U1; U6,covered
-e3_ligase,Ubiquitination activity,TR-FRET / HTRF,57,137,U1; U6,covered
-e3_ligase,Ubiquitination activity,Fluorescence polarization,53,137,U1,covered
+e3_ligase,Ligand binding affinity,TR-FRET / HTRF,59,137,U1; U6; U7,covered
+e3_ligase,Ubiquitination activity,TR-FRET / HTRF,57,137,U1; U6; U7,covered
+e3_ligase,Ubiquitination activity,Fluorescence polarization,53,137,U1; U7,covered
 e3_ligase,Ligand binding affinity,ITC,47,137,G3; U6,covered
 e3_ligase,Ligand binding affinity,Thermal shift (DSF),38,137,G1; U6,covered
 e3_ligase,Kinome selectivity panel,KINOMEscan competition binding,35,137,,NOT in any playbook readout list for this class
 e3_ligase,Ligand binding affinity,Western blot,28,137,,NOT in any playbook readout list for this class
 e3_ligase,Histone methyltransferase activity,Radiometric,27,137,,NOT in any playbook readout list for this class
-e3_ligase,Histone demethylase activity,AlphaScreen / AlphaLISA,25,137,U1,covered
+e3_ligase,Histone demethylase activity,AlphaScreen / AlphaLISA,25,137,U1; U7,covered
 e3_ligase,Kinase activity,Radiometric,21,137,,NOT in any playbook readout list for this class
-e3_ligase,Protein-protein interaction,Fluorescence polarization,20,137,U1,covered
-e3_ligase,Apoptosis / DNA damage (cellular),Fluorescence polarization,19,137,U1,covered
-e3_ligase,Protease activity,Fluorescence polarization,19,137,U1,covered
+e3_ligase,Protein-protein interaction,Fluorescence polarization,20,137,U1; U7,covered
+e3_ligase,Apoptosis / DNA damage (cellular),Fluorescence polarization,19,137,U1; U7,covered
+e3_ligase,Protease activity,Fluorescence polarization,19,137,U1; U7,covered
 e3_ligase,Ligand binding affinity,Mass spectrometry,16,137,G5; G7,covered
 e3_ligase,Ubiquitination activity,Western blot,15,137,,NOT in any playbook readout list for this class
-e3_ligase,Protein-protein interaction,TR-FRET / HTRF,15,137,U1; U6,covered
+e3_ligase,Protein-protein interaction,TR-FRET / HTRF,15,137,U1; U6; U7,covered
 e3_ligase,Ligand binding affinity,Fluorogenic / FRET substrate,15,137,,NOT in any playbook readout list for this class
 e3_ligase,Ubiquitination activity,ELISA / immunosorbent,14,137,,NOT in any playbook readout list for this class
 e3_ligase,Histone methyltransferase activity,Radioligand binding,14,137,,NOT in any playbook readout list for this class
-e3_ligase,Ligand binding affinity,AlphaScreen / AlphaLISA,13,137,U1,covered
-e3_ligase,Ubiquitination activity,AlphaScreen / AlphaLISA,13,137,U1,covered
-e3_ligase,Ligand binding affinity,Gel-based (PAGE / EMSA),12,137,U1,covered
+e3_ligase,Ligand binding affinity,AlphaScreen / AlphaLISA,13,137,U1; U7,covered
+e3_ligase,Ubiquitination activity,AlphaScreen / AlphaLISA,13,137,U1; U7,covered
+e3_ligase,Ligand binding affinity,Gel-based (PAGE / EMSA),12,137,U1; U7,covered
 e3_ligase,Ligand binding affinity,KINOMEscan competition binding,12,137,,NOT in any playbook readout list for this class
-e3_ligase,Ubiquitination activity,Gel-based (PAGE / EMSA),11,137,U1,covered
+e3_ligase,Ubiquitination activity,Gel-based (PAGE / EMSA),11,137,U1; U7,covered
 e3_ligase,Ligand binding affinity,CETSA,11,137,,NOT in any playbook readout list for this class
 e3_ligase,Target engagement (cellular),CETSA,11,137,,NOT in any playbook readout list for this class
 e3_ligase,Ligand binding affinity,ELISA / immunosorbent,11,137,,NOT in any playbook readout list for this class
 e3_ligase,Ubiquitination activity,ITC,11,137,G3; U6,covered
-e3_ligase,Kinase activity,TR-FRET / HTRF,11,137,U1; U6,covered
+e3_ligase,Kinase activity,TR-FRET / HTRF,11,137,U1; U6; U7,covered
 e3_ligase,Ubiquitination activity,SPR / BLI,10,137,G2; U6,covered
 e3_ligase,Ligand binding affinity,BRET / NanoBRET,10,137,,NOT in any playbook readout list for this class
-e3_ligase,Histone demethylase activity,TR-FRET / HTRF,10,137,U1; U6,covered
-e3_ligase,Bromodomain binding,AlphaScreen / AlphaLISA,9,137,U1,covered
+e3_ligase,Histone demethylase activity,TR-FRET / HTRF,10,137,U1; U6; U7,covered
+e3_ligase,Bromodomain binding,AlphaScreen / AlphaLISA,9,137,U1; U7,covered
 e3_ligase,Ubiquitination activity,Thermal shift (DSF),9,137,G1; U6,covered
-e3_ligase,Protein-DNA binding,Fluorescence polarization,9,137,U1,covered
+e3_ligase,Protein-DNA binding,Fluorescence polarization,9,137,U1; U7,covered
 e3_ligase,Target engagement (cellular),Thermal shift (DSF),8,137,G1; U6,covered
 e3_ligase,Ubiquitination activity,Fluorogenic / FRET substrate,8,137,,NOT in any playbook readout list for this class
 e3_ligase,Target engagement (cellular),BRET / NanoBRET,8,137,,NOT in any playbook readout list for this class
-e3_ligase,Protein-protein interaction,AlphaScreen / AlphaLISA,8,137,U1,covered
+e3_ligase,Protein-protein interaction,AlphaScreen / AlphaLISA,8,137,U1; U7,covered
 e3_ligase,Reporter gene expression,Luciferase reporter,7,137,,NOT in any playbook readout list for this class
 e3_ligase,Apoptosis / DNA damage (cellular),Western blot,7,137,,NOT in any playbook readout list for this class
 e3_ligase,Ligand binding affinity,Absorbance / colorimetric,7,137,,NOT in any playbook readout list for this class
@@ -72,19 +72,19 @@ e3_ligase,Covalent adduct formation,Mass spectrometry,6,137,G5; G7,covered
 e3_ligase,Protease activity,Western blot,6,137,,NOT in any playbook readout list for this class
 e3_ligase,Bromodomain binding,Thermal shift (DSF),6,137,G1; U6,covered
 e3_ligase,Protein-protein interaction,ELISA / immunosorbent,6,137,,NOT in any playbook readout list for this class
-e3_ligase,Cellular protein degradation,TR-FRET / HTRF,6,137,U1; U6,covered
+e3_ligase,Cellular protein degradation,TR-FRET / HTRF,6,137,U1; U6; U7,covered
 e3_ligase,Covalent adduct formation,Western blot,5,137,,NOT in any playbook readout list for this class
-e3_ligase,Histone methyltransferase activity,TR-FRET / HTRF,5,137,U1; U6,covered
-e3_ligase,Cellular protein degradation,Fluorescence polarization,5,137,U1,covered
-e3_ligase,Covalent adduct formation,Gel-based (PAGE / EMSA),5,137,U1,covered
+e3_ligase,Histone methyltransferase activity,TR-FRET / HTRF,5,137,U1; U6; U7,covered
+e3_ligase,Cellular protein degradation,Fluorescence polarization,5,137,U1; U7,covered
+e3_ligase,Covalent adduct formation,Gel-based (PAGE / EMSA),5,137,U1; U7,covered
 e3_ligase,Kinase activity,Western blot,5,137,,NOT in any playbook readout list for this class
-e3_ligase,Target engagement (cellular),Fluorescence polarization,5,137,U1,covered
+e3_ligase,Target engagement (cellular),Fluorescence polarization,5,137,U1; U7,covered
 e3_ligase,Target engagement (cellular),SPR / BLI,5,137,G2; U6,covered
 e3_ligase,Enzyme activity,Radiometric,5,137,,NOT in any playbook readout list for this class
-e3_ligase,Protein-DNA binding,TR-FRET / HTRF,5,137,U1; U6,covered
+e3_ligase,Protein-DNA binding,TR-FRET / HTRF,5,137,U1; U6; U7,covered
 autophagy,Histone deacetylase activity,Fluorogenic / FRET substrate,333,74,,NOT in any playbook readout list for this class
 autophagy,Kinase activity,Radiometric,195,74,,NOT in any playbook readout list for this class
-autophagy,Histone deacetylase activity,Western blot,191,74,,NOT in any playbook readout list for this class
+autophagy,Histone deacetylase activity,Western blot,191,74,AUTO2,covered
 autophagy,Kinase activity,TR-FRET / HTRF,170,74,,NOT in any playbook readout list for this class
 autophagy,Kinase activity,ADP-Glo luminescence,122,74,,NOT in any playbook readout list for this class
 autophagy,Kinome selectivity panel,KINOMEscan competition binding,105,74,,NOT in any playbook readout list for this class
@@ -93,15 +93,15 @@ autophagy,Kinase activity,Fluorogenic / FRET substrate,81,74,,NOT in any playboo
 autophagy,Ligand binding affinity,Fluorescence polarization,74,74,,NOT in any playbook readout list for this class
 autophagy,Kinase activity,ELISA / immunosorbent,71,74,,NOT in any playbook readout list for this class
 autophagy,Reporter gene expression,Luciferase reporter,67,74,,NOT in any playbook readout list for this class
-autophagy,Kinase activity,Western blot,66,74,,NOT in any playbook readout list for this class
+autophagy,Kinase activity,Western blot,66,74,AUTO2,covered
 autophagy,Ligand binding affinity,SPR / BLI,51,74,G2,covered
 autophagy,Kinase activity,Kinase-Glo luminescence,48,74,,NOT in any playbook readout list for this class
 autophagy,Kinase activity,LanthaScreen,47,74,,NOT in any playbook readout list for this class
 autophagy,Ligand binding affinity,KINOMEscan competition binding,43,74,,NOT in any playbook readout list for this class
 autophagy,Kinase activity,Mobility shift (Caliper / LabChip),43,74,,NOT in any playbook readout list for this class
 autophagy,Ligand binding affinity,TR-FRET / HTRF,39,74,,NOT in any playbook readout list for this class
-autophagy,Ligand binding affinity,Western blot,38,74,,NOT in any playbook readout list for this class
-autophagy,Enzyme activity,Western blot,38,74,,NOT in any playbook readout list for this class
+autophagy,Ligand binding affinity,Western blot,38,74,AUTO2,covered
+autophagy,Enzyme activity,Western blot,38,74,AUTO2,covered
 autophagy,Kinase activity,KINOMEscan competition binding,37,74,,NOT in any playbook readout list for this class
 autophagy,Ligand binding affinity,Thermal shift (DSF),33,74,G1,covered
 autophagy,Ligand binding affinity,Fluorogenic / FRET substrate,33,74,,NOT in any playbook readout list for this class
@@ -122,9 +122,9 @@ autophagy,Enzyme activity,ADP-Glo luminescence,16,74,,NOT in any playbook readou
 autophagy,Histone deacetylase activity,Mass spectrometry,16,74,G5; G7,covered
 autophagy,Histone deacetylase activity,Luminescent HDAC assay,16,74,,NOT in any playbook readout list for this class
 autophagy,Cellular signaling,Luciferase reporter,16,74,,NOT in any playbook readout list for this class
-autophagy,Cellular signaling,Western blot,16,74,,NOT in any playbook readout list for this class
+autophagy,Cellular signaling,Western blot,16,74,AUTO2,covered
 autophagy,Enzyme activity,Absorbance / colorimetric,15,74,,NOT in any playbook readout list for this class
-autophagy,Reporter gene expression,Western blot,15,74,,NOT in any playbook readout list for this class
+autophagy,Reporter gene expression,Western blot,15,74,AUTO2,covered
 autophagy,Histone deacetylase activity,Fluorescence polarization,14,74,,NOT in any playbook readout list for this class
 autophagy,Enzyme activity,Radiometric,14,74,,NOT in any playbook readout list for this class
 autophagy,Ligand binding affinity,Radiometric,14,74,,NOT in any playbook readout list for this class
@@ -134,7 +134,7 @@ autophagy,Kinase activity,Thermal shift (DSF),13,74,G1,covered
 autophagy,Phosphatase activity,Fluorogenic / FRET substrate,13,74,,NOT in any playbook readout list for this class
 autophagy,Histone deacetylase activity,Radiometric,13,74,,NOT in any playbook readout list for this class
 autophagy,Histone deacetylase activity,ELISA / immunosorbent,13,74,,NOT in any playbook readout list for this class
-autophagy,Histone deacetylase activity,High-content imaging,13,74,AUTO1,covered
+autophagy,Histone deacetylase activity,High-content imaging,13,74,AUTO1; AUTO2,covered
 autophagy,Phosphatase activity,Crystallography / cryo-EM,13,74,G4,covered
 autophagy,Enzyme activity,TR-FRET / HTRF,12,74,,NOT in any playbook readout list for this class
 autophagy,Histone deacetylase activity,ADP-Glo luminescence,12,74,,NOT in any playbook readout list for this class
@@ -162,11 +162,11 @@ autophagy,Kinome selectivity panel,Radiometric,7,74,,NOT in any playbook readout
 autophagy,Kinase activity,ITC,7,74,G3,covered
 autophagy,Enzyme activity,Mass spectrometry,7,74,G5; G7,covered
 autophagy,Phosphatase activity,TR-FRET / HTRF,7,74,,NOT in any playbook readout list for this class
-autophagy,Target engagement (cellular),Western blot,7,74,,NOT in any playbook readout list for this class
+autophagy,Target engagement (cellular),Western blot,7,74,AUTO2,covered
 autophagy,Reporter gene expression,Absorbance / colorimetric,7,74,,NOT in any playbook readout list for this class
 autophagy,Cellular signaling,TR-FRET / HTRF,7,74,,NOT in any playbook readout list for this class
 autophagy,Histone deacetylase activity,Gel-based (PAGE / EMSA),7,74,,NOT in any playbook readout list for this class
-autophagy,Protein-DNA binding,Western blot,7,74,,NOT in any playbook readout list for this class
+autophagy,Protein-DNA binding,Western blot,7,74,AUTO2,covered
 autophagy,Deubiquitinase activity,Fluorescence polarization,6,74,,NOT in any playbook readout list for this class
 autophagy,Protease activity,Gel-based (PAGE / EMSA),6,74,,NOT in any playbook readout list for this class
 autophagy,Enzyme activity,KINOMEscan competition binding,6,74,,NOT in any playbook readout list for this class
@@ -180,7 +180,7 @@ autophagy,Reporter gene expression,TR-FRET / HTRF,6,74,,NOT in any playbook read
 autophagy,Cellular signaling,Thermal shift (DSF),6,74,G1,covered
 autophagy,Histone deacetylase activity,Thermal shift (DSF),6,74,G1,covered
 autophagy,Histone deacetylase activity,BRET / NanoBRET,6,74,,NOT in any playbook readout list for this class
-autophagy,Phosphatase activity,Western blot,5,74,,NOT in any playbook readout list for this class
+autophagy,Phosphatase activity,Western blot,5,74,AUTO2,covered
 autophagy,Histone deacetylase activity,CETSA,5,74,,NOT in any playbook readout list for this class
 autophagy,Kinome selectivity panel,Fluorogenic / FRET substrate,5,74,,NOT in any playbook readout list for this class
 autophagy,Target engagement (cellular),Fluorogenic / FRET substrate,5,74,,NOT in any playbook readout list for this class
@@ -189,7 +189,7 @@ autophagy,Kinome selectivity panel,ELISA / immunosorbent,5,74,,NOT in any playbo
 autophagy,Target engagement (cellular),Thermal shift (DSF),5,74,G1,covered
 autophagy,Protease activity,SPR / BLI,5,74,G2,covered
 autophagy,Cell proliferation / viability,Luciferase reporter,5,74,,NOT in any playbook readout list for this class
-autophagy,Ligand binding affinity,High-content imaging,5,74,AUTO1,covered
+autophagy,Ligand binding affinity,High-content imaging,5,74,AUTO1; AUTO2,covered
 autophagy,Cellular signaling,Absorbance / colorimetric,5,74,,NOT in any playbook readout list for this class
 autophagy,Cellular signaling,SPR / BLI,5,74,G2,covered
 autophagy,Phosphatase activity,Luciferase reporter,5,74,,NOT in any playbook readout list for this class
@@ -315,30 +315,30 @@ lyase,Enzyme activity,Mass spectrometry,9,76,G5; G7,covered
 lyase,Enzyme activity,Radioligand binding,6,76,,NOT in any playbook readout list for this class
 lyase,cAMP signaling,Radiometric,5,76,ENZ3; LY1,covered
 lyase,cAMP signaling,ELISA / immunosorbent,5,76,ENZ3,covered
-ppi_domain,Kinase activity,TR-FRET / HTRF,644,489,PPI1,covered
+ppi_domain,Kinase activity,TR-FRET / HTRF,644,489,PPI1; PPI4,covered
 ppi_domain,Receptor radioligand binding,Radioligand binding,643,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Radiometric,542,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Western blot,376,489,,NOT in any playbook readout list for this class
-ppi_domain,Ligand binding affinity,Fluorescence polarization,350,489,PPI1,covered
+ppi_domain,Ligand binding affinity,Fluorescence polarization,350,489,PPI1; PPI4,covered
 ppi_domain,Kinase activity,Mobility shift (Caliper / LabChip),290,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Fluorogenic / FRET substrate,287,489,,NOT in any playbook readout list for this class
 ppi_domain,Receptor radioligand binding,Radiometric,275,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,Radioligand binding,251,489,,NOT in any playbook readout list for this class
-ppi_domain,Ligand binding affinity,SPR / BLI,244,489,G2; PPI3,covered
+ppi_domain,Ligand binding affinity,SPR / BLI,244,489,G2; PPI3; PPI4,covered
 ppi_domain,Calcium mobilization,Fluorescent calcium dye,236,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,ELISA / immunosorbent,230,489,,NOT in any playbook readout list for this class
 ppi_domain,Reporter gene expression,Luciferase reporter,218,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinome selectivity panel,KINOMEscan competition binding,204,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,LanthaScreen,185,489,,NOT in any playbook readout list for this class
-ppi_domain,Ligand binding affinity,TR-FRET / HTRF,173,489,PPI1,covered
+ppi_domain,Ligand binding affinity,TR-FRET / HTRF,173,489,PPI1; PPI4,covered
 ppi_domain,Ligand binding affinity,Western blot,149,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,ADP-Glo luminescence,138,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,ITC,131,489,G3,covered
 ppi_domain,Ligand binding affinity,Radiometric,129,489,,NOT in any playbook readout list for this class
-ppi_domain,Enzyme activity,TR-FRET / HTRF,127,489,PPI1,covered
+ppi_domain,Enzyme activity,TR-FRET / HTRF,127,489,PPI1; PPI4,covered
 ppi_domain,Ion channel activity,Automated patch clamp,127,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone deacetylase activity,Fluorogenic / FRET substrate,116,489,,NOT in any playbook readout list for this class
-ppi_domain,Kinase activity,Fluorescence polarization,115,489,PPI1,covered
+ppi_domain,Kinase activity,Fluorescence polarization,115,489,PPI1; PPI4,covered
 ppi_domain,Ligand binding affinity,Fluorogenic / FRET substrate,110,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,KINOMEscan competition binding,107,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,Fluorogenic / FRET substrate,96,489,,NOT in any playbook readout list for this class
@@ -352,37 +352,37 @@ ppi_domain,Phosphatase activity,Absorbance / colorimetric,67,489,,NOT in any pla
 ppi_domain,Phosphatase activity,Fluorogenic / FRET substrate,65,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,Radioligand binding,64,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,Radiometric,62,489,,NOT in any playbook readout list for this class
-ppi_domain,Protein-protein interaction,Fluorescence polarization,61,489,PPI1,covered
+ppi_domain,Protein-protein interaction,Fluorescence polarization,61,489,PPI1; PPI4,covered
 ppi_domain,Kinase activity,Luciferase reporter,57,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Mass spectrometry,52,489,G5; G7,covered
-ppi_domain,Ubiquitination activity,Fluorescence polarization,52,489,PPI1,covered
-ppi_domain,Kinase activity,AlphaScreen / AlphaLISA,52,489,PPI1,covered
+ppi_domain,Ubiquitination activity,Fluorescence polarization,52,489,PPI1; PPI4,covered
+ppi_domain,Kinase activity,AlphaScreen / AlphaLISA,52,489,PPI1; PPI4,covered
 ppi_domain,Reporter gene expression,Western blot,52,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone methyltransferase activity,Radioligand binding,50,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Radioligand binding,50,489,,NOT in any playbook readout list for this class
 ppi_domain,Ion channel activity,Fluorescent calcium dye,50,489,,NOT in any playbook readout list for this class
-ppi_domain,Ubiquitination activity,TR-FRET / HTRF,49,489,PPI1,covered
+ppi_domain,Ubiquitination activity,TR-FRET / HTRF,49,489,PPI1; PPI4,covered
 ppi_domain,Receptor radioligand binding,Fluorescent calcium dye,49,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-DNA binding,Mobility shift (Caliper / LabChip),48,489,,NOT in any playbook readout list for this class
-ppi_domain,Enzyme activity,Fluorescence polarization,47,489,PPI1,covered
+ppi_domain,Enzyme activity,Fluorescence polarization,47,489,PPI1; PPI4,covered
 ppi_domain,Kinase activity,Kinase-Glo luminescence,45,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,Gel-based (PAGE / EMSA),44,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,Radiometric,43,489,,NOT in any playbook readout list for this class
-ppi_domain,Kinase activity,SPR / BLI,41,489,G2; PPI3,covered
+ppi_domain,Kinase activity,SPR / BLI,41,489,G2; PPI3; PPI4,covered
 ppi_domain,Cellular signaling,Western blot,41,489,,NOT in any playbook readout list for this class
-ppi_domain,Protein-DNA binding,Fluorescence polarization,39,489,PPI1,covered
-ppi_domain,Receptor radioligand binding,TR-FRET / HTRF,37,489,PPI1,covered
+ppi_domain,Protein-DNA binding,Fluorescence polarization,39,489,PPI1; PPI4,covered
+ppi_domain,Receptor radioligand binding,TR-FRET / HTRF,37,489,PPI1; PPI4,covered
 ppi_domain,Cell proliferation / viability,Luciferase reporter,36,489,,NOT in any playbook readout list for this class
-ppi_domain,Histone methyltransferase activity,AlphaScreen / AlphaLISA,36,489,PPI1,covered
+ppi_domain,Histone methyltransferase activity,AlphaScreen / AlphaLISA,36,489,PPI1; PPI4,covered
 ppi_domain,Kinase activity,Absorbance / colorimetric,36,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,Mass spectrometry,35,489,G5; G7,covered
 ppi_domain,Target engagement (cellular),CETSA,35,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,Luciferase reporter,34,489,,NOT in any playbook readout list for this class
 ppi_domain,Cell proliferation / viability,Fluorogenic / FRET substrate,34,489,,NOT in any playbook readout list for this class
-ppi_domain,Ligand binding affinity,AlphaScreen / AlphaLISA,33,489,PPI1,covered
+ppi_domain,Ligand binding affinity,AlphaScreen / AlphaLISA,33,489,PPI1; PPI4,covered
 ppi_domain,Enzyme activity,Mobility shift (Caliper / LabChip),33,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,LanthaScreen,32,489,,NOT in any playbook readout list for this class
-ppi_domain,Apoptosis / DNA damage (cellular),Fluorescence polarization,32,489,PPI1,covered
+ppi_domain,Apoptosis / DNA damage (cellular),Fluorescence polarization,32,489,PPI1; PPI4,covered
 ppi_domain,Apoptosis / DNA damage (cellular),Fluorogenic / FRET substrate,32,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular signaling,Fluorogenic / FRET substrate,32,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,Fluorogenic / FRET substrate,30,489,,NOT in any playbook readout list for this class
@@ -392,18 +392,18 @@ ppi_domain,Ligand binding affinity,CETSA,30,489,,NOT in any playbook readout lis
 ppi_domain,Enzyme activity,Absorbance / colorimetric,29,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,BRET / NanoBRET,28,489,PPI2,covered
 ppi_domain,Kinase activity,Thermal shift (DSF),28,489,G1,covered
-ppi_domain,Cellular signaling,TR-FRET / HTRF,28,489,PPI1,covered
+ppi_domain,Cellular signaling,TR-FRET / HTRF,28,489,PPI1; PPI4,covered
 ppi_domain,Deubiquitinase activity,Fluorogenic / FRET substrate,28,489,,NOT in any playbook readout list for this class
 ppi_domain,Inositol phosphate accumulation,Radioligand binding,28,489,,NOT in any playbook readout list for this class
-ppi_domain,Histone methyltransferase activity,TR-FRET / HTRF,27,489,PPI1,covered
-ppi_domain,Time-dependent / covalent kinetics,TR-FRET / HTRF,27,489,PPI1,covered
-ppi_domain,Kinome selectivity panel,TR-FRET / HTRF,26,489,PPI1,covered
+ppi_domain,Histone methyltransferase activity,TR-FRET / HTRF,27,489,PPI1; PPI4,covered
+ppi_domain,Time-dependent / covalent kinetics,TR-FRET / HTRF,27,489,PPI1; PPI4,covered
+ppi_domain,Kinome selectivity panel,TR-FRET / HTRF,26,489,PPI1; PPI4,covered
 ppi_domain,Ligand binding affinity,Fluorescent calcium dye,26,489,,NOT in any playbook readout list for this class
 ppi_domain,Phosphatase activity,Western blot,26,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-DNA binding,Western blot,26,489,,NOT in any playbook readout list for this class
-ppi_domain,Cellular enzyme activity,TR-FRET / HTRF,25,489,PPI1,covered
-ppi_domain,Protease activity,Fluorescence polarization,25,489,PPI1,covered
-ppi_domain,Protein-protein interaction,TR-FRET / HTRF,25,489,PPI1,covered
+ppi_domain,Cellular enzyme activity,TR-FRET / HTRF,25,489,PPI1; PPI4,covered
+ppi_domain,Protease activity,Fluorescence polarization,25,489,PPI1; PPI4,covered
+ppi_domain,Protein-protein interaction,TR-FRET / HTRF,25,489,PPI1; PPI4,covered
 ppi_domain,Enzyme activity,Mass spectrometry,24,489,G5; G7,covered
 ppi_domain,Kinase activity,High-content imaging,24,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,Automated patch clamp,24,489,,NOT in any playbook readout list for this class
@@ -411,20 +411,20 @@ ppi_domain,Target engagement (cellular),Thermal shift (DSF),24,489,G1,covered
 ppi_domain,Cellular signaling,Luciferase reporter,24,489,,NOT in any playbook readout list for this class
 ppi_domain,cAMP signaling,Radioligand binding,24,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,Absorbance / colorimetric,24,489,,NOT in any playbook readout list for this class
-ppi_domain,Cell proliferation / viability,Fluorescence polarization,23,489,PPI1,covered
+ppi_domain,Cell proliferation / viability,Fluorescence polarization,23,489,PPI1; PPI4,covered
 ppi_domain,Ligand binding affinity,BRET / NanoBRET,21,489,PPI2,covered
 ppi_domain,Ligand binding affinity,Mobility shift (Caliper / LabChip),21,489,,NOT in any playbook readout list for this class
 ppi_domain,Inositol phosphate accumulation,Radiometric,21,489,,NOT in any playbook readout list for this class
 ppi_domain,Reporter gene expression,ELISA / immunosorbent,20,489,,NOT in any playbook readout list for this class
-ppi_domain,Enzyme activity,SPR / BLI,20,489,G2; PPI3,covered
+ppi_domain,Enzyme activity,SPR / BLI,20,489,G2; PPI3; PPI4,covered
 ppi_domain,Kinase activity,ITC,20,489,G3,covered
 ppi_domain,Enzyme activity,Radioligand binding,20,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,Western blot,20,489,,NOT in any playbook readout list for this class
-ppi_domain,Cellular histone modification,AlphaScreen / AlphaLISA,20,489,PPI1,covered
-ppi_domain,Inositol phosphate accumulation,TR-FRET / HTRF,20,489,PPI1,covered
+ppi_domain,Cellular histone modification,AlphaScreen / AlphaLISA,20,489,PPI1; PPI4,covered
+ppi_domain,Inositol phosphate accumulation,TR-FRET / HTRF,20,489,PPI1; PPI4,covered
 ppi_domain,Kinome selectivity panel,Radiometric,19,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,Western blot,19,489,,NOT in any playbook readout list for this class
-ppi_domain,cAMP signaling,TR-FRET / HTRF,19,489,PPI1,covered
+ppi_domain,cAMP signaling,TR-FRET / HTRF,19,489,PPI1; PPI4,covered
 ppi_domain,Kinome selectivity panel,Fluorogenic / FRET substrate,18,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone methyltransferase activity,Western blot,18,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,ADP-Glo luminescence,18,489,,NOT in any playbook readout list for this class
@@ -440,26 +440,26 @@ ppi_domain,Protease activity,Western blot,16,489,,NOT in any playbook readout li
 ppi_domain,Protein-DNA binding,ELISA / immunosorbent,16,489,,NOT in any playbook readout list for this class
 ppi_domain,Time-dependent / covalent kinetics,Fluorogenic / FRET substrate,16,489,,NOT in any playbook readout list for this class
 ppi_domain,ADP-ribosyltransferase activity,ELISA / immunosorbent,16,489,,NOT in any playbook readout list for this class
-ppi_domain,Cell proliferation / viability,TR-FRET / HTRF,15,489,PPI1,covered
+ppi_domain,Cell proliferation / viability,TR-FRET / HTRF,15,489,PPI1; PPI4,covered
 ppi_domain,Histone methyltransferase activity,ITC,15,489,G3,covered
-ppi_domain,Calcium mobilization,TR-FRET / HTRF,15,489,PPI1,covered
-ppi_domain,Reporter gene expression,TR-FRET / HTRF,15,489,PPI1,covered
+ppi_domain,Calcium mobilization,TR-FRET / HTRF,15,489,PPI1; PPI4,covered
+ppi_domain,Reporter gene expression,TR-FRET / HTRF,15,489,PPI1; PPI4,covered
 ppi_domain,Target engagement (cellular),Western blot,15,489,,NOT in any playbook readout list for this class
-ppi_domain,Protein-protein interaction,AlphaScreen / AlphaLISA,15,489,PPI1,covered
-ppi_domain,Protease activity,TR-FRET / HTRF,15,489,PPI1,covered
+ppi_domain,Protein-protein interaction,AlphaScreen / AlphaLISA,15,489,PPI1; PPI4,covered
+ppi_domain,Protease activity,TR-FRET / HTRF,15,489,PPI1; PPI4,covered
 ppi_domain,Ligand binding affinity,High-content imaging,15,489,,NOT in any playbook readout list for this class
 ppi_domain,ATPase activity,Absorbance / colorimetric,15,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-DNA binding,Radiometric,15,489,,NOT in any playbook readout list for this class
-ppi_domain,Covalent adduct formation,TR-FRET / HTRF,15,489,PPI1,covered
+ppi_domain,Covalent adduct formation,TR-FRET / HTRF,15,489,PPI1; PPI4,covered
 ppi_domain,Phosphatase activity,KINOMEscan competition binding,15,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-DNA binding,KINOMEscan competition binding,15,489,,NOT in any playbook readout list for this class
 ppi_domain,Time-dependent / covalent kinetics,Western blot,14,489,,NOT in any playbook readout list for this class
-ppi_domain,Chromatin reader binding,AlphaScreen / AlphaLISA,14,489,PPI1,covered
+ppi_domain,Chromatin reader binding,AlphaScreen / AlphaLISA,14,489,PPI1; PPI4,covered
 ppi_domain,Kinase activity,Fluorescent calcium dye,14,489,,NOT in any playbook readout list for this class
-ppi_domain,Reporter gene expression,Fluorescence polarization,14,489,PPI1,covered
+ppi_domain,Reporter gene expression,Fluorescence polarization,14,489,PPI1; PPI4,covered
 ppi_domain,Protein-DNA binding,Fluorogenic / FRET substrate,14,489,,NOT in any playbook readout list for this class
 ppi_domain,Ubiquitination activity,Western blot,14,489,,NOT in any playbook readout list for this class
-ppi_domain,Reporter gene expression,SPR / BLI,13,489,G2; PPI3,covered
+ppi_domain,Reporter gene expression,SPR / BLI,13,489,G2; PPI3; PPI4,covered
 ppi_domain,Histone methyltransferase activity,Mass spectrometry,13,489,G5; G7,covered
 ppi_domain,Cell proliferation / viability,Mobility shift (Caliper / LabChip),13,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,Thermal shift (DSF),13,489,G1,covered
@@ -471,7 +471,7 @@ ppi_domain,Cell proliferation / viability,Radiometric,12,489,,NOT in any playboo
 ppi_domain,Kinome selectivity panel,BRET / NanoBRET,12,489,PPI2,covered
 ppi_domain,Protein-DNA binding,Luciferase reporter,12,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,Gel-based (PAGE / EMSA),12,489,,NOT in any playbook readout list for this class
-ppi_domain,Covalent adduct formation,Fluorescence polarization,12,489,PPI1,covered
+ppi_domain,Covalent adduct formation,Fluorescence polarization,12,489,PPI1; PPI4,covered
 ppi_domain,Histone methyltransferase activity,Fluorogenic / FRET substrate,11,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,Mobility shift (Caliper / LabChip),11,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,Radiometric,11,489,,NOT in any playbook readout list for this class
@@ -479,25 +479,25 @@ ppi_domain,Enzyme activity,Kinase-Glo luminescence,11,489,,NOT in any playbook r
 ppi_domain,Reporter gene expression,Fluorogenic / FRET substrate,11,489,,NOT in any playbook readout list for this class
 ppi_domain,Protease activity,ELISA / immunosorbent,11,489,,NOT in any playbook readout list for this class
 ppi_domain,Cell proliferation / viability,Absorbance / colorimetric,11,489,,NOT in any playbook readout list for this class
-ppi_domain,Cellular histone modification,TR-FRET / HTRF,11,489,PPI1,covered
+ppi_domain,Cellular histone modification,TR-FRET / HTRF,11,489,PPI1; PPI4,covered
 ppi_domain,ADP-ribosyltransferase activity,Fluorogenic / FRET substrate,11,489,,NOT in any playbook readout list for this class
-ppi_domain,Protein-protein interaction,SPR / BLI,11,489,G2; PPI3,covered
-ppi_domain,Histone methyltransferase activity,Fluorescence polarization,10,489,PPI1,covered
+ppi_domain,Protein-protein interaction,SPR / BLI,11,489,G2; PPI3; PPI4,covered
+ppi_domain,Histone methyltransferase activity,Fluorescence polarization,10,489,PPI1; PPI4,covered
 ppi_domain,Enzyme activity,ITC,10,489,G3,covered
 ppi_domain,Enzyme activity,KINOMEscan competition binding,10,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone methyltransferase activity,ELISA / immunosorbent,10,489,,NOT in any playbook readout list for this class
 ppi_domain,Apoptosis / DNA damage (cellular),Luciferase reporter,10,489,,NOT in any playbook readout list for this class
-ppi_domain,Apoptosis / DNA damage (cellular),TR-FRET / HTRF,10,489,PPI1,covered
-ppi_domain,Cellular signaling,AlphaScreen / AlphaLISA,10,489,PPI1,covered
-ppi_domain,Cellular signaling,Fluorescence polarization,10,489,PPI1,covered
+ppi_domain,Apoptosis / DNA damage (cellular),TR-FRET / HTRF,10,489,PPI1; PPI4,covered
+ppi_domain,Cellular signaling,AlphaScreen / AlphaLISA,10,489,PPI1; PPI4,covered
+ppi_domain,Cellular signaling,Fluorescence polarization,10,489,PPI1; PPI4,covered
 ppi_domain,Ion channel activity,Fluorogenic / FRET substrate,10,489,,NOT in any playbook readout list for this class
-ppi_domain,Phosphatase activity,Fluorescence polarization,10,489,PPI1,covered
+ppi_domain,Phosphatase activity,Fluorescence polarization,10,489,PPI1; PPI4,covered
 ppi_domain,Phosphatase activity,Thermal shift (DSF),10,489,G1,covered
-ppi_domain,Protein-DNA binding,SPR / BLI,10,489,G2; PPI3,covered
+ppi_domain,Protein-DNA binding,SPR / BLI,10,489,G2; PPI3; PPI4,covered
 ppi_domain,siRNA / RNAi screen,Western blot,10,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,Thermal shift (DSF),9,489,G1,covered
-ppi_domain,Enzyme activity,AlphaScreen / AlphaLISA,9,489,PPI1,covered
-ppi_domain,Protein-DNA binding,TR-FRET / HTRF,9,489,PPI1,covered
+ppi_domain,Enzyme activity,AlphaScreen / AlphaLISA,9,489,PPI1; PPI4,covered
+ppi_domain,Protein-DNA binding,TR-FRET / HTRF,9,489,PPI1; PPI4,covered
 ppi_domain,Kinome selectivity panel,Mass spectrometry,9,489,G5; G7,covered
 ppi_domain,Kinome selectivity panel,LanthaScreen,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Cell proliferation / viability,KINOMEscan competition binding,9,489,,NOT in any playbook readout list for this class
@@ -505,14 +505,14 @@ ppi_domain,Histone deacetylase activity,Radiometric,9,489,,NOT in any playbook r
 ppi_domain,Cellular histone modification,ELISA / immunosorbent,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-protein interaction,ELISA / immunosorbent,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Reporter gene expression,Absorbance / colorimetric,9,489,,NOT in any playbook readout list for this class
-ppi_domain,Histone methyltransferase activity,SPR / BLI,9,489,G2; PPI3,covered
+ppi_domain,Histone methyltransferase activity,SPR / BLI,9,489,G2; PPI3; PPI4,covered
 ppi_domain,Time-dependent / covalent kinetics,ELISA / immunosorbent,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,CETSA,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone deacetylase activity,Western blot,9,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone deacetylase activity,Mobility shift (Caliper / LabChip),9,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular histone modification,Mass spectrometry,9,489,G5; G7,covered
 ppi_domain,Deubiquitinase activity,Western blot,9,489,,NOT in any playbook readout list for this class
-ppi_domain,Ubiquitination activity,SPR / BLI,8,489,G2; PPI3,covered
+ppi_domain,Ubiquitination activity,SPR / BLI,8,489,G2; PPI3; PPI4,covered
 ppi_domain,Kinome selectivity panel,ADP-Glo luminescence,8,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,ADP-Glo luminescence,8,489,,NOT in any playbook readout list for this class
 ppi_domain,Enzyme activity,LanthaScreen,8,489,,NOT in any playbook readout list for this class
@@ -527,78 +527,78 @@ ppi_domain,Cellular protein degradation,Western blot,8,489,,NOT in any playbook 
 ppi_domain,Time-dependent / covalent kinetics,Radiometric,8,489,,NOT in any playbook readout list for this class
 ppi_domain,Cell proliferation / viability,Mass spectrometry,8,489,G5; G7,covered
 ppi_domain,Reporter gene expression,High-content imaging,8,489,,NOT in any playbook readout list for this class
-ppi_domain,Cellular histone modification,SPR / BLI,8,489,G2; PPI3,covered
+ppi_domain,Cellular histone modification,SPR / BLI,8,489,G2; PPI3; PPI4,covered
 ppi_domain,Phosphatase activity,ELISA / immunosorbent,8,489,,NOT in any playbook readout list for this class
 ppi_domain,Phosphatase activity,Radiometric,8,489,,NOT in any playbook readout list for this class
-ppi_domain,Covalent adduct formation,SPR / BLI,7,489,G2; PPI3,covered
-ppi_domain,Phosphatase activity,AlphaScreen / AlphaLISA,7,489,PPI1,covered
-ppi_domain,Ubiquitination activity,AlphaScreen / AlphaLISA,7,489,PPI1,covered
-ppi_domain,Deubiquitinase activity,Fluorescence polarization,7,489,PPI1,covered
-ppi_domain,Deubiquitinase activity,TR-FRET / HTRF,7,489,PPI1,covered
+ppi_domain,Covalent adduct formation,SPR / BLI,7,489,G2; PPI3; PPI4,covered
+ppi_domain,Phosphatase activity,AlphaScreen / AlphaLISA,7,489,PPI1; PPI4,covered
+ppi_domain,Ubiquitination activity,AlphaScreen / AlphaLISA,7,489,PPI1; PPI4,covered
+ppi_domain,Deubiquitinase activity,Fluorescence polarization,7,489,PPI1; PPI4,covered
+ppi_domain,Deubiquitinase activity,TR-FRET / HTRF,7,489,PPI1; PPI4,covered
 ppi_domain,Histone methyltransferase activity,Thermal shift (DSF),7,489,G1,covered
 ppi_domain,Receptor radioligand binding,Fluorogenic / FRET substrate,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,Luciferase reporter,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,Fluorogenic / FRET substrate,7,489,,NOT in any playbook readout list for this class
-ppi_domain,Chromatin reader binding,TR-FRET / HTRF,7,489,PPI1,covered
+ppi_domain,Chromatin reader binding,TR-FRET / HTRF,7,489,PPI1; PPI4,covered
 ppi_domain,Reporter gene expression,Radiometric,7,489,,NOT in any playbook readout list for this class
-ppi_domain,Target engagement (cellular),TR-FRET / HTRF,7,489,PPI1,covered
+ppi_domain,Target engagement (cellular),TR-FRET / HTRF,7,489,PPI1; PPI4,covered
 ppi_domain,Cellular signaling,ELISA / immunosorbent,7,489,,NOT in any playbook readout list for this class
-ppi_domain,Histone deacetylase activity,TR-FRET / HTRF,7,489,PPI1,covered
+ppi_domain,Histone deacetylase activity,TR-FRET / HTRF,7,489,PPI1; PPI4,covered
 ppi_domain,Protein-protein interaction,Fluorogenic / FRET substrate,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Ubiquitination activity,Fluorogenic / FRET substrate,7,489,,NOT in any playbook readout list for this class
 ppi_domain,cAMP signaling,ELISA / immunosorbent,7,489,,NOT in any playbook readout list for this class
 ppi_domain,cAMP signaling,Fluorogenic / FRET substrate,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Ubiquitination activity,Thermal shift (DSF),7,489,G1,covered
-ppi_domain,ADP-ribosyltransferase activity,Fluorescence polarization,7,489,PPI1,covered
+ppi_domain,ADP-ribosyltransferase activity,Fluorescence polarization,7,489,PPI1; PPI4,covered
 ppi_domain,ADP-ribosyltransferase activity,Radiometric,7,489,,NOT in any playbook readout list for this class
-ppi_domain,ADP-ribosyltransferase activity,TR-FRET / HTRF,7,489,PPI1,covered
-ppi_domain,Deubiquitinase activity,SPR / BLI,7,489,G2; PPI3,covered
+ppi_domain,ADP-ribosyltransferase activity,TR-FRET / HTRF,7,489,PPI1; PPI4,covered
+ppi_domain,Deubiquitinase activity,SPR / BLI,7,489,G2; PPI3; PPI4,covered
 ppi_domain,Covalent adduct formation,Radiometric,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Cell proliferation / viability,ADP-Glo luminescence,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular signaling,Radiometric,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular histone modification,ITC,7,489,G3,covered
-ppi_domain,Target engagement (cellular),SPR / BLI,7,489,G2; PPI3,covered
+ppi_domain,Target engagement (cellular),SPR / BLI,7,489,G2; PPI3; PPI4,covered
 ppi_domain,Phosphatase activity,ITC,7,489,G3,covered
 ppi_domain,Beta-arrestin recruitment,Radioligand binding,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Beta-arrestin recruitment,Radiometric,7,489,,NOT in any playbook readout list for this class
 ppi_domain,Beta-arrestin recruitment,Enzyme fragment complementation,7,489,,NOT in any playbook readout list for this class
-ppi_domain,ATPase activity,SPR / BLI,7,489,G2; PPI3,covered
+ppi_domain,ATPase activity,SPR / BLI,7,489,G2; PPI3; PPI4,covered
 ppi_domain,Deubiquitinase activity,Gel-based (PAGE / EMSA),7,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular signaling,Fluorescent calcium dye,7,489,,NOT in any playbook readout list for this class
-ppi_domain,Phosphatase activity,SPR / BLI,6,489,G2; PPI3,covered
+ppi_domain,Phosphatase activity,SPR / BLI,6,489,G2; PPI3; PPI4,covered
 ppi_domain,Time-dependent / covalent kinetics,KINOMEscan competition binding,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Calcium mobilization,ELISA / immunosorbent,6,489,,NOT in any playbook readout list for this class
-ppi_domain,Cell proliferation / viability,AlphaScreen / AlphaLISA,6,489,PPI1,covered
+ppi_domain,Cell proliferation / viability,AlphaScreen / AlphaLISA,6,489,PPI1; PPI4,covered
 ppi_domain,Cellular enzyme activity,KINOMEscan competition binding,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,Luciferase reporter,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,Western blot,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Chromatin reader binding,ELISA / immunosorbent,6,489,,NOT in any playbook readout list for this class
-ppi_domain,Reporter gene expression,AlphaScreen / AlphaLISA,6,489,PPI1,covered
+ppi_domain,Reporter gene expression,AlphaScreen / AlphaLISA,6,489,PPI1; PPI4,covered
 ppi_domain,Reporter gene expression,Thermal shift (DSF),6,489,G1,covered
 ppi_domain,Target engagement (cellular),BRET / NanoBRET,6,489,PPI2,covered
-ppi_domain,Histone deacetylase activity,SPR / BLI,6,489,G2; PPI3,covered
-ppi_domain,Cellular histone modification,Fluorescence polarization,6,489,PPI1,covered
+ppi_domain,Histone deacetylase activity,SPR / BLI,6,489,G2; PPI3; PPI4,covered
+ppi_domain,Cellular histone modification,Fluorescence polarization,6,489,PPI1; PPI4,covered
 ppi_domain,Protein-DNA binding,Absorbance / colorimetric,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Ubiquitination activity,ITC,6,489,G3,covered
-ppi_domain,Histone demethylase activity,AlphaScreen / AlphaLISA,6,489,PPI1,covered
+ppi_domain,Histone demethylase activity,AlphaScreen / AlphaLISA,6,489,PPI1; PPI4,covered
 ppi_domain,Protease activity,Gel-based (PAGE / EMSA),6,489,,NOT in any playbook readout list for this class
-ppi_domain,Cellular signaling,SPR / BLI,6,489,G2; PPI3,covered
+ppi_domain,Cellular signaling,SPR / BLI,6,489,G2; PPI3; PPI4,covered
 ppi_domain,Cellular signaling,Thermal shift (DSF),6,489,G1,covered
 ppi_domain,Time-dependent / covalent kinetics,Mobility shift (Caliper / LabChip),6,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-protein interaction,Thermal shift (DSF),6,489,G1,covered
 ppi_domain,Cellular histone modification,Western blot,6,489,,NOT in any playbook readout list for this class
-ppi_domain,Chromatin reader binding,SPR / BLI,6,489,G2; PPI3,covered
+ppi_domain,Chromatin reader binding,SPR / BLI,6,489,G2; PPI3; PPI4,covered
 ppi_domain,Target engagement (cellular),ITC,6,489,G3,covered
 ppi_domain,ADP-ribosyltransferase activity,Mass spectrometry,6,489,G5; G7,covered
 ppi_domain,Covalent adduct formation,LanthaScreen,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,ITC,6,489,G3,covered
-ppi_domain,Time-dependent / covalent kinetics,Fluorescence polarization,6,489,PPI1,covered
-ppi_domain,Time-dependent / covalent kinetics,SPR / BLI,6,489,G2; PPI3,covered
+ppi_domain,Time-dependent / covalent kinetics,Fluorescence polarization,6,489,PPI1; PPI4,covered
+ppi_domain,Time-dependent / covalent kinetics,SPR / BLI,6,489,G2; PPI3; PPI4,covered
 ppi_domain,G-protein activation (GTPgammaS),Radioligand binding,6,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Automated patch clamp,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Ligand binding affinity,Automated patch clamp,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Kinase activity,Transcreener,5,489,,NOT in any playbook readout list for this class
-ppi_domain,Bromodomain binding,AlphaScreen / AlphaLISA,5,489,PPI1,covered
+ppi_domain,Bromodomain binding,AlphaScreen / AlphaLISA,5,489,PPI1; PPI4,covered
 ppi_domain,Calcium mobilization,BRET / NanoBRET,5,489,PPI2,covered
 ppi_domain,Calcium mobilization,Western blot,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Cellular enzyme activity,LanthaScreen,5,489,,NOT in any playbook readout list for this class
@@ -613,64 +613,64 @@ ppi_domain,Receptor radioligand binding,Luciferase reporter,5,489,,NOT in any pl
 ppi_domain,Time-dependent / covalent kinetics,Thermal shift (DSF),5,489,G1,covered
 ppi_domain,Enzyme activity,Gel-based (PAGE / EMSA),5,489,,NOT in any playbook readout list for this class
 ppi_domain,Histone methyltransferase activity,High-content imaging,5,489,,NOT in any playbook readout list for this class
-ppi_domain,ADP-ribosyltransferase activity,AlphaScreen / AlphaLISA,5,489,PPI1,covered
+ppi_domain,ADP-ribosyltransferase activity,AlphaScreen / AlphaLISA,5,489,PPI1; PPI4,covered
 ppi_domain,ADP-ribosyltransferase activity,Radioligand binding,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein-protein interaction,Gel-based (PAGE / EMSA),5,489,,NOT in any playbook readout list for this class
 ppi_domain,Phosphatase activity,Luciferase reporter,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Phosphatase activity,Mobility shift (Caliper / LabChip),5,489,,NOT in any playbook readout list for this class
 ppi_domain,Covalent adduct formation,Mobility shift (Caliper / LabChip),5,489,,NOT in any playbook readout list for this class
 ppi_domain,Chromatin reader binding,Mass spectrometry,5,489,G5; G7,covered
-ppi_domain,Receptor radioligand binding,SPR / BLI,5,489,G2; PPI3,covered
+ppi_domain,Receptor radioligand binding,SPR / BLI,5,489,G2; PPI3; PPI4,covered
 ppi_domain,Covalent adduct formation,ELISA / immunosorbent,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Beta-arrestin recruitment,Fluorescent calcium dye,5,489,,NOT in any playbook readout list for this class
-ppi_domain,ATPase activity,Fluorescence polarization,5,489,PPI1,covered
+ppi_domain,ATPase activity,Fluorescence polarization,5,489,PPI1; PPI4,covered
 ppi_domain,ATPase activity,ELISA / immunosorbent,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Time-dependent / covalent kinetics,Gel-based (PAGE / EMSA),5,489,,NOT in any playbook readout list for this class
 ppi_domain,cAMP signaling,Fluorescent calcium dye,5,489,,NOT in any playbook readout list for this class
 ppi_domain,G-protein activation (GTPgammaS),Radiometric,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Inositol phosphate accumulation,Fluorescent calcium dye,5,489,,NOT in any playbook readout list for this class
 ppi_domain,Protein aggregation,Fluorescent calcium dye,5,489,,NOT in any playbook readout list for this class
-small_gtpase,Nucleotide exchange,Fluorescent nucleotide (BODIPY / mant),44,73,GTP1,covered
-small_gtpase,Nucleotide exchange,TR-FRET / HTRF,41,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Nucleotide exchange,Fluorescent nucleotide (BODIPY / mant),44,73,GTP1; GTP7,covered
+small_gtpase,Nucleotide exchange,TR-FRET / HTRF,41,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Kinase activity,Western blot,30,73,GTP4,covered
 small_gtpase,Ligand binding affinity,SPR / BLI,29,73,G2; GTP2; GTP3,covered
-small_gtpase,Ligand binding affinity,Mass spectrometry,25,73,G5; G7; GTP3,covered
+small_gtpase,Ligand binding affinity,Mass spectrometry,25,73,G5; G7; GTP3; GTP7,covered
 small_gtpase,Cellular signaling,Western blot,25,73,GTP4,covered
 small_gtpase,Ligand binding affinity,Western blot,23,73,GTP4,covered
-small_gtpase,Kinase activity,Fluorescent nucleotide (BODIPY / mant),20,73,GTP1,covered
-small_gtpase,Cellular signaling,TR-FRET / HTRF,18,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Kinase activity,Fluorescent nucleotide (BODIPY / mant),20,73,GTP1; GTP7,covered
+small_gtpase,Cellular signaling,TR-FRET / HTRF,18,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Nucleotide exchange,Fluorogenic / FRET substrate,18,73,,NOT in any playbook readout list for this class
-small_gtpase,Ligand binding affinity,TR-FRET / HTRF,17,73,GTP1; GTP2; GTP4,covered
-small_gtpase,Nucleotide exchange,AlphaScreen / AlphaLISA,17,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Ligand binding affinity,TR-FRET / HTRF,17,73,GTP1; GTP2; GTP4; GTP7,covered
+small_gtpase,Nucleotide exchange,AlphaScreen / AlphaLISA,17,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Nucleotide exchange,Western blot,16,73,GTP4,covered
-small_gtpase,Protein-protein interaction,TR-FRET / HTRF,16,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Protein-protein interaction,TR-FRET / HTRF,16,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Ligand binding affinity,Fluorescence polarization,15,73,,NOT in any playbook readout list for this class
-small_gtpase,Kinase activity,TR-FRET / HTRF,14,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Kinase activity,TR-FRET / HTRF,14,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Ligand binding affinity,Fluorogenic / FRET substrate,13,73,,NOT in any playbook readout list for this class
 small_gtpase,Reporter gene expression,Luciferase reporter,13,73,,NOT in any playbook readout list for this class
-small_gtpase,cAMP signaling,Fluorescent nucleotide (BODIPY / mant),12,73,GTP1,covered
-small_gtpase,Ligand binding affinity,Fluorescent nucleotide (BODIPY / mant),12,73,GTP1,covered
-small_gtpase,Protein-protein interaction,AlphaScreen / AlphaLISA,12,73,GTP1; GTP2; GTP4,covered
+small_gtpase,cAMP signaling,Fluorescent nucleotide (BODIPY / mant),12,73,GTP1; GTP7,covered
+small_gtpase,Ligand binding affinity,Fluorescent nucleotide (BODIPY / mant),12,73,GTP1; GTP7,covered
+small_gtpase,Protein-protein interaction,AlphaScreen / AlphaLISA,12,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Ligand binding affinity,ITC,11,73,G3; GTP3,covered
 small_gtpase,Nucleotide exchange,SPR / BLI,11,73,G2; GTP2; GTP3,covered
-small_gtpase,Covalent adduct formation,Mass spectrometry,10,73,G5; G7; GTP3,covered
-small_gtpase,Nucleotide exchange,Mass spectrometry,10,73,G5; G7; GTP3,covered
-small_gtpase,Cellular signaling,Mass spectrometry,9,73,G5; G7; GTP3,covered
+small_gtpase,Covalent adduct formation,Mass spectrometry,10,73,G5; G7; GTP3; GTP7,covered
+small_gtpase,Nucleotide exchange,Mass spectrometry,10,73,G5; G7; GTP3; GTP7,covered
+small_gtpase,Cellular signaling,Mass spectrometry,9,73,G5; G7; GTP3; GTP7,covered
 small_gtpase,Nucleotide exchange,Fluorescence polarization,9,73,,NOT in any playbook readout list for this class
-small_gtpase,Kinase activity,Mass spectrometry,9,73,G5; G7; GTP3,covered
+small_gtpase,Kinase activity,Mass spectrometry,9,73,G5; G7; GTP3; GTP7,covered
 small_gtpase,Protein-protein interaction,Fluorogenic / FRET substrate,8,73,,NOT in any playbook readout list for this class
 small_gtpase,Cellular signaling,Fluorogenic / FRET substrate,7,73,,NOT in any playbook readout list for this class
 small_gtpase,Kinase activity,Fluorogenic / FRET substrate,7,73,,NOT in any playbook readout list for this class
-small_gtpase,Cellular signaling,AlphaScreen / AlphaLISA,7,73,GTP1; GTP2; GTP4,covered
-small_gtpase,Kinase activity,AlphaScreen / AlphaLISA,7,73,GTP1; GTP2; GTP4,covered
+small_gtpase,Cellular signaling,AlphaScreen / AlphaLISA,7,73,GTP1; GTP2; GTP4; GTP7,covered
+small_gtpase,Kinase activity,AlphaScreen / AlphaLISA,7,73,GTP1; GTP2; GTP4; GTP7,covered
 small_gtpase,Cellular signaling,ITC,6,73,G3; GTP3,covered
-small_gtpase,Cellular signaling,Fluorescent nucleotide (BODIPY / mant),6,73,GTP1,covered
+small_gtpase,Cellular signaling,Fluorescent nucleotide (BODIPY / mant),6,73,GTP1; GTP7,covered
 small_gtpase,Covalent adduct formation,Western blot,6,73,GTP4,covered
 small_gtpase,Cellular signaling,SPR / BLI,6,73,G2; GTP2; GTP3,covered
 small_gtpase,Kinase activity,Fluorescence polarization,6,73,,NOT in any playbook readout list for this class
-small_gtpase,Ligand binding affinity,AlphaScreen / AlphaLISA,6,73,GTP1; GTP2; GTP4,covered
-small_gtpase,Protein-protein interaction,Mass spectrometry,6,73,G5; G7; GTP3,covered
-small_gtpase,Time-dependent / covalent kinetics,Mass spectrometry,6,73,G5; G7; GTP3,covered
+small_gtpase,Ligand binding affinity,AlphaScreen / AlphaLISA,6,73,GTP1; GTP2; GTP4; GTP7,covered
+small_gtpase,Protein-protein interaction,Mass spectrometry,6,73,G5; G7; GTP3; GTP7,covered
+small_gtpase,Time-dependent / covalent kinetics,Mass spectrometry,6,73,G5; G7; GTP3; GTP7,covered
 small_gtpase,Kinase activity,Radiometric,5,73,,NOT in any playbook readout list for this class
 small_gtpase,Cell proliferation / viability,Western blot,5,73,GTP4,covered
 small_gtpase,Covalent adduct formation,Radiometric,5,73,,NOT in any playbook readout list for this class
@@ -753,42 +753,42 @@ protein_phosphatase,Cell proliferation / viability,ADP-Glo luminescence,5,100,,N
 protein_phosphatase,Enzyme activity,Fluorescence polarization,5,100,,NOT in any playbook readout list for this class
 protein_phosphatase,Ligand binding affinity,CETSA,5,100,,NOT in any playbook readout list for this class
 protein_phosphatase,Phosphatase activity,CETSA,5,100,,NOT in any playbook readout list for this class
-dub,Deubiquitinase activity,Fluorogenic / FRET substrate,83,65,U2,covered
-dub,Deubiquitinase activity,Fluorescence polarization,34,65,U2,covered
-dub,Ligand binding affinity,Fluorogenic / FRET substrate,17,65,U2,covered
+dub,Deubiquitinase activity,Fluorogenic / FRET substrate,83,65,U2; U8,covered
+dub,Deubiquitinase activity,Fluorescence polarization,34,65,U2; U8,covered
+dub,Ligand binding affinity,Fluorogenic / FRET substrate,17,65,U2; U8,covered
 dub,Deubiquitinase activity,Gel-based (PAGE / EMSA),16,65,,NOT in any playbook readout list for this class
 dub,Deubiquitinase activity,Western blot,16,65,,NOT in any playbook readout list for this class
 dub,Ligand binding affinity,Western blot,15,65,,NOT in any playbook readout list for this class
 dub,Ligand binding affinity,SPR / BLI,11,65,G2,covered
-dub,Protease activity,Fluorogenic / FRET substrate,10,65,U2,covered
+dub,Protease activity,Fluorogenic / FRET substrate,10,65,U2; U8,covered
 dub,Deubiquitinase activity,SPR / BLI,10,65,G2,covered
-dub,Deubiquitinase activity,TR-FRET / HTRF,8,65,U2,covered
-dub,Deubiquitinase activity,Mass spectrometry,7,65,G5; G7,covered
+dub,Deubiquitinase activity,TR-FRET / HTRF,8,65,U2; U8,covered
+dub,Deubiquitinase activity,Mass spectrometry,7,65,G5; G7; U8,covered
 dub,Ligand binding affinity,Gel-based (PAGE / EMSA),7,65,,NOT in any playbook readout list for this class
-dub,Enzyme activity,Fluorogenic / FRET substrate,6,65,U2,covered
-dub,Ligand binding affinity,TR-FRET / HTRF,6,65,U2,covered
+dub,Enzyme activity,Fluorogenic / FRET substrate,6,65,U2; U8,covered
+dub,Ligand binding affinity,TR-FRET / HTRF,6,65,U2; U8,covered
 dub,Ligand binding affinity,Thermal shift (DSF),6,65,G1,covered
-dub,Ligand binding affinity,Mass spectrometry,6,65,G5; G7,covered
-dub,Phosphatase activity,Fluorogenic / FRET substrate,5,65,U2,covered
+dub,Ligand binding affinity,Mass spectrometry,6,65,G5; G7; U8,covered
+dub,Phosphatase activity,Fluorogenic / FRET substrate,5,65,U2; U8,covered
 dub,Deubiquitinase activity,Thermal shift (DSF),5,65,G1,covered
-chromatin_reader,Chromatin reader binding,AlphaScreen / AlphaLISA,50,74,E12,covered
-chromatin_reader,Histone demethylase activity,TR-FRET / HTRF,50,74,E12,covered
-chromatin_reader,Ligand binding affinity,ITC,48,74,E12; G3,covered
-chromatin_reader,Ligand binding affinity,AlphaScreen / AlphaLISA,46,74,E12,covered
-chromatin_reader,Chromatin reader binding,ITC,39,74,E12; G3,covered
+chromatin_reader,Chromatin reader binding,AlphaScreen / AlphaLISA,50,74,E12; E15,covered
+chromatin_reader,Histone demethylase activity,TR-FRET / HTRF,50,74,E12; E15,covered
+chromatin_reader,Ligand binding affinity,ITC,48,74,E12; E15; G3,covered
+chromatin_reader,Ligand binding affinity,AlphaScreen / AlphaLISA,46,74,E12; E15,covered
+chromatin_reader,Chromatin reader binding,ITC,39,74,E12; E15; G3,covered
 chromatin_reader,Ligand binding affinity,Thermal shift (DSF),34,74,E5; G1,covered
 chromatin_reader,Ligand binding affinity,SPR / BLI,33,74,G2,covered
-chromatin_reader,Chromatin reader binding,TR-FRET / HTRF,30,74,E12,covered
-chromatin_reader,Histone demethylase activity,AlphaScreen / AlphaLISA,27,74,E12,covered
+chromatin_reader,Chromatin reader binding,TR-FRET / HTRF,30,74,E12; E15,covered
+chromatin_reader,Histone demethylase activity,AlphaScreen / AlphaLISA,27,74,E12; E15,covered
 chromatin_reader,Chromatin reader binding,SPR / BLI,25,74,G2,covered
 chromatin_reader,Histone methyltransferase activity,Radiometric,24,74,,NOT in any playbook readout list for this class
 chromatin_reader,Enzyme activity,Radiometric,23,74,,NOT in any playbook readout list for this class
-chromatin_reader,Ligand binding affinity,TR-FRET / HTRF,22,74,E12,covered
+chromatin_reader,Ligand binding affinity,TR-FRET / HTRF,22,74,E12; E15,covered
 chromatin_reader,Chromatin reader binding,Radiometric,20,74,,NOT in any playbook readout list for this class
 chromatin_reader,Chromatin reader binding,Thermal shift (DSF),19,74,E5; G1,covered
-chromatin_reader,Histone methyltransferase activity,AlphaScreen / AlphaLISA,18,74,E12,covered
-chromatin_reader,Chromatin reader binding,Fluorescence polarization,17,74,E12,covered
-chromatin_reader,Ligand binding affinity,Fluorescence polarization,17,74,E12,covered
+chromatin_reader,Histone methyltransferase activity,AlphaScreen / AlphaLISA,18,74,E12; E15,covered
+chromatin_reader,Chromatin reader binding,Fluorescence polarization,17,74,E12; E15,covered
+chromatin_reader,Ligand binding affinity,Fluorescence polarization,17,74,E12; E15,covered
 chromatin_reader,DNA / RNA methyltransferase activity,Radiometric,16,74,,NOT in any playbook readout list for this class
 chromatin_reader,Enzyme activity,Radioligand binding,15,74,,NOT in any playbook readout list for this class
 chromatin_reader,Ligand binding affinity,BRET / NanoBRET,14,74,E5,covered
@@ -798,16 +798,16 @@ chromatin_reader,Chromatin reader binding,Radioligand binding,13,74,,NOT in any 
 chromatin_reader,Reporter gene expression,Luciferase reporter,12,74,,NOT in any playbook readout list for this class
 chromatin_reader,Histone methyltransferase activity,Radioligand binding,11,74,,NOT in any playbook readout list for this class
 chromatin_reader,Ligand binding affinity,Western blot,11,74,,NOT in any playbook readout list for this class
-chromatin_reader,Cellular histone modification,AlphaScreen / AlphaLISA,10,74,E12,covered
+chromatin_reader,Cellular histone modification,AlphaScreen / AlphaLISA,10,74,E12; E15,covered
 chromatin_reader,Ligand binding affinity,Radiometric,10,74,,NOT in any playbook readout list for this class
-chromatin_reader,Cellular histone modification,Fluorescence polarization,9,74,E12,covered
-chromatin_reader,Enzyme activity,AlphaScreen / AlphaLISA,9,74,E12,covered
+chromatin_reader,Cellular histone modification,Fluorescence polarization,9,74,E12; E15,covered
+chromatin_reader,Enzyme activity,AlphaScreen / AlphaLISA,9,74,E12; E15,covered
 chromatin_reader,Histone acetyltransferase activity,Radiometric,9,74,,NOT in any playbook readout list for this class
 chromatin_reader,Target engagement (cellular),CETSA,9,74,E5,covered
-chromatin_reader,Histone methyltransferase activity,TR-FRET / HTRF,9,74,E12,covered
+chromatin_reader,Histone methyltransferase activity,TR-FRET / HTRF,9,74,E12; E15,covered
 chromatin_reader,Histone methyltransferase activity,Western blot,9,74,,NOT in any playbook readout list for this class
-chromatin_reader,Histone acetyltransferase activity,AlphaScreen / AlphaLISA,8,74,E12,covered
-chromatin_reader,Histone methyltransferase activity,ITC,8,74,E12; G3,covered
+chromatin_reader,Histone acetyltransferase activity,AlphaScreen / AlphaLISA,8,74,E12; E15,covered
+chromatin_reader,Histone methyltransferase activity,ITC,8,74,E12; E15; G3,covered
 chromatin_reader,Histone demethylase activity,Mass spectrometry,8,74,G5; G7,covered
 chromatin_reader,Chromatin reader binding,Western blot,8,74,,NOT in any playbook readout list for this class
 chromatin_reader,Ligand binding affinity,High-content imaging,7,74,,NOT in any playbook readout list for this class
@@ -818,19 +818,19 @@ chromatin_reader,Histone demethylase activity,High-content imaging,7,74,,NOT in 
 chromatin_reader,Reporter gene expression,Absorbance / colorimetric,7,74,,NOT in any playbook readout list for this class
 chromatin_reader,Chromatin reader binding,Fluorogenic / FRET substrate,6,74,,NOT in any playbook readout list for this class
 chromatin_reader,Chromatin reader binding,High-content imaging,6,74,,NOT in any playbook readout list for this class
-chromatin_reader,Enzyme activity,ITC,6,74,E12; G3,covered
+chromatin_reader,Enzyme activity,ITC,6,74,E12; E15; G3,covered
 chromatin_reader,Enzyme activity,Thermal shift (DSF),6,74,E5; G1,covered
 chromatin_reader,Ligand binding affinity,Fluorogenic / FRET substrate,5,74,,NOT in any playbook readout list for this class
 chromatin_reader,Ligand binding affinity,Radioligand binding,5,74,,NOT in any playbook readout list for this class
 chromatin_reader,DNA / RNA methyltransferase activity,SPR / BLI,5,74,G2,covered
 chromatin_reader,Chromatin reader binding,CETSA,5,74,E5,covered
-chromatin_reader,Target engagement (cellular),ITC,5,74,E12; G3,covered
+chromatin_reader,Target engagement (cellular),ITC,5,74,E12; E15; G3,covered
 chromatin_reader,Bromodomain binding,Thermal shift (DSF),5,74,E5; G1,covered
-chromatin_reader,Enzyme activity,TR-FRET / HTRF,5,74,E12,covered
-chromatin_reader,Target engagement (cellular),AlphaScreen / AlphaLISA,5,74,E12,covered
+chromatin_reader,Enzyme activity,TR-FRET / HTRF,5,74,E12; E15,covered
+chromatin_reader,Target engagement (cellular),AlphaScreen / AlphaLISA,5,74,E12; E15,covered
 chromatin_reader,Ligand binding affinity,Mass spectrometry,5,74,G5; G7,covered
 chromatin_reader,Target engagement (cellular),SPR / BLI,5,74,G2,covered
-chromatin_reader,Protein-protein interaction,AlphaScreen / AlphaLISA,5,74,E12,covered
+chromatin_reader,Protein-protein interaction,AlphaScreen / AlphaLISA,5,74,E12; E15,covered
 atpase,Ligand binding affinity,Fluorescence polarization,47,80,ATP3,covered
 atpase,Ligand binding affinity,SPR / BLI,43,80,ATP3; G2,covered
 atpase,Reporter gene expression,Luciferase reporter,43,80,,NOT in any playbook readout list for this class
@@ -892,46 +892,46 @@ atpase,Cellular protein degradation,ELISA / immunosorbent,5,80,ATP2,covered
 atpase,Target engagement (cellular),ELISA / immunosorbent,5,80,ATP2,covered
 atpase,Target engagement (cellular),Western blot,5,80,ATP2,covered
 atpase,Cellular enzyme activity,TR-FRET / HTRF,5,80,ATP2,covered
-epigenetic_demethylase,Histone demethylase activity,TR-FRET / HTRF,175,26,E2,covered
-epigenetic_demethylase,Histone demethylase activity,AlphaScreen / AlphaLISA,75,26,E2; E6,covered
+epigenetic_demethylase,Histone demethylase activity,TR-FRET / HTRF,175,26,E14; E2,covered
+epigenetic_demethylase,Histone demethylase activity,AlphaScreen / AlphaLISA,75,26,E14; E2; E6,covered
 epigenetic_demethylase,Histone demethylase activity,Western blot,55,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Histone demethylase activity,Fluorogenic / FRET substrate,38,26,,NOT in any playbook readout list for this class
-epigenetic_demethylase,Histone demethylase activity,Mass spectrometry,35,26,E2; E6; G5; G7,covered
-epigenetic_demethylase,Cellular histone modification,AlphaScreen / AlphaLISA,20,26,E2; E6,covered
+epigenetic_demethylase,Histone demethylase activity,Mass spectrometry,35,26,E14; E2; E6; G5; G7,covered
+epigenetic_demethylase,Cellular histone modification,AlphaScreen / AlphaLISA,20,26,E14; E2; E6,covered
 epigenetic_demethylase,Histone demethylase activity,CETSA,18,26,E5,covered
 epigenetic_demethylase,Target engagement (cellular),CETSA,18,26,E5,covered
-epigenetic_demethylase,Cellular histone modification,TR-FRET / HTRF,17,26,E2,covered
+epigenetic_demethylase,Cellular histone modification,TR-FRET / HTRF,17,26,E14; E2,covered
 epigenetic_demethylase,Histone demethylase activity,Thermal shift (DSF),16,26,E5; G1,covered
 epigenetic_demethylase,Histone demethylase activity,High-content imaging,15,26,E6,covered
 epigenetic_demethylase,Ligand binding affinity,Western blot,15,26,,NOT in any playbook readout list for this class
-epigenetic_demethylase,Enzyme activity,Mass spectrometry,14,26,E2; E6; G5; G7,covered
+epigenetic_demethylase,Enzyme activity,Mass spectrometry,14,26,E14; E2; E6; G5; G7,covered
 epigenetic_demethylase,Ligand binding affinity,Fluorogenic / FRET substrate,14,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Enzyme activity,Western blot,13,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Ligand binding affinity,Thermal shift (DSF),13,26,E5; G1,covered
-epigenetic_demethylase,Enzyme activity,AlphaScreen / AlphaLISA,12,26,E2; E6,covered
-epigenetic_demethylase,Chromatin reader binding,AlphaScreen / AlphaLISA,12,26,E2; E6,covered
+epigenetic_demethylase,Enzyme activity,AlphaScreen / AlphaLISA,12,26,E14; E2; E6,covered
+epigenetic_demethylase,Chromatin reader binding,AlphaScreen / AlphaLISA,12,26,E14; E2; E6,covered
 epigenetic_demethylase,Ligand binding affinity,CETSA,12,26,E5,covered
 epigenetic_demethylase,Histone demethylase activity,Absorbance / colorimetric,11,26,,NOT in any playbook readout list for this class
-epigenetic_demethylase,Enzyme activity,TR-FRET / HTRF,11,26,E2,covered
+epigenetic_demethylase,Enzyme activity,TR-FRET / HTRF,11,26,E14; E2,covered
 epigenetic_demethylase,Histone demethylase activity,SPR / BLI,10,26,G2,covered
-epigenetic_demethylase,Ligand binding affinity,AlphaScreen / AlphaLISA,9,26,E2; E6,covered
+epigenetic_demethylase,Ligand binding affinity,AlphaScreen / AlphaLISA,9,26,E14; E2; E6,covered
 epigenetic_demethylase,Target engagement (cellular),Thermal shift (DSF),9,26,E5; G1,covered
-epigenetic_demethylase,Chromatin reader binding,Mass spectrometry,8,26,E2; E6; G5; G7,covered
-epigenetic_demethylase,Ligand binding affinity,Mass spectrometry,8,26,E2; E6; G5; G7,covered
+epigenetic_demethylase,Chromatin reader binding,Mass spectrometry,8,26,E14; E2; E6; G5; G7,covered
+epigenetic_demethylase,Ligand binding affinity,Mass spectrometry,8,26,E14; E2; E6; G5; G7,covered
 epigenetic_demethylase,Histone demethylase activity,ELISA / immunosorbent,8,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Cellular histone modification,Western blot,8,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Target engagement (cellular),Western blot,8,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Ligand binding affinity,SPR / BLI,8,26,G2,covered
-epigenetic_demethylase,Cellular histone modification,Mass spectrometry,7,26,E2; E6; G5; G7,covered
-epigenetic_demethylase,Chromatin reader binding,TR-FRET / HTRF,7,26,E2,covered
+epigenetic_demethylase,Cellular histone modification,Mass spectrometry,7,26,E14; E2; E6; G5; G7,covered
+epigenetic_demethylase,Chromatin reader binding,TR-FRET / HTRF,7,26,E14; E2,covered
 epigenetic_demethylase,Enzyme activity,Thermal shift (DSF),7,26,E5; G1,covered
 epigenetic_demethylase,Enzyme activity,Fluorogenic / FRET substrate,6,26,,NOT in any playbook readout list for this class
-epigenetic_demethylase,Ligand binding affinity,TR-FRET / HTRF,6,26,E2,covered
+epigenetic_demethylase,Ligand binding affinity,TR-FRET / HTRF,6,26,E14; E2,covered
 epigenetic_demethylase,Time-dependent / covalent kinetics,Western blot,6,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Ligand binding affinity,High-content imaging,5,26,E6,covered
 epigenetic_demethylase,Cellular histone modification,Fluorogenic / FRET substrate,5,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Cellular histone modification,High-content imaging,5,26,E6,covered
-epigenetic_demethylase,Covalent adduct formation,Mass spectrometry,5,26,E2; E6; G5; G7,covered
+epigenetic_demethylase,Covalent adduct formation,Mass spectrometry,5,26,E14; E2; E6; G5; G7,covered
 epigenetic_demethylase,Covalent adduct formation,Western blot,5,26,,NOT in any playbook readout list for this class
 epigenetic_demethylase,Histone demethylase activity,ITC,5,26,G3,covered
 epigenetic_demethylase,Ligand binding affinity,ITC,5,26,G3,covered
@@ -1525,9 +1525,9 @@ protease,Cytochrome P450 activity,Radioligand binding,5,301,,NOT in any playbook
 protease,Apoptosis / DNA damage (cellular),Mass spectrometry,5,301,G5; G7; P2,covered
 protease,Cellular signaling,Luciferase reporter,5,301,,NOT in any playbook readout list for this class
 protease,Target engagement (cellular),Gel-based (PAGE / EMSA),5,301,P2,covered
-receptor_ectodomain,Kinase activity,TR-FRET / HTRF,709,256,R1; R3,covered
+receptor_ectodomain,Kinase activity,TR-FRET / HTRF,709,256,R1; R3; R5,covered
 receptor_ectodomain,Kinase activity,Radiometric,574,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Kinase activity,ELISA / immunosorbent,537,256,R1,covered
+receptor_ectodomain,Kinase activity,ELISA / immunosorbent,537,256,R1; R5,covered
 receptor_ectodomain,Kinase activity,Western blot,474,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Fluorogenic / FRET substrate,320,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Mobility shift (Caliper / LabChip),284,256,,NOT in any playbook readout list for this class
@@ -1536,17 +1536,17 @@ receptor_ectodomain,Reporter gene expression,Luciferase reporter,210,256,,NOT in
 receptor_ectodomain,Kinase activity,ADP-Glo luminescence,186,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cellular signaling,Western blot,171,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,KINOMEscan competition binding,144,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Ligand binding affinity,SPR / BLI,128,256,G2; R1; R2; R3,covered
+receptor_ectodomain,Ligand binding affinity,SPR / BLI,128,256,G2; R1; R2; R3; R5,covered
 receptor_ectodomain,Kinase activity,LanthaScreen,111,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,KINOMEscan competition binding,109,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Absorbance / colorimetric,102,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,Western blot,96,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Kinase-Glo luminescence,96,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Ligand binding affinity,ELISA / immunosorbent,88,256,R1,covered
-receptor_ectodomain,Ligand binding affinity,TR-FRET / HTRF,87,256,R1; R3,covered
+receptor_ectodomain,Ligand binding affinity,ELISA / immunosorbent,88,256,R1; R5,covered
+receptor_ectodomain,Ligand binding affinity,TR-FRET / HTRF,87,256,R1; R3; R5,covered
 receptor_ectodomain,Ligand binding affinity,Fluorogenic / FRET substrate,69,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Cellular signaling,ELISA / immunosorbent,65,256,R1,covered
-receptor_ectodomain,Kinase activity,AlphaScreen / AlphaLISA,59,256,R1,covered
+receptor_ectodomain,Cellular signaling,ELISA / immunosorbent,65,256,R1; R5,covered
+receptor_ectodomain,Kinase activity,AlphaScreen / AlphaLISA,59,256,R1; R5,covered
 receptor_ectodomain,Protease activity,Fluorogenic / FRET substrate,56,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Phosphatase activity,Absorbance / colorimetric,55,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Phosphatase activity,Luciferase reporter,47,256,,NOT in any playbook readout list for this class
@@ -1554,34 +1554,34 @@ receptor_ectodomain,Cell proliferation / viability,Western blot,45,256,,NOT in a
 receptor_ectodomain,Kinase activity,Fluorescence polarization,45,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Luciferase reporter,43,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Enzyme activity,Fluorogenic / FRET substrate,43,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Cell proliferation / viability,ELISA / immunosorbent,43,256,R1,covered
+receptor_ectodomain,Cell proliferation / viability,ELISA / immunosorbent,43,256,R1; R5,covered
 receptor_ectodomain,Ligand binding affinity,Radiometric,43,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,Western blot,42,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Receptor radioligand binding,Radioligand binding,39,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,Fluorogenic / FRET substrate,37,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Enzyme activity,Radiometric,36,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Enzyme activity,TR-FRET / HTRF,35,256,R1; R3,covered
+receptor_ectodomain,Enzyme activity,TR-FRET / HTRF,35,256,R1; R3; R5,covered
 receptor_ectodomain,Kinase activity,Mass spectrometry,33,256,G5; G7; R3,covered
 receptor_ectodomain,Kinase activity,BRET / NanoBRET,32,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cellular signaling,Radiometric,31,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Cellular signaling,TR-FRET / HTRF,31,256,R1; R3,covered
+receptor_ectodomain,Cellular signaling,TR-FRET / HTRF,31,256,R1; R3; R5,covered
 receptor_ectodomain,Ligand binding affinity,Mobility shift (Caliper / LabChip),30,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Cell proliferation / viability,TR-FRET / HTRF,28,256,R1; R3,covered
-receptor_ectodomain,Reporter gene expression,ELISA / immunosorbent,26,256,R1,covered
-receptor_ectodomain,Kinase activity,SPR / BLI,26,256,G2; R1; R2; R3,covered
+receptor_ectodomain,Cell proliferation / viability,TR-FRET / HTRF,28,256,R1; R3; R5,covered
+receptor_ectodomain,Reporter gene expression,ELISA / immunosorbent,26,256,R1; R5,covered
+receptor_ectodomain,Kinase activity,SPR / BLI,26,256,G2; R1; R2; R3; R5,covered
 receptor_ectodomain,Ligand binding affinity,ADP-Glo luminescence,26,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Kinome selectivity panel,TR-FRET / HTRF,26,256,R1; R3,covered
+receptor_ectodomain,Kinome selectivity panel,TR-FRET / HTRF,26,256,R1; R3; R5,covered
 receptor_ectodomain,Enzyme activity,Absorbance / colorimetric,26,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,ITC,24,256,G3,covered
 receptor_ectodomain,Ligand binding affinity,Thermal shift (DSF),24,256,G1,covered
 receptor_ectodomain,Cellular signaling,Fluorogenic / FRET substrate,23,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Kinome selectivity panel,ELISA / immunosorbent,23,256,R1,covered
+receptor_ectodomain,Kinome selectivity panel,ELISA / immunosorbent,23,256,R1; R5,covered
 receptor_ectodomain,Kinase activity,Radioligand binding,23,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,LanthaScreen,22,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Gel-based (PAGE / EMSA),22,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Covalent adduct formation,Mass spectrometry,22,256,G5; G7; R3,covered
 receptor_ectodomain,Ligand binding affinity,Mass spectrometry,22,256,G5; G7; R3,covered
-receptor_ectodomain,Cytokine release,ELISA / immunosorbent,21,256,R1,covered
+receptor_ectodomain,Cytokine release,ELISA / immunosorbent,21,256,R1; R5,covered
 receptor_ectodomain,Cellular signaling,KINOMEscan competition binding,20,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Enzyme activity,ADP-Glo luminescence,20,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,ADP-Glo luminescence,19,256,,NOT in any playbook readout list for this class
@@ -1595,21 +1595,21 @@ receptor_ectodomain,Cellular signaling,Mobility shift (Caliper / LabChip),18,256
 receptor_ectodomain,Protein-DNA binding,Mobility shift (Caliper / LabChip),18,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cell proliferation / viability,KINOMEscan competition binding,17,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cytokine release,Luciferase reporter,16,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Phosphatase activity,ELISA / immunosorbent,16,256,R1,covered
+receptor_ectodomain,Phosphatase activity,ELISA / immunosorbent,16,256,R1; R5,covered
 receptor_ectodomain,Beta-arrestin recruitment,Enzyme fragment complementation,16,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,Thermal shift (DSF),15,256,G1,covered
 receptor_ectodomain,Kinase activity,Fluorescent calcium dye,15,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,Fluorescence polarization,14,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,BRET / NanoBRET,14,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Receptor radioligand binding,Radiometric,14,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Protease activity,ELISA / immunosorbent,14,256,R1,covered
+receptor_ectodomain,Protease activity,ELISA / immunosorbent,14,256,R1; R5,covered
 receptor_ectodomain,Kinase activity,Enzyme fragment complementation,14,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,Luciferase reporter,13,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Reporter gene expression,Radiometric,13,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cellular signaling,ADP-Glo luminescence,13,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,Mobility shift (Caliper / LabChip),13,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,LanthaScreen,13,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Enzyme activity,ELISA / immunosorbent,13,256,R1,covered
+receptor_ectodomain,Enzyme activity,ELISA / immunosorbent,13,256,R1; R5,covered
 receptor_ectodomain,Calcium mobilization,Fluorescent calcium dye,13,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Enzyme activity,KINOMEscan competition binding,12,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,BRET / NanoBRET,12,256,,NOT in any playbook readout list for this class
@@ -1619,51 +1619,51 @@ receptor_ectodomain,Enzyme activity,Western blot,12,256,,NOT in any playbook rea
 receptor_ectodomain,Cellular signaling,Luciferase reporter,11,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Target engagement (cellular),CETSA,11,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,Gel-based (PAGE / EMSA),11,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Covalent adduct formation,TR-FRET / HTRF,11,256,R1; R3,covered
+receptor_ectodomain,Covalent adduct formation,TR-FRET / HTRF,11,256,R1; R3; R5,covered
 receptor_ectodomain,Ligand binding affinity,Radioligand binding,11,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Covalent adduct formation,Western blot,11,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Calcium mobilization,Fluorogenic / FRET substrate,11,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,CETSA,10,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Time-dependent / covalent kinetics,TR-FRET / HTRF,10,256,R1; R3,covered
+receptor_ectodomain,Time-dependent / covalent kinetics,TR-FRET / HTRF,10,256,R1; R3; R5,covered
 receptor_ectodomain,Kinase activity,High-content imaging,10,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Time-dependent / covalent kinetics,Fluorogenic / FRET substrate,10,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Time-dependent / covalent kinetics,Western blot,10,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Reporter gene expression,Western blot,9,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Ligand binding affinity,AlphaScreen / AlphaLISA,9,256,R1,covered
+receptor_ectodomain,Ligand binding affinity,AlphaScreen / AlphaLISA,9,256,R1; R5,covered
 receptor_ectodomain,Cell proliferation / viability,ADP-Glo luminescence,9,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,Kinase-Glo luminescence,9,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,CETSA,9,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Target engagement (cellular),Western blot,9,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Calcium mobilization,Absorbance / colorimetric,9,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Calcium mobilization,ELISA / immunosorbent,9,256,R1,covered
-receptor_ectodomain,Cellular signaling,AlphaScreen / AlphaLISA,8,256,R1,covered
-receptor_ectodomain,Protein-protein interaction,TR-FRET / HTRF,8,256,R1; R3,covered
+receptor_ectodomain,Calcium mobilization,ELISA / immunosorbent,9,256,R1; R5,covered
+receptor_ectodomain,Cellular signaling,AlphaScreen / AlphaLISA,8,256,R1; R5,covered
+receptor_ectodomain,Protein-protein interaction,TR-FRET / HTRF,8,256,R1; R3; R5,covered
 receptor_ectodomain,Enzyme activity,Luminescent Glo assay,8,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Phosphatase activity,Fluorogenic / FRET substrate,7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Enzyme activity,LanthaScreen,7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinase activity,ITC,7,256,G3,covered
 receptor_ectodomain,Kinome selectivity panel,Thermal shift (DSF),7,256,G1,covered
-receptor_ectodomain,Cell proliferation / viability,AlphaScreen / AlphaLISA,7,256,R1,covered
+receptor_ectodomain,Cell proliferation / viability,AlphaScreen / AlphaLISA,7,256,R1; R5,covered
 receptor_ectodomain,Cell proliferation / viability,Mobility shift (Caliper / LabChip),7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Target engagement (cellular),BRET / NanoBRET,7,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Topoisomerase activity,TR-FRET / HTRF,7,256,R1; R3,covered
+receptor_ectodomain,Topoisomerase activity,TR-FRET / HTRF,7,256,R1; R3; R5,covered
 receptor_ectodomain,Time-dependent / covalent kinetics,Mass spectrometry,7,256,G5; G7; R3,covered
-receptor_ectodomain,Time-dependent / covalent kinetics,ELISA / immunosorbent,7,256,R1,covered
+receptor_ectodomain,Time-dependent / covalent kinetics,ELISA / immunosorbent,7,256,R1; R5,covered
 receptor_ectodomain,Phosphatase activity,Western blot,7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Covalent adduct formation,Fluorogenic / FRET substrate,7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Kinome selectivity panel,Mass spectrometry,7,256,G5; G7; R3,covered
 receptor_ectodomain,Time-dependent / covalent kinetics,Mobility shift (Caliper / LabChip),7,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Ligand binding affinity,High-content imaging,7,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Protease activity,AlphaScreen / AlphaLISA,7,256,R1,covered
+receptor_ectodomain,Protease activity,AlphaScreen / AlphaLISA,7,256,R1; R5,covered
 receptor_ectodomain,Reporter gene expression,BRET / NanoBRET,6,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,cAMP signaling,ELISA / immunosorbent,6,256,R1,covered
+receptor_ectodomain,cAMP signaling,ELISA / immunosorbent,6,256,R1; R5,covered
 receptor_ectodomain,Cell proliferation / viability,Absorbance / colorimetric,6,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cellular enzyme activity,Luciferase reporter,5,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Cellular enzyme activity,ELISA / immunosorbent,5,256,R1,covered
+receptor_ectodomain,Cellular enzyme activity,ELISA / immunosorbent,5,256,R1; R5,covered
 receptor_ectodomain,Cellular protein degradation,Western blot,5,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Target engagement (cellular),Thermal shift (DSF),5,256,G1,covered
 receptor_ectodomain,Cell proliferation / viability,LanthaScreen,5,256,,NOT in any playbook readout list for this class
-receptor_ectodomain,Protease activity,SPR / BLI,5,256,G2; R1; R2; R3,covered
+receptor_ectodomain,Protease activity,SPR / BLI,5,256,G2; R1; R2; R3; R5,covered
 receptor_ectodomain,cAMP signaling,Western blot,5,256,,NOT in any playbook readout list for this class
 receptor_ectodomain,Cellular signaling,Mass spectrometry,5,256,G5; G7; R3,covered
 receptor_ectodomain,Ligand binding affinity,Kinase-Glo luminescence,5,256,,NOT in any playbook readout list for this class
@@ -1917,26 +1917,26 @@ phosphodiesterase,Receptor radioligand binding,Radiometric,6,22,PDE1,covered
 phosphodiesterase,Protease activity,Radiometric,5,22,PDE1,covered
 phosphodiesterase,Phosphodiesterase activity,Transcreener,5,22,,NOT in any playbook readout list for this class
 rna_binding,Kinome selectivity panel,KINOMEscan competition binding,28,159,,NOT in any playbook readout list for this class
-rna_binding,Ligand binding affinity,SPR / BLI,14,159,G2; RNA2,covered
+rna_binding,Ligand binding affinity,SPR / BLI,14,159,G2; RNA2; RNA3,covered
 rna_binding,Kinase activity,Radiometric,14,159,,NOT in any playbook readout list for this class
 rna_binding,Ligand binding affinity,KINOMEscan competition binding,11,159,,NOT in any playbook readout list for this class
 rna_binding,Ligand binding affinity,Western blot,9,159,,NOT in any playbook readout list for this class
 rna_binding,RNA-protein binding,High-content imaging,9,159,,NOT in any playbook readout list for this class
 rna_binding,Ligand binding affinity,Mass spectrometry,8,159,G5; G7,covered
-rna_binding,Kinase activity,TR-FRET / HTRF,8,159,RNA1,covered
+rna_binding,Kinase activity,TR-FRET / HTRF,8,159,RNA1; RNA3,covered
 rna_binding,Ligand binding affinity,Gel-based (PAGE / EMSA),8,159,,NOT in any playbook readout list for this class
 rna_binding,Target engagement (cellular),CETSA,8,159,,NOT in any playbook readout list for this class
-rna_binding,Cell proliferation / viability,Fluorescence polarization,7,159,RNA1,covered
-rna_binding,RNA-protein binding,Fluorescence polarization,7,159,RNA1,covered
+rna_binding,Cell proliferation / viability,Fluorescence polarization,7,159,RNA1; RNA3,covered
+rna_binding,RNA-protein binding,Fluorescence polarization,7,159,RNA1; RNA3,covered
 rna_binding,Kinase activity,Kinase-Glo luminescence,7,159,,NOT in any playbook readout list for this class
 rna_binding,Ligand binding affinity,CETSA,7,159,,NOT in any playbook readout list for this class
-rna_binding,Target engagement (cellular),SPR / BLI,7,159,G2; RNA2,covered
+rna_binding,Target engagement (cellular),SPR / BLI,7,159,G2; RNA2; RNA3,covered
 rna_binding,Ligand binding affinity,Thermal shift (DSF),7,159,G1,covered
 rna_binding,Enzyme activity,ELISA / immunosorbent,7,159,,NOT in any playbook readout list for this class
 rna_binding,Kinase activity,Western blot,6,159,,NOT in any playbook readout list for this class
 rna_binding,Reporter gene expression,Luciferase reporter,5,159,,NOT in any playbook readout list for this class
 rna_binding,Protein-DNA binding,Mobility shift (Caliper / LabChip),5,159,,NOT in any playbook readout list for this class
-rna_binding,Cellular signaling,Fluorescence polarization,5,159,RNA1,covered
+rna_binding,Cellular signaling,Fluorescence polarization,5,159,RNA1; RNA3,covered
 rna_binding,Cell proliferation / viability,Fluorogenic / FRET substrate,5,159,,NOT in any playbook readout list for this class
 rna_binding,RNA-protein binding,Fluorogenic / FRET substrate,5,159,,NOT in any playbook readout list for this class
 rna_binding,Kinase activity,KINOMEscan competition binding,5,159,,NOT in any playbook readout list for this class
@@ -1944,8 +1944,8 @@ rna_binding,ADP-ribosyltransferase activity,ELISA / immunosorbent,5,159,,NOT in 
 transcription_factor,Reporter gene expression,Luciferase reporter,223,153,,NOT in any playbook readout list for this class
 transcription_factor,Kinase activity,Western blot,110,153,,NOT in any playbook readout list for this class
 transcription_factor,Reporter gene expression,Western blot,38,153,,NOT in any playbook readout list for this class
-transcription_factor,Ligand binding affinity,Fluorescence polarization,33,153,TF1,covered
-transcription_factor,Ligand binding affinity,SPR / BLI,32,153,G2; TF1,covered
+transcription_factor,Ligand binding affinity,Fluorescence polarization,33,153,RNA3; TF1,covered
+transcription_factor,Ligand binding affinity,SPR / BLI,32,153,G2; RNA3; TF1,covered
 transcription_factor,Cell proliferation / viability,Luciferase reporter,32,153,,NOT in any playbook readout list for this class
 transcription_factor,Protein-DNA binding,Gel-based (PAGE / EMSA),29,153,,NOT in any playbook readout list for this class
 transcription_factor,Protein-DNA binding,Mobility shift (Caliper / LabChip),26,153,,NOT in any playbook readout list for this class
@@ -1953,16 +1953,16 @@ transcription_factor,Cellular signaling,Luciferase reporter,25,153,,NOT in any p
 transcription_factor,Kinase activity,Luciferase reporter,24,153,,NOT in any playbook readout list for this class
 transcription_factor,Ligand binding affinity,Thermal shift (DSF),24,153,G1,covered
 transcription_factor,Ligand binding affinity,Luciferase reporter,20,153,,NOT in any playbook readout list for this class
-transcription_factor,Protein-protein interaction,Fluorescence polarization,16,153,TF1,covered
+transcription_factor,Protein-protein interaction,Fluorescence polarization,16,153,RNA3; TF1,covered
 transcription_factor,Ligand binding affinity,Mass spectrometry,15,153,G5; G7,covered
 transcription_factor,Ligand binding affinity,Western blot,15,153,,NOT in any playbook readout list for this class
 transcription_factor,Reporter gene expression,ELISA / immunosorbent,14,153,TF3,covered
 transcription_factor,Ligand binding affinity,ITC,14,153,G3; TF1,covered
 transcription_factor,Protein-DNA binding,Luciferase reporter,13,153,,NOT in any playbook readout list for this class
 transcription_factor,Reporter gene expression,Fluorogenic / FRET substrate,13,153,,NOT in any playbook readout list for this class
-transcription_factor,Ligand binding affinity,TR-FRET / HTRF,13,153,TF1; TF3,covered
+transcription_factor,Ligand binding affinity,TR-FRET / HTRF,13,153,RNA3; TF1; TF3,covered
 transcription_factor,Cellular signaling,Fluorogenic / FRET substrate,12,153,,NOT in any playbook readout list for this class
-transcription_factor,Protein-DNA binding,Fluorescence polarization,12,153,TF1,covered
+transcription_factor,Protein-DNA binding,Fluorescence polarization,12,153,RNA3; TF1,covered
 transcription_factor,Protein-DNA binding,ELISA / immunosorbent,12,153,TF3,covered
 transcription_factor,Cellular signaling,Western blot,11,153,,NOT in any playbook readout list for this class
 transcription_factor,Cell proliferation / viability,Absorbance / colorimetric,10,153,,NOT in any playbook readout list for this class
@@ -1973,8 +1973,8 @@ transcription_factor,Covalent adduct formation,Mass spectrometry,9,153,G5; G7,co
 transcription_factor,Kinome selectivity panel,KINOMEscan competition binding,9,153,,NOT in any playbook readout list for this class
 transcription_factor,Ligand binding affinity,Mobility shift (Caliper / LabChip),8,153,,NOT in any playbook readout list for this class
 transcription_factor,Beta-arrestin recruitment,Enzyme fragment complementation,8,153,,NOT in any playbook readout list for this class
-transcription_factor,Ubiquitination activity,Fluorescence polarization,8,153,TF1,covered
-transcription_factor,Reporter gene expression,SPR / BLI,7,153,G2; TF1,covered
+transcription_factor,Ubiquitination activity,Fluorescence polarization,8,153,RNA3; TF1,covered
+transcription_factor,Reporter gene expression,SPR / BLI,7,153,G2; RNA3; TF1,covered
 transcription_factor,Cell proliferation / viability,High-content imaging,7,153,,NOT in any playbook readout list for this class
 transcription_factor,Cell proliferation / viability,Fluorogenic / FRET substrate,7,153,,NOT in any playbook readout list for this class
 transcription_factor,Target engagement (cellular),CETSA,7,153,,NOT in any playbook readout list for this class
@@ -1985,12 +1985,12 @@ transcription_factor,Reporter gene expression,Gel-based (PAGE / EMSA),6,153,,NOT
 transcription_factor,Ligand binding affinity,Gel-based (PAGE / EMSA),6,153,,NOT in any playbook readout list for this class
 transcription_factor,siRNA / RNAi screen,Luciferase reporter,6,153,,NOT in any playbook readout list for this class
 transcription_factor,Covalent adduct formation,Thermal shift (DSF),6,153,G1,covered
-transcription_factor,Protein-DNA binding,TR-FRET / HTRF,6,153,TF1; TF3,covered
-transcription_factor,Protein-protein interaction,TR-FRET / HTRF,6,153,TF1; TF3,covered
+transcription_factor,Protein-DNA binding,TR-FRET / HTRF,6,153,RNA3; TF1; TF3,covered
+transcription_factor,Protein-protein interaction,TR-FRET / HTRF,6,153,RNA3; TF1; TF3,covered
 transcription_factor,Kinase activity,Gel-based (PAGE / EMSA),6,153,,NOT in any playbook readout list for this class
-transcription_factor,Reporter gene expression,TR-FRET / HTRF,6,153,TF1; TF3,covered
+transcription_factor,Reporter gene expression,TR-FRET / HTRF,6,153,RNA3; TF1; TF3,covered
 transcription_factor,Protein-DNA binding,Fluorogenic / FRET substrate,5,153,,NOT in any playbook readout list for this class
-transcription_factor,Reporter gene expression,Fluorescence polarization,5,153,TF1,covered
+transcription_factor,Reporter gene expression,Fluorescence polarization,5,153,RNA3; TF1,covered
 transcription_factor,Ligand binding affinity,CETSA,5,153,,NOT in any playbook readout list for this class
 transcription_factor,Target engagement (cellular),Thermal shift (DSF),5,153,G1,covered
 transcription_factor,Protein-DNA binding,Western blot,5,153,,NOT in any playbook readout list for this class
@@ -1999,65 +1999,65 @@ transcription_factor,Reporter gene expression,ITC,5,153,G3; TF1,covered
 transcription_factor,Cell proliferation / viability,Western blot,5,153,,NOT in any playbook readout list for this class
 transcription_factor,Reporter gene expression,High-content imaging,5,153,,NOT in any playbook readout list for this class
 transcription_factor,Kinase activity,ADP-Glo luminescence,5,153,,NOT in any playbook readout list for this class
-nuclear_receptor,Reporter gene expression,Luciferase reporter,1269,53,NR2,covered
+nuclear_receptor,Reporter gene expression,Luciferase reporter,1269,53,NR2; NR4,covered
 nuclear_receptor,Receptor radioligand binding,Radioligand binding,424,53,NR3,covered
-nuclear_receptor,Ligand binding affinity,Luciferase reporter,264,53,NR2,covered
+nuclear_receptor,Ligand binding affinity,Luciferase reporter,264,53,NR2; NR4,covered
 nuclear_receptor,Reporter gene expression,Radioligand binding,209,53,NR3,covered
 nuclear_receptor,Receptor radioligand binding,Radiometric,180,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Receptor radioligand binding,Luciferase reporter,160,53,NR2,covered
+nuclear_receptor,Receptor radioligand binding,Luciferase reporter,160,53,NR2; NR4,covered
 nuclear_receptor,Ligand binding affinity,Radioligand binding,158,53,NR3,covered
 nuclear_receptor,Reporter gene expression,Radiometric,122,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Western blot,122,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Reporter gene expression,TR-FRET / HTRF,117,53,NR1; NR3,covered
-nuclear_receptor,Ligand binding affinity,Fluorescence polarization,115,53,NR1; NR3,covered
+nuclear_receptor,Reporter gene expression,TR-FRET / HTRF,117,53,NR1; NR3; NR4,covered
+nuclear_receptor,Ligand binding affinity,Fluorescence polarization,115,53,NR1; NR3; NR4,covered
 nuclear_receptor,Ligand binding affinity,Radiometric,104,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Reporter gene expression,Western blot,102,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Reporter gene expression,Fluorogenic / FRET substrate,95,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Protein-DNA binding,Luciferase reporter,93,53,NR2,covered
-nuclear_receptor,Reporter gene expression,Fluorescence polarization,90,53,NR1; NR3,covered
-nuclear_receptor,Ligand binding affinity,TR-FRET / HTRF,89,53,NR1; NR3,covered
-nuclear_receptor,Cytochrome P450 activity,Luciferase reporter,83,53,NR2,covered
+nuclear_receptor,Protein-DNA binding,Luciferase reporter,93,53,NR2; NR4,covered
+nuclear_receptor,Reporter gene expression,Fluorescence polarization,90,53,NR1; NR3; NR4,covered
+nuclear_receptor,Ligand binding affinity,TR-FRET / HTRF,89,53,NR1; NR3; NR4,covered
+nuclear_receptor,Cytochrome P450 activity,Luciferase reporter,83,53,NR2; NR4,covered
 nuclear_receptor,Ligand binding affinity,Western blot,75,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Ligand binding affinity,Fluorogenic / FRET substrate,68,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Ligand binding affinity,SPR / BLI,62,53,G2,covered
-nuclear_receptor,Nuclear receptor coactivator recruitment,TR-FRET / HTRF,61,53,NR1; NR3,covered
-nuclear_receptor,Nuclear receptor coactivator recruitment,Luciferase reporter,55,53,NR2,covered
-nuclear_receptor,Cell proliferation / viability,Luciferase reporter,55,53,NR2,covered
+nuclear_receptor,Nuclear receptor coactivator recruitment,TR-FRET / HTRF,61,53,NR1; NR3; NR4,covered
+nuclear_receptor,Nuclear receptor coactivator recruitment,Luciferase reporter,55,53,NR2; NR4,covered
+nuclear_receptor,Cell proliferation / viability,Luciferase reporter,55,53,NR2; NR4,covered
 nuclear_receptor,Ligand binding affinity,Thermal shift (DSF),53,53,G1,covered
 nuclear_receptor,Ligand binding affinity,ITC,50,53,G3,covered
-nuclear_receptor,Kinase activity,Luciferase reporter,50,53,NR2,covered
-nuclear_receptor,Phosphatase activity,Luciferase reporter,45,53,NR2,covered
+nuclear_receptor,Kinase activity,Luciferase reporter,50,53,NR2; NR4,covered
+nuclear_receptor,Phosphatase activity,Luciferase reporter,45,53,NR2; NR4,covered
 nuclear_receptor,Ligand binding affinity,LanthaScreen,39,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Reporter gene expression,ELISA / immunosorbent,36,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Reporter gene expression,ITC,33,53,G3,covered
 nuclear_receptor,Reporter gene expression,Absorbance / colorimetric,32,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Ligand binding affinity,ELISA / immunosorbent,31,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Reporter gene expression,AlphaScreen / AlphaLISA,30,53,NR1,covered
+nuclear_receptor,Reporter gene expression,AlphaScreen / AlphaLISA,30,53,NR1; NR4,covered
 nuclear_receptor,Reporter gene expression,Thermal shift (DSF),29,53,G1,covered
 nuclear_receptor,Reporter gene expression,SPR / BLI,29,53,G2,covered
 nuclear_receptor,Phosphatase activity,Radioligand binding,25,53,NR3,covered
 nuclear_receptor,Reporter gene expression,LanthaScreen,23,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Protein-DNA binding,Western blot,23,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Nuclear receptor coactivator recruitment,Radioligand binding,22,53,NR3,covered
-nuclear_receptor,Receptor radioligand binding,Fluorescence polarization,22,53,NR1; NR3,covered
+nuclear_receptor,Receptor radioligand binding,Fluorescence polarization,22,53,NR1; NR3; NR4,covered
 nuclear_receptor,Nuclear receptor coactivator recruitment,LanthaScreen,21,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,SPR / BLI,21,53,G2,covered
 nuclear_receptor,Protein-DNA binding,Gel-based (PAGE / EMSA),21,53,,NOT in any playbook readout list for this class
-nuclear_receptor,CYP induction,Luciferase reporter,20,53,NR2,covered
-nuclear_receptor,Nuclear receptor coactivator recruitment,Fluorescence polarization,19,53,NR1; NR3,covered
-nuclear_receptor,Protein-DNA binding,Fluorescence polarization,19,53,NR1; NR3,covered
-nuclear_receptor,Ligand binding affinity,AlphaScreen / AlphaLISA,19,53,NR1,covered
-nuclear_receptor,Receptor radioligand binding,TR-FRET / HTRF,19,53,NR1; NR3,covered
+nuclear_receptor,CYP induction,Luciferase reporter,20,53,NR2; NR4,covered
+nuclear_receptor,Nuclear receptor coactivator recruitment,Fluorescence polarization,19,53,NR1; NR3; NR4,covered
+nuclear_receptor,Protein-DNA binding,Fluorescence polarization,19,53,NR1; NR3; NR4,covered
+nuclear_receptor,Ligand binding affinity,AlphaScreen / AlphaLISA,19,53,NR1; NR4,covered
+nuclear_receptor,Receptor radioligand binding,TR-FRET / HTRF,19,53,NR1; NR3; NR4,covered
 nuclear_receptor,Cell proliferation / viability,Absorbance / colorimetric,19,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Nuclear receptor coactivator recruitment,Radiometric,18,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,ELISA / immunosorbent,18,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Protein-protein interaction,Fluorescence polarization,18,53,NR1; NR3,covered
+nuclear_receptor,Protein-protein interaction,Fluorescence polarization,18,53,NR1; NR3; NR4,covered
 nuclear_receptor,Nuclear receptor coactivator recruitment,Fluorogenic / FRET substrate,17,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Protein-DNA binding,Mobility shift (Caliper / LabChip),17,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Receptor radioligand binding,ELISA / immunosorbent,17,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Cellular signaling,Luciferase reporter,17,53,NR2,covered
-nuclear_receptor,Kinase activity,Fluorescence polarization,17,53,NR1; NR3,covered
-nuclear_receptor,Cellular enzyme activity,Luciferase reporter,16,53,NR2,covered
+nuclear_receptor,Cellular signaling,Luciferase reporter,17,53,NR2; NR4,covered
+nuclear_receptor,Kinase activity,Fluorescence polarization,17,53,NR1; NR3; NR4,covered
+nuclear_receptor,Cellular enzyme activity,Luciferase reporter,16,53,NR2; NR4,covered
 nuclear_receptor,Cytochrome P450 activity,Absorbance / colorimetric,16,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cell proliferation / viability,Radiometric,15,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Protein-DNA binding,Radiometric,15,53,,NOT in any playbook readout list for this class
@@ -2067,13 +2067,13 @@ nuclear_receptor,Receptor radioligand binding,Fluorogenic / FRET substrate,14,53
 nuclear_receptor,Phosphatase activity,Radiometric,14,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Gel-based (PAGE / EMSA),14,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Ligand binding affinity,Mass spectrometry,13,53,G5; G7,covered
-nuclear_receptor,Nuclear receptor coactivator recruitment,AlphaScreen / AlphaLISA,13,53,NR1,covered
+nuclear_receptor,Nuclear receptor coactivator recruitment,AlphaScreen / AlphaLISA,13,53,NR1; NR4,covered
 nuclear_receptor,Ligand binding affinity,Absorbance / colorimetric,13,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Protein-DNA binding,TR-FRET / HTRF,13,53,NR1; NR3,covered
-nuclear_receptor,Protein-protein interaction,Luciferase reporter,13,53,NR2,covered
-nuclear_receptor,Protein-protein interaction,TR-FRET / HTRF,12,53,NR1; NR3,covered
-nuclear_receptor,Cytochrome P450 activity,TR-FRET / HTRF,12,53,NR1; NR3,covered
-nuclear_receptor,Cytokine release,Fluorescence polarization,12,53,NR1; NR3,covered
+nuclear_receptor,Protein-DNA binding,TR-FRET / HTRF,13,53,NR1; NR3; NR4,covered
+nuclear_receptor,Protein-protein interaction,Luciferase reporter,13,53,NR2; NR4,covered
+nuclear_receptor,Protein-protein interaction,TR-FRET / HTRF,12,53,NR1; NR3; NR4,covered
+nuclear_receptor,Cytochrome P450 activity,TR-FRET / HTRF,12,53,NR1; NR3; NR4,covered
+nuclear_receptor,Cytokine release,Fluorescence polarization,12,53,NR1; NR3; NR4,covered
 nuclear_receptor,Protein-protein interaction,Western blot,12,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Mobility shift (Caliper / LabChip),12,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,High-content imaging,12,53,,NOT in any playbook readout list for this class
@@ -2088,73 +2088,73 @@ nuclear_receptor,Kinome selectivity panel,KINOMEscan competition binding,10,53,,
 nuclear_receptor,Reporter gene expression,Gel-based (PAGE / EMSA),10,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Reporter gene expression,Mass spectrometry,9,53,G5; G7,covered
 nuclear_receptor,Cell proliferation / viability,Radioligand binding,9,53,NR3,covered
-nuclear_receptor,Kinase activity,TR-FRET / HTRF,9,53,NR1; NR3,covered
+nuclear_receptor,Kinase activity,TR-FRET / HTRF,9,53,NR1; NR3; NR4,covered
 nuclear_receptor,Protein-DNA binding,Radioligand binding,9,53,NR3,covered
 nuclear_receptor,Protein-DNA binding,Absorbance / colorimetric,9,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Protein-protein interaction,SPR / BLI,9,53,G2,covered
 nuclear_receptor,Ligand binding affinity,CETSA,9,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cellular enzyme activity,ELISA / immunosorbent,8,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cytochrome P450 activity,Radioligand binding,8,53,NR3,covered
-nuclear_receptor,Cell proliferation / viability,Fluorescence polarization,8,53,NR1; NR3,covered
+nuclear_receptor,Cell proliferation / viability,Fluorescence polarization,8,53,NR1; NR3; NR4,covered
 nuclear_receptor,Beta-arrestin recruitment,Enzyme fragment complementation,8,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Cytokine release,Luciferase reporter,8,53,NR2,covered
+nuclear_receptor,Cytokine release,Luciferase reporter,8,53,NR2; NR4,covered
 nuclear_receptor,Cellular signaling,Western blot,8,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cytochrome P450 activity,Fluorogenic / FRET substrate,7,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Cellular enzyme activity,AlphaScreen / AlphaLISA,7,53,NR1,covered
+nuclear_receptor,Cellular enzyme activity,AlphaScreen / AlphaLISA,7,53,NR1; NR4,covered
 nuclear_receptor,Target engagement (cellular),Western blot,7,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Thermal shift (DSF),7,53,G1,covered
 nuclear_receptor,Protein-DNA binding,SPR / BLI,6,53,G2,covered
-nuclear_receptor,Bromodomain binding,AlphaScreen / AlphaLISA,6,53,NR1,covered
-nuclear_receptor,Transporter activity,Luciferase reporter,6,53,NR2,covered
+nuclear_receptor,Bromodomain binding,AlphaScreen / AlphaLISA,6,53,NR1; NR4,covered
+nuclear_receptor,Transporter activity,Luciferase reporter,6,53,NR2; NR4,covered
 nuclear_receptor,cAMP signaling,Absorbance / colorimetric,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Radioligand binding,6,53,NR3,covered
 nuclear_receptor,Cell proliferation / viability,Fluorogenic / FRET substrate,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cytochrome P450 activity,Radiometric,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Fluorogenic / FRET substrate,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Nuclear receptor coactivator recruitment,ELISA / immunosorbent,6,53,,NOT in any playbook readout list for this class
-nuclear_receptor,siRNA / RNAi screen,Luciferase reporter,6,53,NR2,covered
+nuclear_receptor,siRNA / RNAi screen,Luciferase reporter,6,53,NR2; NR4,covered
 nuclear_receptor,Receptor radioligand binding,Western blot,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Phosphatase activity,Western blot,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Cellular protein degradation,Western blot,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,CETSA,6,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Bromodomain binding,Thermal shift (DSF),5,53,G1,covered
-nuclear_receptor,Ubiquitination activity,AlphaScreen / AlphaLISA,5,53,NR1,covered
-nuclear_receptor,CYP induction,TR-FRET / HTRF,5,53,NR1; NR3,covered
+nuclear_receptor,Ubiquitination activity,AlphaScreen / AlphaLISA,5,53,NR1; NR4,covered
+nuclear_receptor,CYP induction,TR-FRET / HTRF,5,53,NR1; NR3; NR4,covered
 nuclear_receptor,Cellular enzyme activity,Thermal shift (DSF),5,53,G1,covered
-nuclear_receptor,Covalent adduct formation,Luciferase reporter,5,53,NR2,covered
+nuclear_receptor,Covalent adduct formation,Luciferase reporter,5,53,NR2; NR4,covered
 nuclear_receptor,Protein-protein interaction,Radioligand binding,5,53,NR3,covered
 nuclear_receptor,Cellular signaling,Fluorogenic / FRET substrate,5,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Kinase activity,Absorbance / colorimetric,5,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Phosphatase activity,Absorbance / colorimetric,5,53,,NOT in any playbook readout list for this class
-nuclear_receptor,Receptor radioligand binding,AlphaScreen / AlphaLISA,5,53,NR1,covered
-nuclear_receptor,Target engagement (cellular),Luciferase reporter,5,53,NR2,covered
+nuclear_receptor,Receptor radioligand binding,AlphaScreen / AlphaLISA,5,53,NR1; NR4,covered
+nuclear_receptor,Target engagement (cellular),Luciferase reporter,5,53,NR2; NR4,covered
 nuclear_receptor,Covalent adduct formation,Mass spectrometry,5,53,G5; G7,covered
 nuclear_receptor,Protein-DNA binding,Thermal shift (DSF),5,53,G1,covered
 nuclear_receptor,Protein-protein interaction,Gel-based (PAGE / EMSA),5,53,,NOT in any playbook readout list for this class
 nuclear_receptor,Target engagement (cellular),Thermal shift (DSF),5,53,G1,covered
 secreted_ligand,Reporter gene expression,Luciferase reporter,55,130,,NOT in any playbook readout list for this class
-secreted_ligand,Ligand binding affinity,SPR / BLI,50,130,G2; R1; R2,covered
-secreted_ligand,Cell proliferation / viability,ELISA / immunosorbent,25,130,R1,covered
+secreted_ligand,Ligand binding affinity,SPR / BLI,50,130,G2; R1; R2; R5,covered
+secreted_ligand,Cell proliferation / viability,ELISA / immunosorbent,25,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,ITC,18,130,G3,covered
 secreted_ligand,Receptor radioligand binding,Radioligand binding,18,130,,NOT in any playbook readout list for this class
 secreted_ligand,Ligand binding affinity,Fluorogenic / FRET substrate,13,130,,NOT in any playbook readout list for this class
 secreted_ligand,Protein aggregation,ITC,12,130,G3,covered
-secreted_ligand,Cytokine release,ELISA / immunosorbent,11,130,R1,covered
+secreted_ligand,Cytokine release,ELISA / immunosorbent,11,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,Fluorescence polarization,11,130,,NOT in any playbook readout list for this class
 secreted_ligand,Cellular signaling,Luciferase reporter,11,130,,NOT in any playbook readout list for this class
-secreted_ligand,Ligand binding affinity,ELISA / immunosorbent,10,130,R1,covered
+secreted_ligand,Ligand binding affinity,ELISA / immunosorbent,10,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,Absorbance / colorimetric,9,130,,NOT in any playbook readout list for this class
 secreted_ligand,Protein aggregation,Fluorogenic / FRET substrate,9,130,,NOT in any playbook readout list for this class
 secreted_ligand,Ligand binding affinity,Gel-based (PAGE / EMSA),8,130,,NOT in any playbook readout list for this class
-secreted_ligand,Kinase activity,ELISA / immunosorbent,8,130,R1,covered
+secreted_ligand,Kinase activity,ELISA / immunosorbent,8,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,Mass spectrometry,8,130,G5; G7,covered
 secreted_ligand,Phosphatase activity,Luciferase reporter,8,130,,NOT in any playbook readout list for this class
-secreted_ligand,Cellular enzyme activity,AlphaScreen / AlphaLISA,8,130,R1,covered
+secreted_ligand,Cellular enzyme activity,AlphaScreen / AlphaLISA,8,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,Radioligand binding,7,130,,NOT in any playbook readout list for this class
 secreted_ligand,Cell proliferation / viability,Luciferase reporter,7,130,,NOT in any playbook readout list for this class
-secreted_ligand,Kinase activity,SPR / BLI,6,130,G2; R1; R2,covered
-secreted_ligand,Cytokine release,TR-FRET / HTRF,6,130,R1,covered
-secreted_ligand,Apoptosis / DNA damage (cellular),ELISA / immunosorbent,6,130,R1,covered
+secreted_ligand,Kinase activity,SPR / BLI,6,130,G2; R1; R2; R5,covered
+secreted_ligand,Cytokine release,TR-FRET / HTRF,6,130,R1; R5,covered
+secreted_ligand,Apoptosis / DNA damage (cellular),ELISA / immunosorbent,6,130,R1; R5,covered
 secreted_ligand,Ligand binding affinity,Western blot,5,130,,NOT in any playbook readout list for this class
 secreted_ligand,Receptor radioligand binding,Radiometric,5,130,,NOT in any playbook readout list for this class
 secreted_ligand,Ligand binding affinity,Thermal shift (DSF),5,130,G1,covered
@@ -2163,9 +2163,9 @@ secreted_ligand,Kinase activity,Western blot,5,130,,NOT in any playbook readout 
 epigenetic_writer,Histone methyltransferase activity,Radiometric,192,51,E1,covered
 epigenetic_writer,Histone methyltransferase activity,Radioligand binding,114,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Histone methyltransferase activity,Western blot,108,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Histone methyltransferase activity,AlphaScreen / AlphaLISA,74,51,E1; E6,covered
+epigenetic_writer,Histone methyltransferase activity,AlphaScreen / AlphaLISA,74,51,E1; E13; E6,covered
 epigenetic_writer,Ligand binding affinity,Radiometric,60,51,E1,covered
-epigenetic_writer,Histone methyltransferase activity,TR-FRET / HTRF,56,51,E1,covered
+epigenetic_writer,Histone methyltransferase activity,TR-FRET / HTRF,56,51,E1; E13,covered
 epigenetic_writer,Ligand binding affinity,SPR / BLI,52,51,G2,covered
 epigenetic_writer,Enzyme activity,Radiometric,51,51,E1,covered
 epigenetic_writer,Histone methyltransferase activity,SPR / BLI,51,51,G2,covered
@@ -2173,12 +2173,12 @@ epigenetic_writer,Ligand binding affinity,Radioligand binding,42,51,,NOT in any 
 epigenetic_writer,Ligand binding affinity,ITC,40,51,G3,covered
 epigenetic_writer,Histone methyltransferase activity,ITC,39,51,G3,covered
 epigenetic_writer,Histone methyltransferase activity,Fluorogenic / FRET substrate,38,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Histone methyltransferase activity,Mass spectrometry,38,51,E1; E6; G5; G7,covered
+epigenetic_writer,Histone methyltransferase activity,Mass spectrometry,38,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Ligand binding affinity,Western blot,37,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Enzyme activity,Radioligand binding,36,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Histone methyltransferase activity,ELISA / immunosorbent,33,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Chromatin reader binding,Radiometric,29,51,E1,covered
-epigenetic_writer,Ligand binding affinity,AlphaScreen / AlphaLISA,28,51,E1; E6,covered
+epigenetic_writer,Ligand binding affinity,AlphaScreen / AlphaLISA,28,51,E1; E13; E6,covered
 epigenetic_writer,Ligand binding affinity,Thermal shift (DSF),27,51,E5; G1,covered
 epigenetic_writer,Histone methyltransferase activity,Thermal shift (DSF),25,51,E5; G1,covered
 epigenetic_writer,Receptor radioligand binding,Radiometric,24,51,E1,covered
@@ -2188,24 +2188,24 @@ epigenetic_writer,Chromatin reader binding,Radioligand binding,20,51,,NOT in any
 epigenetic_writer,Histone methyltransferase activity,High-content imaging,19,51,E6,covered
 epigenetic_writer,Chromatin reader binding,Western blot,19,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Enzyme activity,ITC,19,51,G3,covered
-epigenetic_writer,Ligand binding affinity,Mass spectrometry,19,51,E1; E6; G5; G7,covered
+epigenetic_writer,Ligand binding affinity,Mass spectrometry,19,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Chromatin reader binding,ITC,17,51,G3,covered
-epigenetic_writer,Ligand binding affinity,TR-FRET / HTRF,17,51,E1,covered
-epigenetic_writer,Chromatin reader binding,AlphaScreen / AlphaLISA,16,51,E1; E6,covered
+epigenetic_writer,Ligand binding affinity,TR-FRET / HTRF,17,51,E1; E13,covered
+epigenetic_writer,Chromatin reader binding,AlphaScreen / AlphaLISA,16,51,E1; E13; E6,covered
 epigenetic_writer,Chromatin reader binding,SPR / BLI,16,51,G2,covered
 epigenetic_writer,Receptor radioligand binding,Radioligand binding,16,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Enzyme activity,AlphaScreen / AlphaLISA,16,51,E1; E6,covered
-epigenetic_writer,Chromatin reader binding,TR-FRET / HTRF,15,51,E1,covered
+epigenetic_writer,Enzyme activity,AlphaScreen / AlphaLISA,16,51,E1; E13; E6,covered
+epigenetic_writer,Chromatin reader binding,TR-FRET / HTRF,15,51,E1; E13,covered
 epigenetic_writer,Histone methyltransferase activity,Fluorescence polarization,15,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Cellular histone modification,AlphaScreen / AlphaLISA,14,51,E1; E6,covered
+epigenetic_writer,Cellular histone modification,AlphaScreen / AlphaLISA,14,51,E1; E13; E6,covered
 epigenetic_writer,Enzyme activity,SPR / BLI,13,51,G2,covered
-epigenetic_writer,Enzyme activity,Mass spectrometry,13,51,E1; E6; G5; G7,covered
+epigenetic_writer,Enzyme activity,Mass spectrometry,13,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Histone methyltransferase activity,Luminescent Glo assay,12,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Histone methyltransferase activity,Absorbance / colorimetric,12,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Cellular histone modification,TR-FRET / HTRF,12,51,E1,covered
+epigenetic_writer,Cellular histone modification,TR-FRET / HTRF,12,51,E1; E13,covered
 epigenetic_writer,Cellular histone modification,Radiometric,12,51,E1,covered
 epigenetic_writer,Cellular histone modification,ELISA / immunosorbent,12,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Enzyme activity,TR-FRET / HTRF,11,51,E1,covered
+epigenetic_writer,Enzyme activity,TR-FRET / HTRF,11,51,E1; E13,covered
 epigenetic_writer,Ligand binding affinity,ELISA / immunosorbent,11,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Ligand binding affinity,Fluorogenic / FRET substrate,10,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Histone methyltransferase activity,CETSA,10,51,E5,covered
@@ -2216,16 +2216,16 @@ epigenetic_writer,Ligand binding affinity,Luminescent Glo assay,9,51,,NOT in any
 epigenetic_writer,Ligand binding affinity,Absorbance / colorimetric,9,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Time-dependent / covalent kinetics,Radiometric,9,51,E1,covered
 epigenetic_writer,Chromatin reader binding,Thermal shift (DSF),9,51,E5; G1,covered
-epigenetic_writer,Chromatin reader binding,Mass spectrometry,9,51,E1; E6; G5; G7,covered
-epigenetic_writer,Covalent adduct formation,Mass spectrometry,9,51,E1; E6; G5; G7,covered
+epigenetic_writer,Chromatin reader binding,Mass spectrometry,9,51,E1; E13; E6; G5; G7,covered
+epigenetic_writer,Covalent adduct formation,Mass spectrometry,9,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Cell proliferation / viability,Western blot,9,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Ligand binding affinity,CETSA,9,51,E5,covered
 epigenetic_writer,Histone methyltransferase activity,Gel-based (PAGE / EMSA),8,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Enzyme activity,Thermal shift (DSF),8,51,E5; G1,covered
 epigenetic_writer,Histone methyltransferase activity,Transcreener,8,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Time-dependent / covalent kinetics,Mass spectrometry,7,51,E1; E6; G5; G7,covered
+epigenetic_writer,Time-dependent / covalent kinetics,Mass spectrometry,7,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Time-dependent / covalent kinetics,Radioligand binding,7,51,,NOT in any playbook readout list for this class
-epigenetic_writer,Cellular histone modification,Mass spectrometry,7,51,E1; E6; G5; G7,covered
+epigenetic_writer,Cellular histone modification,Mass spectrometry,7,51,E1; E13; E6; G5; G7,covered
 epigenetic_writer,Target engagement (cellular),Western blot,7,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Cellular histone modification,Fluorogenic / FRET substrate,7,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Histone methyltransferase activity,Luciferase reporter,6,51,,NOT in any playbook readout list for this class
@@ -2236,22 +2236,22 @@ epigenetic_writer,Ligand binding affinity,Fluorescence polarization,6,51,,NOT in
 epigenetic_writer,Ligand binding affinity,High-content imaging,6,51,E6,covered
 epigenetic_writer,Cellular histone modification,Radioligand binding,6,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Covalent adduct formation,Radiometric,5,51,E1,covered
-epigenetic_writer,Kinase activity,TR-FRET / HTRF,5,51,E1,covered
+epigenetic_writer,Kinase activity,TR-FRET / HTRF,5,51,E1; E13,covered
 epigenetic_writer,Target engagement (cellular),Radiometric,5,51,E1,covered
 epigenetic_writer,Kinase activity,Western blot,5,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Enzyme activity,ELISA / immunosorbent,5,51,,NOT in any playbook readout list for this class
 epigenetic_writer,Target engagement (cellular),Thermal shift (DSF),5,51,E5; G1,covered
 histone_acetyltransferase,Ligand binding affinity,Thermal shift (DSF),52,18,E5; G1,covered
-histone_acetyltransferase,Bromodomain binding,TR-FRET / HTRF,32,18,E10,covered
-histone_acetyltransferase,Bromodomain binding,AlphaScreen / AlphaLISA,30,18,E10; E6,covered
-histone_acetyltransferase,Ligand binding affinity,TR-FRET / HTRF,29,18,E10,covered
+histone_acetyltransferase,Bromodomain binding,TR-FRET / HTRF,32,18,E10; E13,covered
+histone_acetyltransferase,Bromodomain binding,AlphaScreen / AlphaLISA,30,18,E10; E13; E6,covered
+histone_acetyltransferase,Ligand binding affinity,TR-FRET / HTRF,29,18,E10; E13,covered
 histone_acetyltransferase,Ligand binding affinity,ITC,28,18,G3,covered
 histone_acetyltransferase,Histone acetyltransferase activity,Radiometric,26,18,E10,covered
-histone_acetyltransferase,Ligand binding affinity,AlphaScreen / AlphaLISA,25,18,E10; E6,covered
+histone_acetyltransferase,Ligand binding affinity,AlphaScreen / AlphaLISA,25,18,E10; E13; E6,covered
 histone_acetyltransferase,Bromodomain binding,Thermal shift (DSF),22,18,E5; G1,covered
 histone_acetyltransferase,Reporter gene expression,Luciferase reporter,20,18,,NOT in any playbook readout list for this class
-histone_acetyltransferase,Histone acetyltransferase activity,TR-FRET / HTRF,17,18,E10,covered
-histone_acetyltransferase,Histone acetyltransferase activity,AlphaScreen / AlphaLISA,15,18,E10; E6,covered
+histone_acetyltransferase,Histone acetyltransferase activity,TR-FRET / HTRF,17,18,E10; E13,covered
+histone_acetyltransferase,Histone acetyltransferase activity,AlphaScreen / AlphaLISA,15,18,E10; E13; E6,covered
 histone_acetyltransferase,Bromodomain binding,ITC,14,18,G3,covered
 histone_acetyltransferase,Ligand binding affinity,SPR / BLI,14,18,G2,covered
 histone_acetyltransferase,Protein-DNA binding,Luciferase reporter,12,18,,NOT in any playbook readout list for this class
@@ -2263,13 +2263,13 @@ histone_acetyltransferase,Ligand binding affinity,BRET / NanoBRET,8,18,E5,covere
 histone_acetyltransferase,Histone acetyltransferase activity,Radioligand binding,7,18,,NOT in any playbook readout list for this class
 histone_acetyltransferase,Histone acetyltransferase activity,ELISA / immunosorbent,7,18,E10,covered
 histone_acetyltransferase,Histone acetyltransferase activity,Fluorogenic / FRET substrate,7,18,,NOT in any playbook readout list for this class
-histone_acetyltransferase,Histone acetyltransferase activity,Mass spectrometry,7,18,E6; G5; G7,covered
+histone_acetyltransferase,Histone acetyltransferase activity,Mass spectrometry,7,18,E13; E6; G5; G7,covered
 histone_acetyltransferase,Ligand binding affinity,Fluorescence polarization,7,18,,NOT in any playbook readout list for this class
 histone_acetyltransferase,Histone acetyltransferase activity,Western blot,5,18,,NOT in any playbook readout list for this class
-histone_acetyltransferase,Enzyme activity,AlphaScreen / AlphaLISA,5,18,E10; E6,covered
+histone_acetyltransferase,Enzyme activity,AlphaScreen / AlphaLISA,5,18,E10; E13; E6,covered
 histone_acetyltransferase,Histone acetyltransferase activity,ITC,5,18,G3,covered
 histone_acetyltransferase,Bromodomain binding,Radiometric,5,18,E10,covered
-histone_acetyltransferase,Kinase activity,TR-FRET / HTRF,5,18,E10,covered
+histone_acetyltransferase,Kinase activity,TR-FRET / HTRF,5,18,E10; E13,covered
 epigenetic_reader,Bromodomain binding,AlphaScreen / AlphaLISA,256,43,E4; E9,covered
 epigenetic_reader,Bromodomain binding,TR-FRET / HTRF,234,43,E4; E9,covered
 epigenetic_reader,Ligand binding affinity,ITC,112,43,G3,covered
@@ -2482,21 +2482,21 @@ protein_aggregation,Ligand binding affinity,ITC,21,17,AGG2; G3,covered
 protein_aggregation,Protein aggregation,Western blot,15,17,,NOT in any playbook readout list for this class
 protein_aggregation,Protein aggregation,ITC,14,17,AGG2; G3,covered
 protein_aggregation,Ligand binding affinity,Mass spectrometry,14,17,G5; G7,covered
-protein_aggregation,Protein aggregation,Absorbance / colorimetric,14,17,,NOT in any playbook readout list for this class
+protein_aggregation,Protein aggregation,Absorbance / colorimetric,14,17,AGG3,covered
 protein_aggregation,Ligand binding affinity,SPR / BLI,14,17,G2,covered
 protein_aggregation,Protein aggregation,Radioligand binding,13,17,,NOT in any playbook readout list for this class
 protein_aggregation,Protein aggregation,Fluorescence polarization,13,17,,NOT in any playbook readout list for this class
 protein_aggregation,Protein aggregation,Mass spectrometry,11,17,G5; G7,covered
 protein_aggregation,Ligand binding affinity,Fluorescence polarization,10,17,,NOT in any playbook readout list for this class
 protein_aggregation,Ligand binding affinity,Western blot,10,17,,NOT in any playbook readout list for this class
-protein_aggregation,Ligand binding affinity,Absorbance / colorimetric,10,17,,NOT in any playbook readout list for this class
+protein_aggregation,Ligand binding affinity,Absorbance / colorimetric,10,17,AGG3,covered
 protein_aggregation,Protein aggregation,Gel-based (PAGE / EMSA),9,17,,NOT in any playbook readout list for this class
 protein_aggregation,Protein aggregation,ELISA / immunosorbent,9,17,,NOT in any playbook readout list for this class
 protein_aggregation,Receptor radioligand binding,Radiometric,8,17,,NOT in any playbook readout list for this class
 protein_aggregation,Ligand binding affinity,Radiometric,7,17,,NOT in any playbook readout list for this class
 protein_aggregation,Covalent adduct formation,Mass spectrometry,6,17,G5; G7,covered
 protein_aggregation,Ligand binding affinity,Gel-based (PAGE / EMSA),6,17,,NOT in any playbook readout list for this class
-protein_aggregation,Phosphatase activity,Absorbance / colorimetric,6,17,,NOT in any playbook readout list for this class
+protein_aggregation,Phosphatase activity,Absorbance / colorimetric,6,17,AGG3,covered
 protein_aggregation,Phosphatase activity,Radiometric,6,17,,NOT in any playbook readout list for this class
 protein_aggregation,Enzyme activity,Fluorogenic / FRET substrate,6,17,,NOT in any playbook readout list for this class
 protein_aggregation,Kinase activity,Fluorogenic / FRET substrate,6,17,,NOT in any playbook readout list for this class
@@ -2522,7 +2522,7 @@ topoisomerase,Kinase activity,Gel-based (PAGE / EMSA),5,3,DNA1; TOP1; TOP2,cover
 nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Radiometric,43,7,E11,covered
 nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Radioligand binding,17,7,,NOT in any playbook readout list for this class
 nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Fluorogenic / FRET substrate,11,7,,NOT in any playbook readout list for this class
-nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,TR-FRET / HTRF,11,7,,NOT in any playbook readout list for this class
-nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Mass spectrometry,10,7,G5; G7,covered
+nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,TR-FRET / HTRF,11,7,E13,covered
+nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Mass spectrometry,10,7,E13; G5; G7,covered
 nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,Western blot,9,7,,NOT in any playbook readout list for this class
 nucleic_acid_methyltransferase,DNA / RNA methyltransferase activity,SPR / BLI,5,7,G2,covered

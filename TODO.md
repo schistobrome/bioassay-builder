@@ -261,11 +261,36 @@ query, not an alias change; RPS15's ten papers were all RIG-I studies where RPS1
 `10_literature_batches_0_3/literature_proposals.csv` (45 KB). Decide whether these are still wanted
 before spending time on them — some may be superseded.
 
-### 2.6 About 105 uncatalogued technology terms from the crawl
-`crawl/term_catalog.csv`. Roughly 20 appear in two or more papers: Thallium flux, DARTS,
-PRESTO-Tango, activity-based probe labelling, Echo-MS, MST, PLA, FRAP, BiFC, ICE/DUST, O-GlcNAc
-transferase activity, coupled-enzyme metabolite detection. Same kind of call as 2.1, and probably
-the highest-value curation left.
+### 2.6 The term catalogue — measured 2026-12-03, waiting on you
+`crawl/term_catalog.csv`, 121 terms, 109 still candidates. **Drafted as
+`review/13_terms_catalog`: 44 proposals, every `decision` blank**, plus `measured_terms.csv` for
+all 121 and 39 drafted `data/readout_labels.csv` rows. Same kind of call as 2.1, and still the
+highest-value curation left.
+
+Each term was matched against all 455,000 assay records in `build_cache/`, replaying `m2_label.py`
+exactly (same `norm()`, same word-bounded literal regex, same text), so every row says how many of
+our campaigns it would label and what those campaigns are labelled today.
+
+- **The catalogue is inert as written**: only 8 of 121 terms match a single campaign with the
+  crawl's own phrasing, and 5 of those already had hand-written `label_synonyms` or are already in
+  the vocabulary. A methods sentence from a paper is not how a screening record is worded, and the
+  labeller matches literals. Every proposal therefore carries synonyms written for campaign text
+  and measured; together they reach 3,763 campaign slots.
+- **19 fill a gap** (campaigns with no technology label today): Thioflavin-T 366, MST 189,
+  DELFIA 170, coupled-enzyme 114, MSD electrochemiluminescence 99, TEVC 93, EROD 83, co-IP 52,
+  GloSensor 51. TEVC also answers part of 2.2 — those 93 campaigns are not patch clamp at all.
+- **11 split a label we already have**: SPA 931, Z'-LYTE 437, plasmid relaxation 187, malachite
+  green 184, manual patch clamp 172, ABPP 164. Z'-LYTE is the concrete case for splitting
+  "Fluorogenic / FRET substrate", which section 5 lists as over-broad.
+- **4 false friends were caught and removed before proposing**: `wheat germ agglutinin` found SPA
+  beads, `asp uptake` found `[3H]D-Asp` (norm() strips the plus), `droplet formation` found lipid
+  droplets, `tcspc` found tryptophan lifetimes. T021 was renamed, because its words find GeneBLAzer
+  reporter-gene assays rather than the surface-expression readout the catalogue describes.
+- Accepting anything here means **one m2 relabel, then the aggregate** — batch the terms into one
+  pass. The scripts that produced the numbers are in `review/13_terms_catalog/method/`.
+
+Chunk 13 supersedes chunk 11's `term_proposals.csv` (the same 23 terms, measured, plus 21 more).
+Chunk 11's `entry_proposals.csv` keeps the owner's notes on K1 and R4 and is untouched.
 
 ---
 
@@ -468,23 +493,39 @@ than falling back to a guess: AGG1, E5, ENZ2, ENZ4, G3, GPCR7, GTP5, K2, K4, PDE
 
 ## 4. Counterscreens
 
-### 4.1 Part B: 21 of 38 classes have no counterscreen of their own
-They fall back to the generic readout-interference row G6. The audit below is the specification; the
-rows still need writing, with reviewer ratings per 2.3.
+### 4.1 ~~Part B: 20 of 39 classes have no counterscreen of their own~~ **done 2026-12-07**
+**Drafted 2026-12-03 as `review/12_counterscreens_part_b`, all 15 accepted and applied 2026-12-07**
+(apply, `fetch_citations.py`, the aggregate, `build_db.py`). The site now carries **128 assays, 0
+warnings**, and all 15 new entries have usage rows — R5 1,171 down to AUTO2 30, none at zero.
+Backups `data\backup\*_20261207_122807.csv`. Every row still reads `status = draft by Claude
+2026-12-03; needs expert review` with no `reviewer`, so the 15 join the 2.3 backlog until signed off.
 
-Missing: `receptor_ectodomain`, `abc_transporter`, `solute_carrier`, `epigenetic_writer`,
+Classes that were missing: `receptor_ectodomain`, `abc_transporter`, `solute_carrier`, `epigenetic_writer`,
 `epigenetic_demethylase`, `ppi_domain`, `e3_ligase`, `dub`, `nuclear_receptor`, `rna_binding`,
 `autophagy`, `small_gtpase`, `cytochrome_p450`, `histone_acetyltransferase`,
 `nucleic_acid_methyltransferase`, `chromatin_reader`, `atpase`, `transcription_factor`,
-`secreted_ligand`, `protein_aggregation`.
+`secreted_ligand`, `protein_aggregation`. They fall back to the generic readout-interference row G6.
 
 Covered today by: K6, H5, DNA1, N3, P3, Ph3, Ph4, GPCR7, IC5, U5, E7, E9, PR4, PDE2, ENZ4. Two
-patterns recur and are the templates to follow — a family or isoform selectivity panel, and a
-target-independent control such as GPCR7's parental cell line.
+patterns recur and are the templates the chunk follows — a family or isoform selectivity panel, and
+a target-independent control such as GPCR7's parental cell line.
+
+The new ids are PPI4, R5, CYP4, AUTO2, T5, NR4, U7, RNA3, AGG3, E13, ATP4, E14, E15, GTP7, U8.
+Five classes are paired into shared rows where the data already pairs them (R1/R2 serve both
+receptor classes, T3/T4 are one experiment read either way, TF1 already names a labeled DNA duplex,
+and the three writer classes share one cofactor chemistry). Six DOIs were resolved in Crossref; the
+eight rows that cite none are standard practice rather than one paper's finding.
+
+Verified after applying: 113 to **128 assays, 0 warnings**; 312 tests and 645 subtests pass; the
+schema reports the same single pre-existing error (R4's `role`, which is 3.8) as before, and all
+4,800 usage shards validate. Of the 4,809 changed files, 4,090 differ only in the build date stamp;
+the 710 real changes are the 20 class shards for exactly these classes, 690 gene shards, and the
+seven data and build_output files. 5 new citations were fetched; the other two DOIs were already in
+`data/citations.csv`.
 
 Note: two attempts to draft this text in the 2026-11-20 session were stopped by a safety classifier
-before completing. If it happens again, this is curation work that belongs with a domain expert
-anyway. Part A (the liability-screen pointer line) is done and shipped.
+before completing; the 2026-12-03 pass went through. Part A (the liability-screen pointer line) is
+done and shipped.
 
 ---
 
