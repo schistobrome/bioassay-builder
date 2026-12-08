@@ -529,6 +529,106 @@ done and shipped.
 
 ---
 
+## 4b. Vendor links for every assay — started 2026-12-07
+
+**Measured 2026-12-07.** Only **28 of 128 assays have a vendor option**, and **24 of 39 protein
+classes show none at all**. The covered classes are exactly the ones chunks 01–04 worked; chunk 06's
+12 new classes never got kits (the `06b` row in `review/README.md`) and chunk 12's 15 counterscreens
+landed with none. On the page this shows twice: the card prints "No vendor option recorded yet for
+this assay", and the **Availability** filter's "Commercial kit available" option returns nothing at
+all in those 24 classes.
+
+Owner decisions taken 2026-12-07: work the **highest-traffic classes first**, and **count services
+and instruments** as vendor options, not kits only (chunk 04's `[3H]SAM` row with
+`format = radiochemical (not a kit)` is the precedent, and the page already says "Kits and
+services").
+
+**Batch 1 applied 2026-12-07** from `review/14_vendor_links_batch1` plus the follow-up
+`review/14b_enz4_fix`: **22 new kits (C58–C70, C72–C80) and 10 field updates**, covering all 26 of
+26 entries. **C71 was rejected** — see the Ellman note below. Classes: protein_kinase (12,043
+campaigns), ppi_domain (9,942), receptor_ectodomain (6,497), protease (5,969), enzyme_other (5,964),
+oxidoreductase (5,088), cytochrome_p450 (4,426).
+
+Result on the site: **entries with a vendor option 28 → 55 of 128**, and **classes showing none
+24 → 15 of 39**. protein_kinase, ppi_domain, receptor_ectodomain and secreted_ligand are now at
+100%. Build reports 128 assays, **79 kits, 0 warnings**.
+
+The cheapest coverage came from kits already in `data/kits.csv` whose entry list was simply narrow:
+**C39's `target_scope` already listed PXR, CAR and AhR**, exactly CYP3's reporter readout, and
+**C13 Agilent RapidFire MS was already pan-class with readout Mass spectrometry** while MS is 80% of
+CYP campaigns and 54% of K5's. C13 also had **no `url` at all** and `status = unverified`, so it
+rendered with a red UNVERIFIED flag and no vendor link — both repaired in the same file.
+
+Products were ranked by our own campaign usage, not vendor claims, from the published readout share
+in `data/usage_stats.csv` plus a 45-product corpus scan (`method/vendor_reach.csv`). That reverses
+the marketing order in three places:
+
+- **CYP: mass spectrometry is 80%** of campaigns, luminescent Glo 5%. So pooled human liver
+  microsomes (named in 134 CYP campaigns) rank above P450-Glo, and several P450-Glo sibling isoform
+  kits list as discontinued.
+- **Protease: SensoLyte, the obvious branded kit, is named in 1 campaign.** Fluorogenic substrate is
+  72%, with AMC/AFC substrates in 130 — so the rows are substrate catalogues and custom synthesis.
+- **Cholinesterases: Ellman's reagent is the method, 525 campaigns.** It is DTNB, a generic chemical
+  with no single vendor, so it cannot be a kit row at all. C71 proposed the fluorescent Amplex
+  alternative and said in its own usage note that it is not the common choice; **the owner rejected
+  it 2026-12-07**. The honest answer the kit row could not give went into the entries instead:
+  **`review/15_enz1_reagents` and `review/16_enz4_reagents` were applied 2026-12-07**, so ENZ1's
+  `reagents` field now names DTNB for cholinesterases, Amplex Red with HRP for peroxide-producing
+  oxidases and NAD(P)H for dehydrogenases, and ENZ4's says the same substrate and detection
+  chemistry is used for every isoform so a difference means selectivity rather than format.
+
+Two more places our data contradicts the marketing order, found while finishing the batch:
+**NanoBRET beats NanoBiT 44 campaigns to 2** for cell-based PPI, and **ELISA is not the R-class
+readout** despite leading R1's own `readouts` field — SPR/BLI is 37% and "DuoSet / Quantikine"
+matched 1 campaign, so no branded ELISA row was proposed.
+
+**A mistake worth recording.** When the owner was asked how to decide the chunk, the option text
+claimed that rejecting C71 would leave ENZ4 covered by C70 and C72. It would not: C70 served ENZ1
+and ENZ2, C72 serves P1 and P3, and C71 was ENZ4's only row. ENZ4 shipped for a few minutes reading
+"No vendor option recorded yet". Fixed by `review/14b_enz4_fix`, one `kit_updates.csv` row widening
+C70 to include ENZ4 — justified by ENZ4's own `readouts` field, which says "Same formats as ENZ1",
+while ENZ1's readouts name Amplex Red. **Check which entries a row is the SOLE cover for before
+proposing a rejection.**
+
+**Batch 2 part A applied 2026-12-07** from `review/17_vendor_links_batch2a`, all 7 rows accepted as
+drafted: 7 `kit_updates.csv` rows and no new sourcing at all. These are the kits we already own
+whose `applies_to_entries` was merely narrow — C13 (RapidFire MS), C60/C61 (ADP-Glo / Kinase-Glo),
+C66/C67 (Biacore / Octet) and C74/C75 (Alpha beads / HTRF anti-tag cryptates), all target-agnostic
+by construction. Result: **entries with a vendor option 55 → 82 of 128**, **classes showing none
+15 → 7 of 39**, 128 assays / 79 kits / 0 warnings, 312 tests and 645 subtests passing. No kit was
+added, so no new sourcing and no `fetch_citations.py` run were needed.
+
+**The rule that made it work, and the one that failed.** Matching a pan-class kit to an entry by
+*readout label* produces nonsense — it paired AGG1 (Thioflavin-T) with an HDAC fluorogenic kit,
+ATP1 (ATPase) with an insulin ELISA, and G1/G2/G3 each with ADP-Glo at a nominal 100% on 2
+campaigns. A readout label is a category, not a product. What works: **the entry's own curated
+`readouts` field must name the technology the product is**, with the usage share as corroboration
+only. Two fit rules fell out of it — a proximity reagent (C74, C75) needs an entry that actually
+measures binding or displacement, and a nucleotide reagent (C60, C61) needs turnover. Together they
+rejected 15 pairings.
+
+**Still to do:**
+
+1. **Batch 2 part B**: 46 entries that need genuinely new products. Seven classes still show
+   nothing, by traffic: autophagy (3,195 campaigns), solute_carrier (2,943), protein_phosphatase
+   (2,656), phosphodiesterase (1,056), protein_aggregation (741), topoisomerase (697),
+   adp_ribosyltransferase (457). **G1 (thermal shift / DSF) and G3 (ITC)** also need rows and reach
+   the widest audience of any single entry, since the generic entries are the fallback for any
+   protein with no more specific assay.
+2. **Four kits nobody can see.** Chunk 17 clears IC4, NR3 and U6 of the original seven by giving
+   them pan-class cover; **E5, IC3, PR1 and PR2** remain, each with a kit scoped to one gene, so the
+   entry reads "no vendor option" for every other protein. The clearest case is R&D Systems'
+   ***Universal*** Chemiluminescent PARP Assay recorded with `target_scope = PARP1` — and it is why
+   adp_ribosyltransferase still shows a zero despite having three kits. Widening these is a
+   `kit_updates.csv` edit needing only those four product pages re-read.
+3. **A caveat found in my own method**, worth remembering for later batches: scoping campaigns to a
+   class by whether the *protein* carries that class inflates any class that co-occurs with kinases
+   — the "ppi_domain HTRF" matches turned out to be records like `ABL1: Inhibition of Abl by HTRF
+   assay`. That is TODO 3.7's PPI-over-firing problem appearing in a measurement. Use the published
+   readout share, which is scoped by the entry's own function label, not a raw per-class count.
+
+---
+
 ## 5. Pipeline work not run
 
 - **`--all` m2b run** to close the `other_gene` undercount. Not requested, never run.
