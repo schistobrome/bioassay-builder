@@ -607,21 +607,117 @@ only. Two fit rules fell out of it — a proximity reagent (C74, C75) needs an e
 measures binding or displacement, and a nucleotide reagent (C60, C61) needs turnover. Together they
 rejected 15 pairings.
 
+**Batch 2 part B applied 2026-12-08** from `review/18_vendor_links_batch2b`, all 31 rows accepted as
+drafted: 22 new kit rows (C81–C102) and 9 field updates. Every product was sourced by reading the
+vendor's own page or, where the site refused automated reads, its own published manual or flyer.
+Result: **classes showing no vendor option 7 → 0 of 39**, entries with one **82 → 105 of 128**,
+128 assays / 101 kits / 0 warnings, 312 tests and 645 subtests passing. No new kit carries a DOI, so
+no `fetch_citations.py` run was needed, and no entry changed, so no aggregate run either.
+
+**The vendor-link goal set on 2026-12-07 is met**: every protein class on the site now shows at
+least one kit, service or instrument, so the Availability filter's "Commercial kit available" option
+no longer returns nothing for a whole class anywhere.
+
+**Seven places our data contradicted the catalogue**, which is the value in this batch:
+
+- **PNPP is the most-used phosphatase substrate (252 campaigns, 50 proteins) and Thermo sells it as
+  an alkaline-phosphatase ELISA reagent.** It outranks DiFMUP (135), which is the substrate Ph1's
+  own text names — and DiFMUP's page sells it for acid phosphatases at low pH, while it is used at
+  neutral pH for tyrosine phosphatases.
+- **For PDEs the radiometric SPA assay beats the branded luminescent kit 247 to 5.** Revvity's
+  [3H]cAMP/cGMP SPA leads; Promega's PDE-Glo, the obvious catalogue answer, is almost unused.
+- **The highest-usage product in the batch is a plain chemical**: Thioflavin T, 349 campaigns, sold
+  by Cayman in gram quantities and not as a kit, so no vendor owns the standard aggregation assay.
+  Same shape as Ellman's reagent, except ThT has a catalogue and CAS number, so it can be a row.
+- **Autophagy's branded tandem sensor is named in 0 campaigns** while LC3-II and p62 Western
+  detection is named in 29. Both are proposed: one is what AUTO1 describes, the other is what people
+  do.
+- **The DSF literature cites a gel stain.** SYPRO Orange S6650, cited constantly for thermal shift,
+  is catalogued by Thermo as a protein gel stain for PAGE read on a transilluminator.
+- **Calcein-AM's efflux use is the literature's, not the catalogue's** — Thermo's page describes
+  only viability, with efflux appearing once as a caution about dye retention.
+
+**The same mis-scoping mistake surfaced a second time, and it is now a pattern.** C54 was recorded
+as BPS's PARP1 kit, which is why `adp_ribosyltransferase` showed nothing for any protein but PARP1
+despite three PARP kits already being in the data. Its `scope_note` already said in prose that BPS
+sells kits for the other family members — but **`target_scope` is the field the page's filter reads
+(`kitsFor` at `docs/index.html:741`), and the prose is not the filter.** Batch 1 found the identical
+shape in C39, whose `target_scope` already listed PXR, CAR and AhR while nothing pointed it at CYP3.
+**Before sourcing a new product, check whether an existing row's `target_scope` is just too narrow.**
+
+**A correction to what this file said earlier.** The note below claimed R&D Systems' ***Universal***
+Chemiluminescent PARP Assay (C55) was the clearest case of a mis-scoped kit, assuming "Universal"
+meant across the PARP family. `rndsystems.com` and `bio-techne.com` both timed out on 2026-12-08, so
+it could not be checked, and what was visible suggests "Universal" may mean cross-species
+conservation of one enzyme instead — in which case `target_scope = PARP1` is correct and there is
+nothing to fix. **C55 is untouched and the question is open.** The class no longer depends on the
+answer.
+
+**Batch 2 part C applied 2026-12-08** from `review/19_vendor_links_batch2c`, all 22 rows accepted as
+drafted, the flagged C34 → TF2 widening included. This covered the last 23 entries that showed no
+vendor option — all in classes that already showed one, so none was visible as a hole in a whole
+class. 12 widenings of pan-class kits already in the table plus 10 newly sourced products
+(C103–C112). Result: entries with a vendor option **105 → 124 of 128**, gene-scoped-only **3 → 2**,
+build **128 assays / 111 kits / 0 warnings**, 312 tests and 645 subtests passing, same single
+pre-existing schema error and no new one. No new kit carries a DOI, so no `fetch_citations.py` run
+was needed, and no entry changed, so no aggregate run either.
+
+**Twelve of 22 rows are widenings, which makes this the third batch running where the cheapest
+coverage came from a kit we already own** (C39 in batch 1, C54 in part B, twelve at once here).
+Checking existing `target_scope`/`applies_to_entries` before sourcing anything new has now paid
+three times and should be the first step of any future batch.
+
+**Four entries are left uncovered, each for a stated reason:**
+
+- **Ph3** — no row on purpose. "Activity assay with and without reducing agent" means DTT, a bulk
+  chemical no vendor sells as an assay. Same conclusion as Ellman's reagent in chunk 14.
+- **GPCR7** — **the best lead left.** Eurofins DiscoverX does list a "Parental Cell Lines" category,
+  but its catalogue renders client-side and no product page, catalogue number or host background
+  could be read, and nothing says a parental line is the negative control for the matching
+  PathHunter assay. Our corpus names these cells in 29 campaigns across 27 GPCR proteins, so the
+  usage evidence is strong and only the sourcing is missing.
+- **ATP2** — partly sourced and deliberately scoped narrow. C110 (Thermo IL-1β ELISA 88-7261-22)
+  covers the inflammasome arm and is scoped to **NLRP3 only**. An IL-1β kit says nothing about a
+  kinesin mitotic-arrest or HSP90 client-protein campaign, and a pan-class scope here would be the
+  mismatch chunk 17 was built to prevent. The other two arms are unsourced.
+- **PR2** — untouched, and arguably already finished: C56 covers PARP1 and PARP2, the only members a
+  PARPtrap kit exists for.
+
+**New findings from part C:**
+
+- **Our most-named automated patch-clamp platform is no longer sold.** Molecular Devices' IonWorks
+  and PatchXpress lead `ion_channel` at 198 campaigns on 32 proteins, ahead of Sophion (166) and
+  Nanion (20), and none of IonWorks Barracuda, IonWorks Quattro, PatchXpress 7000A or IonFlux
+  appears on moleculardevices.com's product index now. No page says they are discontinued; they are
+  simply absent. The rows proposed (C103 Sophion, C104 Nanion) are what you can still buy, not what
+  the literature most describes. **This is also a caution for TODO 2.2**: a good share of those
+  ~2,800 unqualified "patch clamp" campaigns is historical.
+- **C40 (PolarScreen) is probably mis-scoped and could not be checked.** `target_scope = ESR1`,
+  while the corpus names PolarScreen in **90 campaigns across 10 different nuclear receptors** — the
+  strongest unverified widening lead anywhere in the data. Thermo's nuclear-receptor hub 404s and
+  its site search renders client-side, so no row was written rather than guessing a `target_scope`.
+  **Pick this up when a reachable PolarScreen page is found.**
+- **TF2's β-lactamase arm is unsourced** for the same reason: GeneBLAzer (17 campaigns on 6
+  proteins) is recorded nowhere, though TF2 itself is covered by C34.
+- **Sites that refused automated reads**, recorded so later batches do not retry them: IDT (redirect
+  loop), Revvity (403), R&D Systems / Bio-Techne (timeout, second session running), Eurofins
+  Genomics (404), Sigma-Aldrich (timeout), Thermo's site search and nuclear-receptor hub.
+- **Malachite green is sold for something else.** C85's `scope_note` quotes Echelon writing the kit
+  for "lipid and protein phosphatase activity"; a GTPase is neither, but the reagent detects free
+  orthophosphate whatever released it, so GTP6 works. A use the vendor does not advertise.
+- **One widening is a stretch and is marked for possible rejection**: C34 → TF2. The codes
+  catalogued on C34 are the four GPCR response-element vectors, while TF2 needs the factor's own
+  response element in a promoterless pGL4 backbone.
+
 **Still to do:**
 
-1. **Batch 2 part B**: 46 entries that need genuinely new products. Seven classes still show
-   nothing, by traffic: autophagy (3,195 campaigns), solute_carrier (2,943), protein_phosphatase
-   (2,656), phosphodiesterase (1,056), protein_aggregation (741), topoisomerase (697),
-   adp_ribosyltransferase (457). **G1 (thermal shift / DSF) and G3 (ITC)** also need rows and reach
-   the widest audience of any single entry, since the generic entries are the fallback for any
-   protein with no more specific assay.
-2. **Four kits nobody can see.** Chunk 17 clears IC4, NR3 and U6 of the original seven by giving
-   them pan-class cover; **E5, IC3, PR1 and PR2** remain, each with a kit scoped to one gene, so the
-   entry reads "no vendor option" for every other protein. The clearest case is R&D Systems'
-   ***Universal*** Chemiluminescent PARP Assay recorded with `target_scope = PARP1` — and it is why
-   adp_ribosyltransferase still shows a zero despite having three kits. Widening these is a
-   `kit_updates.csv` edit needing only those four product pages re-read.
-3. **A caveat found in my own method**, worth remembering for later batches: scoping campaigns to a
+1. **The vendor-link work is now down to four sourcing gaps**, each blocked on a page that could not
+   be read: a reachable **DiscoverX parental cell line** page for GPCR7, a
+   reachable **PolarScreen** page to settle C40's scope, a **GeneBLAzer** page for TF2's second arm,
+   and the **kinesin and HSP90 arms of ATP2**. The IDT custom-oligo row (C112 uses Bio-Synthesis
+   instead) is worth revisiting if IDT's site ever becomes readable, since IDT is the vendor our
+   campaigns actually name.
+2. **A caveat found in my own method**, worth remembering for later batches: scoping campaigns to a
    class by whether the *protein* carries that class inflates any class that co-occurs with kinases
    — the "ppi_domain HTRF" matches turned out to be records like `ABL1: Inhibition of Abl by HTRF
    assay`. That is TODO 3.7's PPI-over-firing problem appearing in a measurement. Use the published
