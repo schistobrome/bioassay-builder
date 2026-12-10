@@ -709,6 +709,34 @@ three times and should be the first step of any future batch.
   catalogued on C34 are the four GPCR response-element vectors, while TF2 needs the factor's own
   response element in a promoterless pGL4 backbone.
 
+**Helicase unwinding kits applied 2026-12-09** from `review/20_helicase_unwinding_kits`, all 3 rows
+accepted as drafted. Part C left H2 with only C112, which is a custom-oligo
+substrate supplier rather than a kit, so the off-the-shelf unwinding kits were sourced: **C113**
+ProFoldin DU050K (pan-class — "The kit does not include the helicase", so it runs with whatever
+helicase you supply; Quazar 570 / BHQ-2 duplex plus a trapping strand, continuous read) for H2 and
+H5, **C114** ProFoldin's "Plus" kits with the enzyme included (DU050BLM, DU050PQ and the matched
+ATPase kits BLM100ATP, HDPQ100KE) scoped to BLM and POLQ, and **C115** BPS Bioscience 78852 (WRN)
+and 83628 (DHX9), TAMRA/BHQ, also enzyme-supplied and so gene-scoped. Result: 3 changes, 0
+conflicts, **128 assays / 114 kits / 0 warnings**, 312 tests and 645 subtests passing, no new schema
+error. No new kit carries a DOI, so no `fetch_citations.py` run, and no entry changed, so no
+aggregate run. **Coverage stays 124 of 128** — H2 and H5 were already covered, so this improves the
+answer rather than filling a hole.
+
+**A fourth instance of the no-branded-owner pattern.** The corpus scan finds **zero records
+anywhere in our data** naming ProFoldin or any "helicase activity assay kit", while the TAMRA/Black
+Hole Quencher chemistry those kits are built on appears in 11 campaigns on 4 helicase proteins,
+gel-based unwinding in 13 and forked-duplex substrates in 10. The field uses the chemistry and makes
+its own substrate. Same shape as Thioflavin-T (chunk 18) and Ellman's reagent (chunk 14), and it is
+now frequent enough to expect: **for cell-free assays on less-studied classes, the standard method
+often has no branded owner, so the right row may be a reagent or a custom-synthesis supplier rather
+than a kit.**
+
+Two smaller notes from the same work: the BPS datasheets were recovered by reading the PDFs directly
+and extracting the text locally with `pypdf`, because `bpsbioscience.com` still refuses automated
+page reads — the same route that rescued four documents in chunk 18. And the helicase class's
+busiest proteins are SMARCA2 (82 campaigns) and SMARCA4 (78), neither of which any of these kits
+covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
+
 **Still to do:**
 
 1. **The vendor-link work is now down to four sourcing gaps**, each blocked on a page that could not
