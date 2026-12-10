@@ -19,7 +19,7 @@ Kinase-Glo luminescence,kinase-glo|atp-depletion,
 Transcreener,transcreener,
 ELISA / immunosorbent,elisa|immunosorbent,
 Luciferase reporter,luciferase|reporter,
-Automated patch clamp,patch[- ]clamp,matches every 'patch clamp'; narrow it when a Manual patch clamp label exists
+Automated patch clamp,^(?!.*\b(manual|conventional)\b).*patch[- ]clamp|qpatch|patchxpress|syncropatch|ionworks|ionflux|patchliner,unqualified 'patch clamp' stays here; manual phrasing is excluded so it cannot outrank Manual patch clamp. Narrowed when T001 was accepted (chunk 13)
 Gel-based (PAGE / EMSA),gel-based|\bpage\b|\bemsa\b,
 Enzyme fragment complementation,fragment complementation|pathhunter|hibit,
 Membrane potential dye,membrane potential|voltage-sensitive,
@@ -31,3 +31,38 @@ Crystallography / cryo-EM,crystallograph|cryo-em,
 Absorbance / colorimetric,absorbance|colorimetric|malachite|turbidity,
 Luminescent Glo assay,-glo\b,catch-all for -Glo kits without a label of their own
 Fluorescent nucleotide (BODIPY / mant),bodipy|\bmant-,
+Thioflavin-T aggregation kinetics,thioflavin|\btht\b,words an assay's curated readouts would use for T068
+Microscale thermophoresis (MST),thermophoresis|\bmst\b,words an assay's curated readouts would use for T003
+Time-resolved fluorescence immunoassay (TR-FIA / DELFIA),delfia|time[- ]resolved fluoro(immuno)?assay|tr[- ]fia,words an assay's curated readouts would use for T018
+Coupled-enzyme metabolite detection,coupled[- ]enzyme|enzyme[- ]coupled|nadh[- ]coupled,words an assay's curated readouts would use for T007
+Electrochemiluminescence immunoassay (Meso Scale Discovery),meso scale|electrochemiluminescen,words an assay's curated readouts would use for T083
+Two-electrode voltage clamp (TEVC),two[- ]electrode voltage clamp|\btevc\b,words an assay's curated readouts would use for T019
+Alkoxyresorufin O-dealkylase assay (EROD / MROD),\berod\b|\bmrod\b|alkoxyresorufin|ethoxyresorufin,words an assay's curated readouts would use for T051
+Co-immunoprecipitation with immunoblot,co[- ]?immunoprecipitation|\bco[- ]ip\b,words an assay's curated readouts would use for T042
+GloSensor cAMP biosensor,glo[- ]?sensor,words an assay's curated readouts would use for T010
+Chromatographic separation of substrate and product (HPLC / HPTLC),hplc|hptlc|thin[- ]layer chromatograph,words an assay's curated readouts would use for T004
+Jump dilution reversibility assay,jump dilution|dilution reversibility,words an assay's curated readouts would use for T084
+Drug affinity responsive target stability (DARTS),drug affinity responsive target stability|\bdarts\b,words an assay's curated readouts would use for T043
+Fluorescence recovery after photobleaching (FRAP),fluorescence recovery after photobleaching|\bfrap\b,words an assay's curated readouts would use for T012
+Fluorescent substrate uptake in transfected cells (ASP+ / MPP+ / neurotransmitter dye),asp\+|mpp\+|neurotransmitter transporter uptake,words an assay's curated readouts would use for T092
+Plasma clotting time (aPTT / PT coagulometer),clotting time|\baptt\b|prothrombin time|thromboelasto,words an assay's curated readouts would use for T094
+Genetically encoded fluorescent biosensor,genetically encoded (fluorescent )?(biosensor|calcium|camp)|gcamp,words an assay's curated readouts would use for T011
+HiBiT degradation assay (DC50 / Dmax),hibit (lytic |live[- ]cell )?degradation|hibit assay,words an assay's curated readouts would use for T073
+Scintillation proximity assay (SPA / FlashPlate),scintillation proximity|\bspa\b|flashplate,words an assay's curated readouts would use for T067
+Z'-LYTE coupled-protease FRET peptide kinase assay,z'?[- ]?lyte,words an assay's curated readouts would use for T089
+Plasmid DNA relaxation assay,plasmid (dna )?relaxation|supercoiled (plasmid|dna) relaxation,words an assay's curated readouts would use for T074
+Malachite green phosphate release detection,malachite green|biomol green,words an assay's curated readouts would use for T081
+Manual patch clamp,"\b(manual|conventional)\b[a-z -]{0,25}patch[- ]clamp",words an assay's curated readouts would use for T001
+Activity-based probe labelling,activity[- ]based probe|abpp|in[- ]gel fluorescence,words an assay's curated readouts would use for T006
+Beta-lactamase reporter (GeneBLAzer),nitrocefin|beta[- ]lactamase|geneblazer,words an assay's curated readouts would use for T021
+Topoisomerase DNA cleavage assay,cleavage complex|cleavable complex|decatenation,words an assay's curated readouts would use for T075
+Chemoproteomic affinity pull-down with MS,chemoproteomic|kinobeads|affinity pull[- ]down with (lc[- ])?ms,words an assay's curated readouts would use for T016
+Hydrogen-deuterium exchange mass spectrometry (HDX-MS),hydrogen[- ]deuterium exchange|hdx,words an assay's curated readouts would use for T087
+UV-vis difference spectroscopy of P450 heme binding,type (i|ii) binding spectrum|difference spectroscopy|spectral dissociation,words an assay's curated readouts would use for T050
+In situ proximity ligation assay (PLA),proximity ligation|duolink,words an assay's curated readouts would use for T024
+PhosphoSens SOX chelation-enhanced fluorescence peptide,phosphosens|chelation[- ]enhanced fluorescence|\bsox\b peptide,words an assay's curated readouts would use for T052
+nanoDSF (label-free thermal unfolding),nanodsf|nano[- ]dsf|label[- ]free thermal unfolding,words an assay's curated readouts would use for T047
+Bimolecular fluorescence complementation (BiFC),bimolecular fluorescence complementation|\bbifc\b,words an assay's curated readouts would use for T023
+FLIM-FRET (fluorescence lifetime imaging),flim|fluorescence lifetime,words an assay's curated readouts would use for T046
+TRUPATH BRET2 G-protein dissociation panel,trupath|bret2,words an assay's curated readouts would use for T060
+Biotinylated RNA oligonucleotide pull-down,(biotinylated )?rna (oligonucleotide )?pull[- ]down,words an assay's curated readouts would use for T028

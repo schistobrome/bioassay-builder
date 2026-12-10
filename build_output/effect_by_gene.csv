@@ -135,7 +135,7 @@ RIOK3,O14730,protein_kinase; e3_ligase,56,35,0,0,21,1
 MAP2K7,O14733,protein_kinase,147,113,2,0,32,13
 CDIPT,O14735,enzyme_other,1,0,0,0,1,0
 PDCD5,O14737,,1,0,0,0,1,0
-PRMT5,O14744,epigenetic_writer,183,167,0,0,16,10
+PRMT5,O14744,epigenetic_writer,183,167,0,0,16,9
 NHERF1,O14745,ppi_domain,4,1,0,0,3,1
 TERT,O14746,enzyme_other,127,123,2,0,2,65
 CHEK1,O14757,protein_kinase,717,643,2,3,69,55
@@ -409,7 +409,7 @@ SLC16A7,O60669,solute_carrier,4,2,0,0,2,2
 RAD1,O60671,,1,1,0,0,0,0
 JAK2,O60674,protein_kinase; ppi_domain,1172,1027,3,3,139,81
 MAFK,O60675,transcription_factor,1,1,0,0,0,1
-PRMT3,O60678,epigenetic_writer,85,80,0,0,5,9
+PRMT3,O60678,epigenetic_writer,85,80,0,0,5,8
 KPNA6,O60684,,1,1,0,0,0,1
 UGDH,O60701,oxidoreductase,2,0,0,1,1,0
 TPST2,O60704,enzyme_other,1,1,0,0,0,0
@@ -3994,7 +3994,7 @@ BPHL,Q86WA6,nuclease,2,0,0,0,2,1
 ZC3HC1,Q86WB0,e3_ligase,1,1,0,0,0,1
 CHD1L,Q86WJ1,dna_helicase,1,1,0,0,0,0
 STING1,Q86WV6,ion_channel; autophagy,97,20,44,8,25,19
-CARM1,Q86X55,epigenetic_writer,112,100,1,1,10,18
+CARM1,Q86X55,epigenetic_writer,112,100,1,1,10,17
 NIT1,Q86X76,enzyme_other,1,0,0,0,1,0
 HOGA1,Q86XE5,lyase,2,1,0,0,1,1
 FBXO11,Q86XK2,e3_ligase,2,2,0,0,0,2
@@ -4553,7 +4553,7 @@ EGLN2,Q96KS0,oxidoreductase,23,21,0,0,2,13
 MARK4,Q96L34,protein_kinase,152,114,0,0,38,17
 NSD1,Q96L73,epigenetic_writer; chromatin_reader,49,46,0,0,3,5
 ALPK3,Q96L96,protein_kinase,4,4,0,0,0,0
-PRMT6,Q96LA8,epigenetic_writer,82,75,0,0,7,10
+PRMT6,Q96LA8,epigenetic_writer,82,75,0,0,7,9
 MRGPRX4,Q96LA9,gpcr,4,0,0,2,2,3
 MRGPRX3,Q96LB0,gpcr,3,0,1,0,2,2
 MRGPRX2,Q96LB1,gpcr,22,7,5,1,9,9
@@ -4722,7 +4722,7 @@ CCT7,Q99832,atpase,2,1,0,0,1,0
 SMO,Q99835,protein_kinase; gpcr,50,34,2,0,14,29
 MYD88,Q99836,,10,6,1,0,3,3
 EBNA1BP2,Q99848,,1,0,0,0,1,0
-PRMT1,Q99873,epigenetic_writer,143,136,0,0,7,2
+PRMT1,Q99873,epigenetic_writer,143,136,0,0,7,1
 SLC6A7,Q99884,solute_carrier,3,2,0,0,1,3
 CTRC,Q99895,protease,45,35,2,1,7,5
 RNF5,Q99942,e3_ligase,2,0,0,0,2,0
@@ -5168,7 +5168,7 @@ STARD7,Q9NQZ5,,3,1,0,0,2,1
 ACSS2,Q9NR19,enzyme_other,9,7,1,0,1,3
 DYRK4,Q9NR20,protein_kinase,76,65,0,0,11,6
 PARP11,Q9NR21,adp_ribosyltransferase,24,22,0,0,2,5
-PRMT8,Q9NR22,epigenetic_writer; ppi_domain,66,61,0,0,5,8
+PRMT8,Q9NR22,epigenetic_writer; ppi_domain,66,61,0,0,5,7
 DDX21,Q9NR30,dna_helicase,3,1,0,0,2,1
 SAR1A,Q9NR31,small_gtpase,2,0,0,0,2,0
 NANS,Q9NR45,enzyme_other,1,0,0,0,1,0
@@ -5247,7 +5247,7 @@ SLC38A7,Q9NVC3,solute_carrier,1,0,0,0,1,0
 FANCI,Q9NVI1,,1,0,0,0,1,0
 ATAD3A,Q9NVI7,enzyme_other,1,0,0,0,1,0
 ARL8B,Q9NVJ2,small_gtpase,1,0,0,0,1,0
-PRMT7,Q9NVM4,epigenetic_writer,55,49,0,0,6,5
+PRMT7,Q9NVM4,epigenetic_writer,55,49,0,0,6,4
 DDX18,Q9NVP1,dna_helicase,1,0,0,0,1,0
 KLHL11,Q9NVR0,ppi_domain; e3_ligase,1,0,0,0,1,0
 MRPS18A,Q9NVS2,,1,0,0,0,1,0

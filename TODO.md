@@ -216,8 +216,13 @@ Two loose ends, both minor and neither blocking:
 
 ## 2. Owner decisions outstanding
 
-### 2.1 Review chunk 11 — 47 undecided rows
-`review/11_papers_batches_0_4/` (gitignored, local only).
+### 2.1 Review chunk 11 — ~~47~~ **25 undecided rows**
+`review/11_papers_batches_0_4/` (gitignored, local only). **Narrowed on 2026-12-10**: 2.6 applied
+chunk 13, which superseded this chunk's 23 `term_proposals.csv` rows, and the 4
+`readout_labels_rows.csv` rows are now moot — Manual patch clamp, MST and GloSensor are in
+`data/readout_labels.csv`, and the narrowed `Automated patch clamp` pattern drafted here was taken
+verbatim. **What is left is the 23 `new_entries.csv` rows (each still needing a real name and both
+ratings) and the 2 `entry_proposals.csv` rows carrying your notes on K1 and R4.**
 
 | File | Rows | State |
 |---|---|---|
@@ -236,10 +241,18 @@ narrowed `Automated patch clamp` pattern that stops it swallowing manual descrip
 Apply with `py tools\apply_review.py review\11_papers_batches_0_4 --apply`, then re-run the m2
 relabel, then `py tools\build_db.py`.
 
-### 2.2 Unqualified "patch clamp" — about 2,800 campaigns
+### 2.2 Unqualified "patch clamp" — about 2,800 campaigns, **still open**
 They say only "by patch clamp assay" and currently resolve to `Automated patch clamp`. Should an
 unqualified mention be called automated at all? This is the largest patch-clamp group and only the
-owner can decide. Separate from 2.1, which fixes the ~310 campaigns that *do* say manual.
+owner can decide.
+
+**Partly narrowed on 2026-12-10, not answered.** Chunk 13 took the two groups that were measurably
+mislabelled: Manual patch clamp (T001) now holds 216 usage rows / 2,424 campaign-uses, and TEVC
+(T019) 153 rows / 384 campaign-uses, both suppressing `Automated patch clamp`, which fell 24,768 →
+23,337 campaign-uses. What is left in that 23,337 is the genuinely unqualified group, and it is
+still called automated. The chunk-19 finding bears on the answer: Molecular Devices' IonWorks and
+PatchXpress lead `ion_channel` at 198 campaigns but are no longer sold, so a good share of the
+unqualified mentions is historical rather than automated.
 
 ### 2.3 The draft backlog — 81 of 113 assay rows
 Every row still reads "draft by Claude; needs expert review", no row has a `reviewer` recorded, 41
@@ -261,11 +274,206 @@ query, not an alias change; RPS15's ten papers were all RIG-I studies where RPS1
 `10_literature_batches_0_3/literature_proposals.csv` (45 KB). Decide whether these are still wanted
 before spending time on them — some may be superseded.
 
-### 2.6 The term catalogue — measured 2026-12-03, waiting on you
-`crawl/term_catalog.csv`, 121 terms, 109 still candidates. **Drafted as
-`review/13_terms_catalog`: 44 proposals, every `decision` blank**, plus `measured_terms.csv` for
-all 121 and 39 drafted `data/readout_labels.csv` rows. Same kind of call as 2.1, and still the
-highest-value curation left.
+### 2.6 The term catalogue — ~~measured 2026-12-03~~ **applied 2026-12-10**
+`crawl/term_catalog.csv`, 121 terms, 109 still candidates. Drafted as `review/13_terms_catalog`:
+44 proposals, `measured_terms.csv` for all 121, and 39 drafted `data/readout_labels.csv` rows.
+**Decided on 2026-12-10 from `review/13_terms_catalog/DECISIONS.md`: 39 accepted, 5 rejected.**
+
+**What was decided.** Tier A all 19, Tier B all 11, Tier C 9 of 10 (T078 rejected: it matches T4
+and T5, which already carry `Radiometric`, on the strength of 1 campaign), Tier D all 4 rejected
+(0 campaigns each; the catalogue rows stay on disk for a later pass). The nine measured but
+unproposed terms (PRESTO-Tango 56 campaigns, NanoBiT 38, ChIP 25, TMRM 19, SNAP-tag 17, lipolysis
+14, vanadate-sensitive ATPase 12, cell-surface expression 11, comet assay 9) were **not** promoted,
+so accepting any of them later costs a second relabel.
+
+**`suppresses` was the one decision that split.** It was kept on T001 (Manual patch clamp) and T019
+(TEVC), where the broad label is factually wrong, and dropped on T067 (SPA), T089 (Z'-LYTE), T081
+(malachite green) and T068 (Thioflavin-T), where the broader label is true and merely coarse, so
+both labels now ride on the campaign. The result is visible in the numbers and confirms the rule:
+`Automated patch clamp` fell 24,768 → 23,337 campaign-uses, while `Radiometric`,
+`Fluorogenic / FRET substrate` and `Absorbance / colorimetric` barely moved (+0, +0, +38) despite
+SPA, Z'-LYTE and malachite green taking 3,975, 2,547 and 782 campaign-uses beside them.
+
+**Result.** `usage_stats.csv` 118,095 → **122,088 rows**, readout labels **32 → 63** carried by the
+data (31 of the 35 accepted technology terms get rows; BiFC, biotinylated RNA pull-down, FLIM-FRET
+and PLA get none, all Tier C). No label disappeared. Build **128 assays / 114 kits / 0 warnings**,
+312 tests and 690 subtests pass (645 before; the readout-label checks are subtested per row), same
+single pre-existing schema error `['assays', 26, 'role']` and all 4,800 shards validate. Of the
+4,800 changed shards, **3,999 differ only in the `retrieved_on` / `method_version` stamp and 801
+have a real content change**, including all 37 class shards; no scope was gained or lost. Backups
+`data\backup\*_20261210_150133.csv` (term table) and the merge's own usage/condition backups.
+
+**Two things this reached that were not the point of the chunk:**
+
+- **HTS suitability (3.9) improved on its own.** `screening_from_pubchem.py` reads
+  `data/readout_labels.csv` and the readout rows of `usage_stats.csv`, so it had to be re-run and
+  its coverage went **101 → 116 of 128 entries measured**; the unmeasured list fell from 27 to 12.
+  AGG1 moved out of "names no readout this file can map" because Thioflavin-T is now a label, though
+  it still has too few records to score. Technology labels with any screening record: 55, with 20 or
+  more: 31.
+- **Fifteen entries now print a percentage beside their own curated readouts**, which is the half of
+  the vocabulary that reaches a card rather than only the "Most used" line: AGG1 and AGG3
+  (Thioflavin-T, 313 campaigns in `protein_aggregation`), PDE1 (SPA, 107), GPCR1 (GloSensor, 50),
+  Ph2 / ATP1 / ATP4 / H1 (malachite green and coupled-enzyme), GPCR4, GPCR6, IC4, E11 (SPA) and TF2
+  (GeneBLAzer, 9). Counted by label rather than by entry, **only 6 of the 35 accepted technology
+  labels were named by any entry's `readouts` text and 29 were not**, so those 29 showed only in the
+  "Most used for GENE" line until an entry's text is edited to name them — an `entry_proposals.csv`
+  change, not part of this chunk. **7 and 28 as of 2026-12-10**: see 2.7.
+
+**One edit outside the chunk, forced by accepting T001.** `data/readout_labels.csv`'s
+`Automated patch clamp` row carried the note "matches every 'patch clamp'; narrow it when a Manual
+patch clamp label exists". Its pattern was replaced with the narrowed one chunk 11 had drafted for
+exactly this moment, `^(?!.*\b(manual|conventional)\b).*patch[- ]clamp|qpatch|patchxpress|
+syncropatch|ionworks|ionflux|patchliner`. IC3 and IC5 still match it, so no card lost its label.
+The table is now 32 → **67 rows**.
+
+### 2.7 Z'-LYTE is on K1's card — **applied 2026-12-10**, 28 silent labels left
+`review/21_k1_zlyte_readout`, one `entry_proposals.csv` row, accepted and applied at the owner's
+request. Z'-LYTE was the largest of the 29 labels 2.6 left silent: 371 usage rows and 2,547
+campaign-uses, and **348 of 5,520 classifiable `protein_kinase` inhibition campaigns (6.3%)** for
+K1, which ranks it ahead of Kinase-Glo luminescence (4.9%) and fluorescence polarization (4.6%),
+both already on that card. K1's `readouts` now reads `... TR-FRET / HTRF; Z'-LYTE coupled-protease
+peptide assay; mobility shift ...`. No aggregate run (usage rows come from `evidence_labels`, which
+is untouched); `screening_stats.csv` was re-run because it maps readouts to labels, and **no entry's
+level moved** — K1 stays `high` with 9 mappable readouts instead of 8. 128 assays / 114 kits / 0
+warnings, 312 tests and 690 subtests pass, same single schema error.
+
+**A general trap found doing it, which applies to the other 28.** The term's own name cannot be used
+as the readout text. "Z'-LYTE coupled-protease **FRET** peptide" matches
+`Fluorogenic / FRET substrate` as well — `\bfret\b` there is preceded by "protease " and followed by
+" peptide", so neither the lookbehind nor the lookahead excludes it — and `readShare` takes the
+**best** share of every label an item names, so the card would have printed that label's 35,965
+campaign-uses instead of Z'-LYTE's 2,547 and hidden the number the edit exists to show. The wording
+was shortened to drop the word FRET and checked against all 67 label patterns. **Check any new
+readout phrase against the whole label table before adding it.**
+
+**Where this stands now: 7 of the 35 accepted technology labels are named by an entry and 28 are
+not.** Visible: SPA (3,975 campaign-uses, on GPCR4/GPCR6/IC4/PDE1/E11), Thioflavin-T (2,568, on
+AGG1/AGG3), **Z'-LYTE (2,547, on K1)**, malachite green (782, on H1/Ph2/GTP6/ATP1/ATP4), GeneBLAzer
+(711, on TF2), GloSensor (460, on GPCR1/PDE3), coupled-enzyme (410, on H1/ATP1/ATP4).
+
+Of the 28 silent, **24 carry usage rows and 4 carry none** (FLIM-FRET, BiFC, biotinylated RNA
+pull-down, PLA — all Tier C). The 24, largest first by campaign-uses: Manual patch clamp (2,424),
+MST (2,027), plasmid DNA relaxation (1,756), EROD/MROD (842), topoisomerase DNA cleavage (578),
+activity-based probe labelling (414), TR-FIA/DELFIA (400), TEVC (384), aPTT/PT (148), jump dilution
+(130), P450 heme difference spectroscopy (124), HPLC/HPTLC (90), HDX-MS (85), chemoproteomic
+pull-down (73), PhosphoSens (70), FRAP (29), MSD electrochemiluminescence (24), co-IP with immunoblot
+(18), DARTS (15), HiBiT degradation (8), nanoDSF (8), genetically encoded biosensor (6), TRUPATH (4),
+fluorescent substrate uptake (4).
+
+**Manual patch clamp and TEVC were done on 2026-12-10 (2.8); MST on the same day (2.9).** Still
+worth doing: **plasmid DNA relaxation plus topoisomerase DNA cleavage** on TOP1/TOP2/TOP3 (1,756 and
+578 campaign-uses, both currently folded into `Gel-based (PAGE / EMSA)`), and **EROD/MROD** (842) on
+the CYP entries.
+
+### 2.8 Manual patch clamp and TEVC on IC3 and IC5 — **applied 2026-12-10**
+`review/22_ic_electrophysiology_readouts`, 2 field changes accepted and **1 left undecided**, at the
+owner's request. IC3's readouts gained `Manual whole-cell patch clamp` and `Two-electrode voltage
+clamp in oocytes (TEVC)`; IC5's gained both too, with the manual one labelled as the hERG reference
+method. 9 of the 35 accepted technology labels are now named by an entry, 26 are not.
+
+**The measured case is strong for IC3 and absent for IC5.** For IC3 in `ion_channel` under
+inhibition (1,837 classifiable campaigns), Manual patch clamp is 149 (8.1%), its second readout
+behind automated patch clamp at 83.7%; TEVC is 17 (0.9%) at class scope but has 141 gene-scope rows
+concentrated on ligand-gated channels (CHRNA7 54, HTR3A 24, SCN5A 24, GRIN2B 18). **IC5 carries zero
+rows in `usage_stats.csv`** because its `evidence_labels` is empty, as a counterscreen, so no readout
+on that card has ever printed a share and these two do not either — the change there is editorial.
+
+**Two things flagged rather than worked around:**
+
+- **IC3's name is now narrower than its content.** The entry is called *Automated patch clamp*, and
+  the two readouts added are exactly the two chunk 13 established are **not** automated patch clamp
+  (T001 and T019 both carry `suppresses = Automated patch clamp`). A rename to *Patch clamp and
+  voltage clamp electrophysiology* is the chunk's third row, **left undecided** — `apply_review.py`
+  skips it while the `decision` cell is blank and reports it as "1 row without a decision".
+- **TEVC on IC5 is the weakest of the four additions.** IC5 is the hERG-and-related counterscreen,
+  and TEVC's busiest genes are CHRNA7, HTR3A and GRIN2B, not KCNH2 — it is primary characterisation
+  of ligand-gated channels in oocytes, not a cardiac-liability method. Added because it was asked
+  for, and placed last in the list for that reason.
+
+Also: the Manual and TEVC usage rows exist identically for **IC1 and IC2**, because all three share
+`evidence_labels = Ion channel activity`, so the usage data does not single out IC3. IC1 and IC2 keep
+showing both labels in their "Most used for GENE" line without naming them, which is right — those
+are different experiments.
+
+**The wording trap, second instance, and it bites the other way.** `Manual (conventional) whole-cell
+patch clamp` matches **no label at all**: `Manual patch clamp`'s gap `[a-z -]{0,25}` does not admit
+brackets, so neither "manual" nor "conventional" connects to "patch clamp", and the narrowed
+`Automated patch clamp` pattern excludes any item containing "manual", so that one does not catch it
+either. Every wording was checked against all 67 label rows first.
+
+**One visible consequence**: IC5's measured HTS suitability moved **high → moderate**, because the
+weighting now includes two methods with almost no screening deposits. For a counterscreen read by
+manual electrophysiology that is the more honest level, but it is a change a visitor can see. IC3
+stayed `low`.
+
+### 2.8a A latent defect this exposed in `screening_from_pubchem.py` — **fixed 2026-12-10**
+`entry_readout_labels` matched each pattern against the **whole** `readouts` field, while the page
+splits on `[;|]` and tests each item (`split` in `docs/index.html`). The function's own docstring
+claimed it used "the same keyword mapping as the page", and for an unanchored pattern it did.
+
+Accepting T001 in 2.6 made `Automated patch clamp`'s pattern anchored
+(`^(?!.*\b(manual|conventional)\b).*patch[- ]clamp|...`), and anchoring means something different
+against a joined field than against one item. **The moment IC3 listed a manual rig beside the
+automated one, the word "manual" appeared somewhere in the field and the automated label stopped
+matching here while still matching on the page.** IC3 lost it, and was scored `very_low` on the 20
+records of the readout it had just acquired instead of `low` on 94. The published table said so for
+one build.
+
+Fixed by splitting on `[;|]` and testing each item, which is what the docstring always claimed.
+After the fix IC3 is back to `low`, basis `Automated patch clamp`, 94 records and 5 screens. **No
+other entry's level moved because of the fix** (15 entries' mapped labels changed, all from the
+chunk 13/21/22 additions). Pinned by 4 new tests in
+`tests/test_screening_stats.py::TestAnEntrysReadoutsAreMappedOneItemAtATime`, which were checked to
+fail against the old code — 312 → **316 tests**.
+
+**The general lesson, worth remembering before the remaining readout edits:** an anchored pattern in
+`data/readout_labels.csv` is only safe if every consumer splits the field the same way. There are
+three consumers — the page's `readShare`, the page's instrument gating, and this script — and they
+now agree. Any fourth must split too.
+
+### 2.9 MST on the binding entries — **applied 2026-12-10**, and a structural finding
+`review/23_mst_binding_readouts`, **3 field changes accepted (ATP3, GTP3, RNA2) and 3 left
+undecided (G1, G2, G3)**, at the owner's request. MST was the largest remaining silent label: 2,027
+campaign-uses, 1,120 usage rows, and 100% of its matching records unlabelled before 2.6.
+**10 of the 35 accepted technology labels are now named by an entry, 25 are not.** No entry's
+measured suitability moved; 316 tests pass; 128 assays / 114 kits / 0 warnings.
+
+**MST's biggest number cannot pick an entry, and the obvious targets are the wrong ones.** Usage
+rows are scoped by `evidence_labels`, so **G1, G2, G3 and G7 all show the identical 322
+campaign-uses** purely because those four carry `Ligand binding affinity` and nothing else. That is
+TODO 4b item 2 and the chunk-17 pairing rule appearing again. On fit, all four are poor homes,
+because each is a **single-method entry whose `measures` line is that one technique's own
+observable**:
+
+| entry | measures | does MST report it? |
+|---|---|---|
+| G1 Thermal shift (DSF) | ligand-induced change in melting temperature | no |
+| G2 Direct binding kinetics (SPR / BLI) | association/dissociation rates | no — MST gives a Kd, not kon/koff |
+| G3 ITC | binding thermodynamics and stoichiometry | no — neither enthalpy nor stoichiometry |
+| G7 ASMS | compounds selected from mixtures, read by MS | no — MST is not mass spectrometry |
+
+MST belongs instead in the **multi-method direct-binding entries**, whose `measures` line asks a
+generic binding question and whose `readouts` are already a list: **ATP3** ("compound binding to the
+nucleotide pocket or an allosteric site", 36 campaign-uses), **GTP3** ("**affinity**, kinetics or
+covalent modification", 19) and **RNA2** ("direct binding of compounds to the RNA or the RNA-protein
+complex", **0** — accepted on fit, and it prints no share, like the IC5 rows in 2.8). G1/G2/G3 are
+drafted and left undecided because that is where the 322 lives and wanting it is reasonable; taking
+them reproduces the IC3 naming defect three times over.
+
+**The recommendation for the 322: give MST its own entry.** G1, G2, G3 and G7 are the project's own
+pattern for a generic biophysical method — one entry per method, named for it, with its own
+`measures` line. MST is the fifth such method and the only one without an entry, which is exactly
+why it has nowhere to go. A new generic entry (*Microscale thermophoresis (MST) binding check*,
+`measures` = ligand-induced change in thermophoretic mobility in free solution, `evidence_labels =
+Ligand binding affinity`) would carry the full 322 honestly and leave G1–G3 correct. That is a
+`new_entries.csv` row needing a role, classes, conditions, reagents and both ratings, so it is a
+separate chunk, the owner's call, and it would join the 2.3 draft backlog.
+
+Not touched, with reasons in the chunk: G7 (ASMS, wrong method family despite the 322); K3 (85),
+R1/R2/R5 (107), U6 (48), NR3 (39), TF1 (33), GTP7 (19), E4/E9/E12, PPI1/PPI3/PPI4, IC4 — all
+tracer-displacement, immunoassay, membrane or proximity formats, and MST is not run as a displacement
+assay; E5 (cellular, and MST is cell-free).
 
 Each term was matched against all 455,000 assay records in `build_cache/`, replaying `m2_label.py`
 exactly (same `norm()`, same word-bounded literal regex, same text), so every row says how many of
@@ -478,11 +686,16 @@ own has 8 in 430) and `E11` high → low (radiometric). Twelve entries get no le
 than falling back to a guess: AGG1, E5, ENZ2, ENZ4, G3, GPCR7, GTP5, K2, K4, PDE2, Ph3, U5.
 
 **What is left here.**
-- The 12 unmeasured entries are unmeasured for two different reasons, and only one is fixable:
-  AGG1, ENZ2, ENZ4, GPCR7, K2, K4, PDE2, Ph3 and U5 name readouts that match **no row** in
-  `data/readout_labels.csv` (K2 is "same readout as K1", GPCR7 is a counterscreen with no readout of
-  its own). Giving those entries readouts the label table can match would measure them. E5, G3 and
-  GTP5 name only readouts with too few deposits, which no edit fixes.
+- ~~The 12 unmeasured entries~~ **Re-measured 2026-12-10** after chunk 13 grew
+  `data/readout_labels.csv` from 32 to 67 rows: coverage is now **116 of 128 entries**, up from 101,
+  and the unmeasured list fell from 27 to **12 — AGG1, E5, ENZ2, ENZ4, G3, GPCR7, GTP5, K2, K4,
+  PDE2, Ph3, U5**, levels very_high 30, high 41, moderate 23, low 18, very_low 4. The split is now
+  8 that name no readout this file can map (ENZ2, ENZ4, GPCR7, K2, K4, PDE2, Ph3, U5 — K2 is "same
+  readout as K1", GPCR7 is a counterscreen with no readout of its own) and 4 that name only readouts
+  with fewer than 20 deposits (AGG1, E5, G3, GTP5). **AGG1 crossed from the first group to the
+  second** because Thioflavin-T is now a label, which is the mechanism this item predicted: giving
+  an entry readouts the label table can match does measure it, but only if the deposits are there.
+  The remaining 8 need a readouts edit; the 4 need a newer deposit source.
 - The evidence base skews to the NIH MLSCN/MLPCN era (roughly 2004-2012), so a readout that became
   routine later is under-counted: mobility shift (Caliper) has 126 records and 1 screening record.
   Stated in the glossary and the README. Fixing it needs a newer deposit source, not a code change.
@@ -871,6 +1084,38 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 ---
 
 ## 6. Done recently, for context
+
+Not yet committed (2026-12-10):
+
+- **The term catalogue is decided and in the data (2.6).** 39 of chunk 13's 44 proposals accepted,
+  5 rejected, and 35 new `data/readout_labels.csv` rows written (32 → 67, including the narrowed
+  `Automated patch clamp` pattern that accepting Manual patch clamp forced). The m2 relabel ran over
+  all 5,852 proteins with 0 parked and 0 failed, then the aggregate merged 5,148 new rows and
+  replaced 116,940: `usage_stats.csv` 118,095 → **122,088 rows**, readout labels **32 → 63**.
+  `screening_stats.csv` had to be regenerated from the new label table and its coverage rose
+  **101 → 116 of 128 entries**. Build 128 assays / 114 kits / 0 warnings; 312 tests and 690 subtests
+  pass; the one pre-existing schema error is unchanged. 4,800 shards changed, 801 of them for real.
+  See 2.6 for the decisions and 3.9 for the suitability side effect.
+- **Z'-LYTE reaches K1's card (2.7).** `review/21_k1_zlyte_readout`, one field change to K1's
+  `readouts`, which takes the largest of the labels chunk 13 left silent and puts its measured 6.3%
+  share on the entry it belongs to. 7 of the 35 new technology labels are now named by an entry, 28
+  still are not. The wording avoids the word FRET on purpose — see 2.7 for why that matters for the
+  remaining 28.
+- **Manual patch clamp and TEVC reach IC3 and IC5 (2.8).** `review/22_ic_electrophysiology_readouts`,
+  2 field changes applied and a rename of IC3 left undecided for you. 9 of the 35 new technology
+  labels are now named by an entry, 26 are not. IC5's measured suitability moved high → moderate,
+  which is the honest level for a counterscreen read by manual electrophysiology.
+- **A latent defect in `screening_from_pubchem.py`, found and fixed (2.8a).** It matched readout
+  patterns against the whole `readouts` field while the page splits on `[;|]` per item. Harmless
+  until 2.6 made the `Automated patch clamp` pattern anchored — after which IC3 lost that label here
+  while keeping it on the page, and was published `very_low` on 20 records instead of `low` on 94 for
+  one build. Fixed, and pinned by 4 new tests (312 → **316**).
+- **MST reaches the binding entries (2.9).** `review/23_mst_binding_readouts`, 3 field changes
+  applied to ATP3, GTP3 and RNA2 and 3 left undecided for you on G1/G2/G3. 10 of the 35 new
+  technology labels are now named by an entry, 25 are not. **The finding worth reading**: MST's
+  largest count (322) is shared identically by G1, G2, G3 and G7 because they share an evidence
+  label, and all four are single-method entries MST does not fit — the clean answer is a new entry of
+  MST's own, which is yours to decide.
 
 Not yet committed (2026-12-01 and 2026-12-02):
 

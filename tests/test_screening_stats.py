@@ -188,6 +188,52 @@ class TestWhatIsScoredAsAScreeningRecord(unittest.TestCase):
         self.assertEqual(sfp.SCREEN_CATEGORIES, {1, 2, 3, 4})
 
 
+class TestAnEntrysReadoutsAreMappedOneItemAtATime(unittest.TestCase):
+    """Readouts are a `;`-separated list, and each item names its own technology.
+
+    Matching a pattern against the joined field instead silently loses a label when the pattern is
+    anchored. IC3's `Automated patch clamp` pattern is
+    `^(?!.*\\b(manual|conventional)\\b).*patch[- ]clamp|qpatch|...`, so the moment IC3 listed a
+    manual rig beside the automated one, the whole field contained the word 'manual' and the
+    automated label stopped matching here while still matching on the page. IC3 was then scored
+    very_low on 20 records instead of low on 94."""
+
+    PATTERNS = [("Automated patch clamp",
+                 re.compile(r"^(?!.*\b(manual|conventional)\b).*patch[- ]clamp|qpatch|patchxpress",
+                            re.I)),
+                ("Manual patch clamp",
+                 re.compile(r"\b(manual|conventional)\b[a-z -]{0,25}patch[- ]clamp", re.I))]
+
+    def labels_for(self, readouts):
+        assays = [{"entry_id": "X", "readouts": readouts}]
+        return sfp.entry_readout_labels(assays, self.PATTERNS)["X"]
+
+    def test_an_anchored_pattern_survives_a_later_item(self):
+        self.assertEqual(
+            self.labels_for("Planar-chip automated patch-clamp electrophysiology; "
+                            "Manual whole-cell patch clamp"),
+            {"Automated patch clamp", "Manual patch clamp"})
+
+    def test_order_does_not_decide_which_labels_are_found(self):
+        a = self.labels_for("Manual whole-cell patch clamp; Automated patch clamp")
+        b = self.labels_for("Automated patch clamp; Manual whole-cell patch clamp")
+        self.assertEqual(a, b)
+        self.assertEqual(a, {"Automated patch clamp", "Manual patch clamp"})
+
+    def test_the_pipe_is_a_separator_too(self):
+        """docs/index.html splits on [;|], so this must as well."""
+        self.assertEqual(
+            self.labels_for("Planar-chip automated patch-clamp electrophysiology|"
+                            "Manual whole-cell patch clamp"),
+            {"Automated patch clamp", "Manual patch clamp"})
+
+    def test_the_real_table_still_credits_ic3_with_the_automated_label(self):
+        rows = {r["entry_id"]: r for r in
+                csv.DictReader(open(os.path.join(ROOT, "data", "screening_stats.csv"),
+                                    newline="", encoding="utf-8-sig"))}
+        self.assertIn("Automated patch clamp", rows["IC3"]["readout_labels"])
+
+
 class TestTheCommittedTable(unittest.TestCase):
     def test_every_row_names_a_real_entry_and_a_real_level(self):
         with open(TABLE, newline="", encoding="utf-8-sig") as h:

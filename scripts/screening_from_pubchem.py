@@ -235,11 +235,19 @@ def entry_readout_labels(assays, patterns):
     """An entry's readouts, mapped to the technology labels the campaign data uses.
 
     Same keyword mapping as the page's readout shares and instrument gating, so an entry cannot be
-    credited here with a readout it is not credited with there."""
+    credited here with a readout it is not credited with there.
+
+    One item at a time, split on [;|] exactly as the page does (`split` in docs/index.html), and NOT
+    against the whole field. An anchored pattern means something different against the two: when
+    IC3's readouts gained 'Manual whole-cell patch clamp' beside the automated one, the narrowed
+    `Automated patch clamp` pattern `^(?!.*\\b(manual|conventional)\\b).*patch[- ]clamp` stopped
+    matching the joined field, because the word 'manual' now appeared somewhere in it. IC3 lost its
+    automated label here while keeping it on the page, and was scored very_low on the 20 records of
+    a readout it had just acquired."""
     out = {}
     for a in assays:
-        text = a.get("readouts") or ""
-        got = {lab for lab, rx in patterns if rx.search(text)}
+        items = [t.strip() for t in re.split(r"[;|]", a.get("readouts") or "") if t.strip()]
+        got = {lab for lab, rx in patterns if any(rx.search(t) for t in items)}
         out[a["entry_id"]] = got
     return out
 
