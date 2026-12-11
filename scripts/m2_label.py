@@ -302,8 +302,12 @@ HOSTS = re.compile(r"sf9|sf21|high[\s-]?five|\bhi5\b|bl21|e\.?\s?coli|escherichi
 
 # Bump this when a labeling RULE in this file changes (not the term table, which has its own hash).
 # build_database.py and bindingdb_label.py put it in the label cache key, so cached labels are redone (no downloads).
-RULES_VERSION = "rules3"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
+RULES_VERSION = "rules4"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
                              # 2026-11-12: a protein's EC number can imply its activity term (EC_IMPLIES)
+                             # 2026-12-11: lysates, kinobeads, homogenates, microsomes and vesicles count as
+                             #   cell-free (LYSATE), and LIVE_READOUT also catches trafficking / translocation /
+                             #   localization / accumulation / recruitment. Both measured against ChEMBL's BAO
+                             #   assay format; see TODO 5.1 and review/28_context_vs_chembl_bao.
 
 # Assays run on membrane preparations (or [35S]GTPgammaS / Eu-GTP binding, which needs membranes) are cell-free,
 # even when the receptor was "expressed in CHO cells" or ChEMBL lists a cell type. Plural "membranes" or an explicit
@@ -315,21 +319,44 @@ MEMBRANE_BAO = {"cell membrane format"}     # not "subcellular format": ChEMBL a
 # ... unless the text says the cells were intact or living, or the readout is one only living cells give
 WHOLE_CELL = re.compile(r"\b(?:whole|intact|live|living)(?:[\s-]+[\w-]+){0,2}?[\s-]+cells?\b|whole[\s-]cell\b|"
                         r"proliferat|viability|apoptosis|western blot|in vivo|xenograft|\bsirna\b|cetsa", re.I)
-# ChEMBL often writes "expressed in HEK293 cell membrane" for ordinary cell assays; these readouts give them away
+# ChEMBL often writes "expressed in HEK293 cell membrane" for ordinary cell assays; these readouts give them away.
+# trafficking/translocation/localization/accumulation/recruitment were added 2026-12-11: without them, 20 live-cell
+# assays whose membrane is a DESTINATION ("BSEP trafficking to cell membrane in MDCK2 cells") read as cell-free.
 LIVE_READOUT = re.compile(r"calcium|\bca2\+|\bcamp\b|current|membrane potential|surface|density|reporter|corrector|"
                           r"potentiat|activation of|induced activation|internali[sz]|arrestin|impedance|\bflux\b|"
                           r"uptake|efflux|secretion|fluorescen\w* imaging|integrity|permeab|\bldh\b|cytotox|flipr|"
-                          r"patch[\s-]?clamp|electrophysiolog", re.I)
+                          r"patch[\s-]?clamp|electrophysiolog|"
+                          r"traffick|translocat|localiz|localis|accumulat|recruitment", re.I)
+
+# A lysate, a kinobead or MIB pulldown, a homogenate, a cell extract, microsomes or membrane vesicles hold no
+# intact cell, so the assay is cell-free. This has to be tested BEFORE CELLISH, which matches the bare word
+# "cell" and so reads "cell lysate" as a cell assay: 5,603 campaigns were labeled cell-based that way, nearly
+# all of it kinase chemoproteomics (kinobead and MIB selectivity profiling, concentrated on RPS6KA3, RPS6KA1,
+# MARK2, PLK1, CDK2). ChEMBL calls 4,847 of them "subcellular format", which is BAO's class for exactly this,
+# and on these ChEMBL is right and we were wrong. Measured 2026-12-11 against ChEMBL's `bao_label`; the
+# evidence and the rows that must NOT move are in review/28_context_vs_chembl_bao.
+# Two things are deliberately NOT here, both measured on 2026-12-11 before being left out:
+#   "proteomics", because it also describes proteomics run on treated cells; and
+#   "pulldown" / "affinity capture", because a pulldown is a DETECTION step, not a preparation, and it
+#   usually follows dosing live cells -- it produced 751 flips of which 728 contradicted a ChEMBL
+#   "cell-based format" ("Binding affinity to AAK1 in human NCI-H23 cells at 1 uM by mass spectrometry
+#   based pull down assay"). Keep this list to words that name the preparation the assay runs in.
+LYSATE = re.compile(r"\blysates?\b|\blysed\b|\bkinobeads?\b|\bmib\b|multiplexed inhibitor bead|"
+                    r"\bhomogenates?\b|cell[\s-]+extracts?\b|\bcytosolic\s+(?:extract|fraction)\b|"
+                    r"\bmicrosom\w+|\bvesicles?\b", re.I)
 
 
 def context_of(text, bao="", cell_type=""):
     """cell-based or cell-free. Protein made in insect or bacterial cells is still cell-free,
     and so is an assay on membranes prepared from cells: [35S]GTPgammaS / Eu-GTP binding, or a text (or ChEMBL
-    format) naming membranes with no readout that needs living cells."""
+    format) naming membranes with no readout that needs living cells. A lysate, kinobead or microsome
+    preparation is cell-free too, even though its description says "cell"."""
     if not WHOLE_CELL.search(text):
         if GTP_BINDING.search(text):
             return "cell-free"
         if (MEMBRANE.search(text) or bao in MEMBRANE_BAO) and not LIVE_READOUT.search(text):
+            return "cell-free"
+        if LYSATE.search(text) and not LIVE_READOUT.search(text):
             return "cell-free"
     stripped = EXPRESSION.sub(" ", text)
     if CELLISH.search(stripped) or ANTIPROLIF.search(stripped):

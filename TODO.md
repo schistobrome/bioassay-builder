@@ -1131,11 +1131,35 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
     carries ChEMBL's `bao` term next to our own derived `context`, so the comparison was already
     joined and sitting on disk. Over **454,860 labelled campaigns in 5,852 genes** (443,227 of them
     ChEMBL), **389,877 rows are comparable: 358,940 agree (92.1%) and 30,937 do not.**
-    - **One direction dominates the error.** 18,982 of the 30,937 — 61% — are rows **we call
-      cell-free that ChEMBL calls `cell-based format`**, which is the direction that misleads: it
-      tells a reader no cells, culture or permeability are involved when they are. The reverse
-      direction is smaller and splits up: 6,264 we call cell-based against `single protein format`,
-      4,953 against `subcellular format`, 470 against `cell membrane format`.
+    - **The 18,982 largest disagreements are deliberate, and 18,962 of them are ours to keep.**
+      They are rows we call cell-free that ChEMBL calls `cell-based format`, which looked like the
+      misleading direction until the cause was traced. `context_of` already reads `bao` at
+      `m2_label.py:339` and accepts ChEMBL's answer unless one of our rules overrides it; every one
+      of the 18,982 traces to such a rule and the "no rule fired" category is **zero**. Causes:
+      **12,739 (67.1%)** protein expressed in Sf9/insect/*E. coli* cells then assayed as purified
+      protein (`EXPRESSION`); **3,813 (20.1%)** membrane and membrane-vesicle assays (`MEMBRANE`);
+      **2,406 (12.7%)** [35S]GTPγS and Eu-GTP binding, concentrated on opioid, adenosine and
+      cannabinoid receptors where the format is standard; **24** hosts named without the word
+      "cells" (`HOSTS`). Only **20** are real errors — see the held fix below.
+    - **The other 11,955 disagreements run the other way and this is where the real defect is**
+      (measured 2026-12-11). We say cell-based, ChEMBL says a biochemical or cell-free format.
+      Attributed with a faithful reconstruction of the decision — including the term override at
+      lines 697-699 — that **agrees with the stored `context` on 451,746 of 454,860 rows
+      (99.315%)**. Causes: **P1 `CELLISH` 7,586 (63.5%), of which 5,603 are wrong**; **T, the
+      cell-based-only term override, 3,984 (33.3%), of which only 104 are wrong**; P3 `cell_type`
+      278, mixed; U unattributed 94; P2 `ANTIPROLIF` 13, wrong.
+    - **The defect: 5,267 lysate assays are published as cell-based** (plus 336 microsome and
+      vesicle ones). They name a cell lysate, kinobeads, MIB, a homogenate, a cell extract or a
+      proteomics pull-down — no intact cell anywhere — and `CELLISH` matches the bare word "cell" in
+      "cell lysate". ChEMBL classes 4,847 of them `subcellular format`, which is exactly BAO's class
+      for a lysate, so here **our label is wrong and ChEMBL's is right**. It hid in kinase
+      chemoproteomics: RPS6KA3 66, RPS6KA1 56, MARK2 46, PLK1 45, CDK2 41, then JAK1, MAPK14, MARK3,
+      STK24, STK10. It also moves `in_v1_scope`, which is set from `context` at line 709. Held fix
+      in 5.1 below.
+    - **The honest pair of figures is 92.1% raw agreement and about 98.5% correct.** Of the 30,937
+      disagreements roughly **5,740 are ours** (5,603 + 104 + 13, plus some mixed P3) and the rest
+      are ChEMBL's errors or vocabulary mismatch — so our own error rate on this axis is about
+      **1.5%**, nearly all of it the lysate bug. The 5,740 is pattern-matched, not read row by row.
     - **3,790 rows cannot be expressed at all**, because BAO calls them `tissue-based format`
       (2,987) or `organism-based format` (803) and we have only cell-free and cell-based. This is
       the concrete argument for the `scope` split, measured rather than argued.
@@ -1154,12 +1178,10 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
       labels. The 92.1% figure above is per campaign and does not depend on that join.
     - **Written up as `review/28_context_vs_chembl_bao`**, which carries findings only: no
       `entry_proposals.csv`, so the apply script reports 0 changes by design. It holds the four
-      causes, the per-gene breakdown (1,547 rows), the 20 wrong rows in full, and one suggested
-      `LIVE_READOUT` fix that is **not recommended now** — it needs a `RULES_VERSION` bump, which
-      relabels all 454,860 records, to correct 20 rows that move no published figure. Batch it into
-      the next relabel pass. The owner's second decision there is whether the 3,790 tissue-based and
-      organism-based rows justify a third and fourth `context` value, which would also touch
-      `in_v1_scope` at `m2_label.py:709`.
+      causes, the per-gene breakdown (1,547 rows) and the 20 wrong rows in full. Still open there:
+      whether the 3,790 tissue-based and organism-based rows justify a third and fourth `context`
+      value, which would also touch `in_v1_scope` at `m2_label.py:709`.
+
   - **A curated check on detection technology, which the ChEMBL comparison cannot give.**
     `data/public/pubchem/Extras/Aid2CategorizedComment.gz`
     carries curated BAO terms for a small set of AIDs: **280 with a `BAO: assay format`** (7 values)
@@ -1327,11 +1349,113 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
   (`crawl/skipped.csv.before_gene_column`, `crawl/worklists/batch_05_fetch.log`) untracked with
   `rm --cached` in `5ae1933`. Both still on disk.
 
+### 5.1 Written and verified, waiting on the next m2 relabel — two `context` fixes
+
+**Both fixes are in `scripts/m2_label.py` in the working tree as of 2026-12-11, and
+`RULES_VERSION` is bumped `rules3` → `rules4`.** Nothing has changed on the site and nothing needs
+rebuilding: `tools/build_db.py` does not import `m2_label`, `data/` is untouched, and the labels in
+`build_cache/m2_data` are the old ones until somebody relabels. The bump is in the label cache key,
+so **the next relabel picks both fixes up automatically** — which is exactly what the owner asked
+for on fix A, and fix B was written on their instruction the same day.
+
+Suite after the change: **316 tests and 693 subtests pass**, unchanged.
+
+#### Measured effect of the two together
+
+Isolated properly, by deciding `context` under `rules3` and `rules4` from the same text, both
+including the cell-based-only term override at lines 697-699:
+
+| | |
+|---|---|
+| cell-based → cell-free | **6,303 rows** |
+| cell-free → cell-based | 29 rows |
+| agreement with ChEMBL's BAO format | **92.09% → 93.19%**, 4,296 more rows agreeing |
+
+Both test sets are clean: all **20** fix-A rows flip to cell-based, **5,131 of 5,551** lysate rows
+flip to cell-free (the other 420 are held back by a `LIVE_READOUT` match, which is the guard working
+as intended), and **0 of 2,035** non-lysate cause-P1 rows and **0 of 3,984** cause-T rows move.
+
+`in_v1_scope` is set from `context` at line 709, so those 6,303 campaigns change scope as well as
+description. They sit mostly in the kinase entries (K1, K3, K6) and the generic G entries, so expect
+visible movement in the cell-free / cell-based shares there when the relabel runs. **That is the
+point of the fix, but it is the thing to look at in the before-and-after.**
+
+#### Fix B — `CELLISH` read "cell lysate" as a cell assay
+
+`CELLISH` matches the bare word `cells?`, so a lysate assay read as cell-based. The new `LYSATE`
+regex is tested *ahead of* `CELLISH`, mirroring the `MEMBRANE` branch: a lysate, kinobeads, MIB, a
+homogenate, a cell extract, a cytosolic fraction, microsomes or vesicles with no `LIVE_READOUT`
+present is cell-free. ChEMBL classes 4,847 of these `subcellular format`, BAO's class for exactly
+that, so here ChEMBL was right and we were wrong. It hid in kinase chemoproteomics — RPS6KA3,
+RPS6KA1, MARK2, PLK1, CDK2, JAK1, MAPK14, MARK3, STK24, STK10.
+
+**Two words were deliberately left out of `LYSATE`, after measuring them.** `proteomics`, because it
+also describes proteomics run on treated cells. And `pulldown` / `affinity capture`, because a
+pulldown is a *detection* step rather than a preparation and usually follows dosing live cells: it
+produced **751 flips of which 728 contradicted** a ChEMBL `cell-based format`, for example *"Binding
+affinity to AAK1 in human NCI-H23 cells at 1 uM by mass spectrometry based pull down assay"*. Keep
+that list to words naming the preparation the assay runs in.
+
+**Known limitation, not fixed.** 893 of the flips still contradict a ChEMBL `cell-based format`.
+Most of those are ChEMBL mislabelling a subcellular fraction and our new answer is the better one —
+microsomes (213), vesicles (24), homogenates (21) and cytosolic fractions (54) are textbook
+cell-free, as in *"Inhibition of AlkCDase in microsomes of human HeLa cells"*. But a minority is
+genuinely ours now: **where the compound was dosed on living cells and the lysate is only the
+readout**, ChEMBL is right and we are wrong — *"Inhibition of kinobead binding to ABL in human K562
+cells incubated for 30 mins"* (22 rows) and *"Inhibition of BSEP in human hepatocytes … in cell
+lysates"* (part of the 559 lysate contradictions). Catching dose-on-cells-then-lyse needs more than
+a word list, and chasing it with another regex would risk the 5,131 rows the fix gets right. Left as
+a documented limit.
+
+**Related and separate: 104 term over-reaches.** `Apoptosis / DNA damage (cellular)` fires on
+purified caspase FRET assays (27) and `Cellular histone modification` on biochemical HDAC assays
+(21). That is a `scripts/term_table.csv` synonym narrowing, not a code change, and is best done
+after the relabel since both touch the same labels.
+
+#### Fix A — `LIVE_READOUT` was missing four words
+
+**The defect.** `LIVE_READOUT` in `scripts/m2_label.py:319` is the guard that stops `MEMBRANE`
+(line 312) from calling an ordinary cell assay cell-free when the description says "cell membrane" —
+the comment at line 318 says exactly that. It lists `uptake`, `efflux` and `internalization` but not
+**trafficking, translocation, localization or accumulation**, so 20 campaigns whose membrane is a
+destination inside a living cell are published as cell-free. All 20 contradict standing rule 2 of
+2026-11-11, *a binding format that needs cells is a cell-based assay*.
+
+**The change, now written.** `traffick|translocat|localiz|localis|accumulat|recruitment` added to the
+`LIVE_READOUT` alternation, and `RULES_VERSION` bumped with a dated comment, since
+`build_database.py` and `bindingdb_label.py` put it in the label cache key.
+
+**It passed the verification.** `localiz` and `accumulat` are broad enough to have been the risk
+here, so the measurement was the point: all **20** rows in
+`review/28_context_vs_chembl_bao/wrong_rows.csv` flip to cell-based, and of the cause-B rows that
+were already right — the radioligand displacements from CHO, HeLa, HEK, THP-1 and Sf9 membranes —
+none moved. Across the whole corpus fix A moves **29** rows cell-free → cell-based: the 20 plus 9
+more `cell membrane format` rows of the same kind.
+
+**Expected effect on the site: none visible.** 20 of 454,860 campaigns, spread over 15 entries (G1,
+G2, G3, G5, G7, GPCR1–GPCR4, GPCR6, GPCR8, GPCR9, K1, K3, K6) whose campaign totals run 46,888
+(GPCR4) to 471,409 (G1–G3, G7). This is correctness hygiene, not a figure change — which is why it
+waits for a pass someone is running anyway.
+
 ---
 
 ## 6. Done recently, for context
 
 Not yet committed (2026-12-11):
+
+- **Two `context` labelling fixes written into `scripts/m2_label.py`, `RULES_VERSION` `rules3` →
+  `rules4` (5.1).** `LYSATE` added and tested ahead of `CELLISH`, so lysates, kinobeads,
+  homogenates, cell extracts, microsomes and vesicles are cell-free; `LIVE_READOUT` extended with
+  trafficking / translocation / localization / accumulation / recruitment. Measured like for like:
+  **6,303 rows move cell-based → cell-free and 29 the other way, and agreement with ChEMBL's BAO
+  assay format rises 92.09% → 93.19%** (4,296 more rows agreeing). Both test sets clean — 20 of 20
+  fix-A rows flip, 5,131 of 5,551 lysate rows flip, 0 of 2,035 non-lysate cause-P1 rows and 0 of
+  3,984 cause-T rows move. `pulldown` and `proteomics` were measured and deliberately left out.
+  **Nothing on the site changed and nothing needed rebuilding**: `tools/build_db.py` does not import
+  `m2_label`, `data/` is untouched, and the cached labels stay as they are until a relabel runs,
+  which the `RULES_VERSION` bump then makes automatic. 316 tests and 693 subtests pass.
+
+Committed in `db38b6c`, `c8727e4` and `dd4b91c` (2026-12-11):
 
 - **85 of 128 entries are signed off — two thirds (2.3).** Six more blocks on 2026-12-11:
   solute_carrier (T4, which completes the pair T5 already started), epigenetic_writer (E1, E5, E6,
