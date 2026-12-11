@@ -254,7 +254,7 @@ still called automated. The chunk-19 finding bears on the answer: Molecular Devi
 PatchXpress lead `ion_channel` at 198 campaigns but are no longer sold, so a good share of the
 unqualified mentions is historical rather than automated.
 
-### 2.3 The draft backlog — **Track A and eleven Track B blocks done 2026-12-10; 56 drafts left**
+### 2.3 The draft backlog — **Track A and fourteen Track B blocks done; 48 drafts left**
 **Sheet: `review/24_draft_signoff/SIGNOFF.md`.** Re-measured 2026-12-10, and the old figures here
 (81 of 113, 41 without a DOI, 70 without plates) were stale.
 
@@ -284,26 +284,33 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     yet. R4's compound `role` was **not** touched, so TODO 3.8 is still open — signing it did not
     settle it.
 - **Track B, 96 drafts** across 32 classes. A real review, grouped in the sheet by class with the
-  busiest first, so stopping partway is sensible. **Eleven blocks signed off 2026-12-10, 40 entries
-  in all**: gpcr (GPCR1–GPCR10) and ion_channel (IC1–IC5) first; then ppi_domain (PPI1–PPI4),
-  enzyme_other (ENZ1–ENZ4) and cytochrome_p450 (CYP1–CYP4); then the three busiest single-entry
-  classes, receptor_ectodomain (R5), oxidoreductase (OX1) and generic (G7); then autophagy (AUTO1,
-  AUTO2), nuclear_receptor (NR1–NR4) and abc_transporter (T1, T2, T3, T5). **56 drafts in 21
-  classes remain**, and **72 of 128 entries now carry a reviewer and a review date.** The busiest
-  left are solute_carrier (1,685 campaigns, 1 entry — T4, the other half of T5's pair),
-  epigenetic_writer (1,395, 4), epigenetic_deacetylase (1,395, 3), lipid_kinase (1,233, 1), lyase
-  (1,195, 1) and phosphodiesterase (1,004, 3) — **13 entries would clear the six busiest left**.
-  Nothing above 1,700 campaigns is unsigned now, so each further block buys less traffic than the
-  one before.
+  busiest first, so stopping partway is sensible. **Fourteen blocks signed off, 48 entries in all**
+  — eleven on 2026-12-10: gpcr (GPCR1–GPCR10) and ion_channel (IC1–IC5); ppi_domain (PPI1–PPI4),
+  enzyme_other (ENZ1–ENZ4) and cytochrome_p450 (CYP1–CYP4); receptor_ectodomain (R5), oxidoreductase
+  (OX1) and generic (G7); autophagy (AUTO1, AUTO2), nuclear_receptor (NR1–NR4) and abc_transporter
+  (T1, T2, T3, T5) — and three on 2026-12-11: solute_carrier (T4), epigenetic_writer (E1, E5, E6,
+  E13) and epigenetic_deacetylase (E3, E7, E8). **48 drafts in 18 classes remain**, and **80 of 128
+  entries now carry a reviewer and a review date** — the halfway mark passed on 2026-12-11. The
+  busiest left are lipid_kinase (1,233 campaigns, 1 entry), lyase (1,195, 1), phosphodiesterase
+  (1,004, 3), e3_ligase (851, 3), epigenetic_reader (820, 2) and topoisomerase (687, 3) — **13
+  entries would clear the six busiest left**. Nothing above 1,300 campaigns is unsigned now, so each
+  further block buys less traffic than the one before.
+  - **E5 and E6 are multi-class entries, so signing them discounted classes not yet reached.** E5 is
+    filed under seven classes (epigenetic_writer, epigenetic_demethylase, epigenetic_deacetylase,
+    epigenetic_reader, histone_acetyltransferase, nucleic_acid_methyltransferase, chromatin_reader)
+    and E6 under four. The sheet keys each entry to its *first* class, so both came up under
+    epigenetic_writer — and the demethylase, reader and acetyltransferase blocks are now smaller
+    than their campaign totals suggest. The count of classes holding a draft fell 21 → 18 on eight
+    entries for the same reason.
   - `status` for a signed draft reads e.g. *"written by Claude 2026-11-05; reviewed by the project
     curator 2026-12-10"*. **"written by", not "drafted by", on purpose**: `docs/index.html:383`
     tests `/draft/i` on this field, so any wording containing the substring "draft" would keep the
     card's draft pill and keep the entry in the header count. The drafting date is preserved so the
     provenance is not lost.
   - **The header now reads** *"Curated assay database last reviewed 2026-12-10 · data built
-    2026-12-10 · 56 of 128 entries not yet reviewed"*. 72 entries carry a `reviewer`, 56 do not.
-    Both halves of that line moved for the first time today; it read "no review date recorded yet ·
-    96 of 128" this morning.
+    2026-12-11 · 48 of 128 entries not yet reviewed"*. 80 entries carry a `reviewer`, 48 do not.
+    Both halves of that line moved for the first time on 2026-12-10; it had read "no review date
+    recorded yet · 96 of 128" that morning.
   - **IC3 was signed with its name unresolved.** Chunk 22 left a rename proposal undecided because
     the entry is called *Automated patch clamp* while now listing manual patch clamp and TEVC.
     Signing it ratifies the current name; the undecided row is still in
@@ -320,24 +327,33 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     and the drafting date 2026-11-05 is preserved. That makes AUTO1 the first worked example of the
     rule in the next bullet, and it moved `meta.last_curated` — the site header now reads *"last
     reviewed 2026-12-11"*, set by this one entry.
+  - **Reading the epigenetic_deacetylase block found E3's "Learn more" button is a broken link —
+    chunk 26 (`review/26_e3_learn_more_url`), one row, undecided.** E3's `learn_more_url` holds the
+    bare DOI `10.1126/sciadv.abi6696`, and `docs/index.html:884` puts the value straight into the
+    button's `href`. With no scheme that href is relative, so it resolves against the page's own
+    path on GitHub Pages and 404s: the card shows a working-looking button that cannot work. The
+    proposal is `https://doi.org/10.1126/sciadv.abi6696`. **E3 is the only entry with this problem**
+    — all 128 rows were checked and every other non-empty `learn_more_url` starts with a scheme.
+    E3 was signed 2026-12-11 before this was raised, so accepting it should bump its `reviewed_on`.
+    The second reading-pass error in 48 entries, after AUTO1.
   - **CYP1–CYP4 were signed before the EROD/MROD readout edit, which was flagged first.** EROD/MROD
     is 842 campaign-uses and one of the silent labels from 2.6, and the CYP entries are its home
     (2.7's next-steps list names it). Adding it later will therefore edit an already-signed entry.
     That is allowed but worth knowing: **a readout addition to a signed entry should bump its
     `reviewed_on`, or the signature covers text that has since changed.** The same applies to the
     TOP entries if plasmid relaxation and topoisomerase cleavage are added after those are signed.
-  - **Twenty-two of the 40 signed entries still have a mechanical gap**, measured against
+  - **Twenty-six of the 48 signed entries still have a mechanical gap**, measured against
     `docs/assay_db.json` and `data/screening_stats.csv` after the build: no DOI — GPCR7, PPI2, PPI3,
-    ENZ3, ENZ4, R5, OX1, G7, **AUTO2, T1, T2, T3, T5**; no plate formats — GPCR7, GPCR10, PPI3,
-    PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, **AUTO1, AUTO2, NR4, T1, T2, T5**; no screening
-    row and so no measured HTS level — GPCR7, ENZ2, ENZ4. Signing covered the curated prose, which
-    is what only the owner can judge; these are fill-in jobs, not re-reviews. GPCR7 is the worst —
-    it misses all three and has no kit row, and it is also the one remaining vendor-sourcing gap in
-    4b. **The abc_transporter block is the worst-sourced of them**: none of T1, T2, T3 or T5 has a
-    DOI, though all four have a measured level. Of the ten just signed, only NR1, NR2 and NR3 were
-    complete on all three. OX1's `rating_notes` cite `usage_stats.csv`
-    and `crawl/evidence.csv` rather than a paper, so its sourcing is traceable without a DOI; R5,
-    G7 and the T entries have neither.
+    ENZ3, ENZ4, R5, OX1, G7, AUTO2, T1, T2, T3, T5, **E6, E13**; no plate formats — GPCR7, GPCR10,
+    PPI3, PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, AUTO1, AUTO2, NR4, T1, T2, T5, **E5,
+    E13, E7**; no screening row and so no measured HTS level — GPCR7, ENZ2, ENZ4, **E5**. Signing
+    covered the curated prose, which is what only the owner can judge; these are fill-in jobs, not
+    re-reviews. GPCR7 is the worst — it misses all three and has no kit row, and it is also the one
+    remaining vendor-sourcing gap in 4b. **The abc_transporter block is the worst-sourced of them**:
+    none of T1, T2, T3 or T5 has a DOI, though all four have a measured level. The 2026-12-11 blocks
+    were the best so far — **4 of 8 complete on all three** (T4, E1, E3, E8) against 3 of 10 the day
+    before. OX1's `rating_notes` cite `usage_stats.csv` and `crawl/evidence.csv` rather than a
+    paper, so its sourcing is traceable without a DOI; R5, G7 and the T entries have neither.
 
 **It is cheaper than it was, because three things it used to need are now measured** and should not
 take review time: HTS suitability is counted from screening deposits (3.9), biological relevance is
@@ -744,6 +760,11 @@ matching short motifs, which changes that class's matching and so needs agreemen
   abandoned decision about whether the plan should survive.
 - **`pf.list.join(" · ")`** reaches the DOM unescaped in two places; every other interpolation goes
   through `esc()`.
+- **`build_db.py` does not check that `learn_more_url` is a URL**, so E3's bare DOI built with 0
+  warnings and shipped a "Learn more" button whose relative `href` 404s (found 2026-12-11; the data
+  side is chunk 26). One line — warn when the value is non-empty and starts with no scheme — would
+  have caught it at build time. `esc()` at `docs/index.html:884` makes the value safe but not valid.
+  E3 was the only offender of 128 rows, so this is a guard against the next one rather than a fix.
 - **`scripts/test_bindingdb.py`** is the last copy of the old gene lookup (`gene_exact` with
   `size=1` and `fields=accession`), so it can still resolve a symbol to the wrong protein — see 3.6.
   It is an exploratory script rather than part of the pipeline or the test suite, so it was left; one
@@ -1203,6 +1224,16 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 Not yet committed (2026-12-11):
 
+- **80 of 128 entries are signed off — past halfway (2.3).** Three more blocks on 2026-12-11:
+  solute_carrier (T4, which completes the pair T5 already started), epigenetic_writer (E1, E5, E6,
+  E13) and epigenetic_deacetylase (E3, E7, E8) — 8 entries, 24 changes, 0 conflicts. `SIGNOFF.md`
+  now reads track A 0, track B 48 in 18 classes. **The class count fell 21 → 18 on eight entries**
+  because E5 is filed under seven classes and E6 under four: the sheet keys an entry to its first
+  class, so signing them discounted the demethylase, reader and acetyltransferase blocks before
+  those were reached. Reading the block found E3's broken "Learn more" link — chunk 26, below.
+  Two stale rows in chunk 24's ledger had to be reconciled first: they still proposed AUTO1's
+  2026-12-10 date, which chunk 25 had moved to 2026-12-11, so the dry run reported 2 conflicts
+  until they were brought in line.
 - **AUTO1 stated the tandem-reporter colour shift backwards — fixed (2.3).**
   `review/25_auto1_flux_direction`, one field change to AUTO1's `conditions`, applied 2026-12-11.
   It said "the red-to-yellow shift reports flux", the reverse of the clause before it: GFP quenched
@@ -1215,8 +1246,15 @@ Not yet committed (2026-12-11):
   `status` date were then bumped 2026-12-10 → 2026-12-11** on the owner's instruction, so the
   signature covers the corrected text — the first time the "a readout or text edit to a signed entry
   should bump its date" rule has actually been exercised. `meta.last_curated` moved with it, so the
-  header now reads *"last reviewed 2026-12-11 · 56 of 128 entries not yet reviewed"* on the strength
-  of this single entry.
+  header now reads *"last reviewed 2026-12-11"* — set by this single entry until the blocks above
+  were signed on the same date.
+- **E3's "Learn more" button is a broken link — chunk 26, one row, undecided (2.3 and 3.8).**
+  `review/26_e3_learn_more_url`. `learn_more_url` holds the bare DOI `10.1126/sciadv.abi6696` and
+  `docs/index.html:884` puts it straight into the `href`, so with no scheme it resolves against the
+  page's own path on GitHub Pages and 404s. Proposal: `https://doi.org/10.1126/sciadv.abi6696`.
+  E3 is the only one of 128 rows affected, and `build_db.py` built it with 0 warnings — the missing
+  build-time guard is logged separately under 3.8. E3 was signed 2026-12-11 before this was raised,
+  so accepting it should bump its `reviewed_on`.
 
 Committed in `78f4779` and `4414a35` (2026-12-10):
 
