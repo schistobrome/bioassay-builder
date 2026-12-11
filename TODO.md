@@ -344,13 +344,15 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     That is allowed but worth knowing: **a readout addition to a signed entry should bump its
     `reviewed_on`, or the signature covers text that has since changed.** The same applies to the
     TOP entries if plasmid relaxation and topoisomerase cleavage are added after those are signed.
-  - **Twenty-nine of the 53 signed entries still have a mechanical gap** (19 no DOI, 25 no plates,
-    5 no screening row; the lists overlap), measured against
+  - **Twenty-nine of the 53 signed entries have a mechanical gap**: 19 no DOI, 24 no plates, 4 no
+    screening row, the lists overlapping. Chunk 27 closed two individual gaps (LK1's plates, PDE2's
+    screening row) but neither entry cleared — both still lack a DOI — so the entry count stayed at
+    29 while the category counts fell from 25 plates and 5 screening rows. Measured against
     `docs/assay_db.json` and `data/screening_stats.csv` after the build: no DOI — GPCR7, PPI2, PPI3,
     ENZ3, ENZ4, R5, OX1, G7, AUTO2, T1, T2, T3, T5, E6, E13, **LK1, LY1, PDE2, PDE3**; no plate
     formats — GPCR7, GPCR10, PPI3, PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, AUTO1, AUTO2,
-    NR4, T1, T2, T5, E5, E13, E7, **LK1, LY1, PDE2, PDE3**; no screening row and so no measured HTS
-    level — GPCR7, ENZ2, ENZ4, E5, **PDE2**. Signing covered the curated prose, which is what only
+    NR4, T1, T2, T5, E5, E13, E7, **LY1, PDE2, PDE3**; no screening row and so no measured HTS
+    level — GPCR7, ENZ2, ENZ4, E5. Signing covered the curated prose, which is what only
     the owner can judge; these are fill-in jobs, not re-reviews. GPCR7 is the worst — it misses all
     three and has no kit row, and it is also the one remaining vendor-sourcing gap in 4b. **The
     abc_transporter block is the worst-sourced of them**: none of T1, T2, T3 or T5 has a DOI, though
@@ -358,16 +360,17 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     (T4, E1, E3, E8, PDE1), against 3 of 10 the day before. OX1's `rating_notes` cite
     `usage_stats.csv` and `crawl/evidence.csv` rather than a paper, so its sourcing is traceable
     without a DOI; R5, G7 and the T entries have neither.
-  - **One of those gaps can be closed from the entry's own text, and is chunk 27**: LK1's `reagents`
-    line already names "low-volume 384- or 1536-well plates" while its `plate_formats` is empty, so
-    the card prints "plate format not known" against its own prose. The other 25 plate gaps need a
-    source.
+  - ~~One of those gaps can be closed from the entry's own text~~ **done in chunk 27**: LK1's
+    `reagents` line already named "low-volume 384- or 1536-well plates" while its `plate_formats`
+    was empty. The remaining 24 plate gaps all need an outside source.
   - **The counterscreen entries are split on whether they carry an evidence label, and nobody has
     decided which is right.** Of 31 counterscreens, 20 carry their parent entry's label and 11 carry
     none — H5, N3, P3, Ph3, Ph4, G6, GPCR7, IC5, U5, PDE2, ENZ4. The consequence is visible: a
-    counterscreen with no label shows no campaign usage on its card and gets no measured HTS level,
-    which is why PDE2 has no screening row at all. Measured 2026-12-11 while checking PDE2; it is a
-    design question, not a defect in any one entry.
+    counterscreen with no label shows no campaign usage on its card. Measured 2026-12-11 while
+    checking PDE2; it is a design question, not a defect in any one entry. Note that the measured
+    HTS level is a *separate* channel — it comes from `readouts` through
+    `screening_from_pubchem.py`, not from `evidence_labels` — which is why chunk 27 gave PDE2 a
+    level (`high`, 1,293 records) while it still shows no campaign usage.
 
 **It is cheaper than it was, because three things it used to need are now measured** and should not
 take review time: HTS suitability is counted from screening deposits (3.9), biological relevance is
@@ -1266,19 +1269,22 @@ Not yet committed (2026-12-11):
   should bump its date" rule has actually been exercised. `meta.last_curated` moved with it, so the
   header now reads *"last reviewed 2026-12-11"* — set by this single entry until the blocks above
   were signed on the same date.
-- **Three small field fixes from the LK1 / LY1 / PDE block — chunk 27, three rows, undecided (2.3).**
-  `review/27_lk1_ly1_pde2_fields`. (1) **LK1 `plate_formats`** is empty while its own `reagents` line
-  names "low-volume 384- or 1536-well plates", so the card prints "plate format not known" against
-  its own prose; proposed `384; 1536`. (2) **LY1 `rating_notes`** cite "Biological relevance
-  moderate", a rating 3.9 removed from the page on 2026-12-02 — and `rating_notes` is published on
-  the card (`docs/index.html:881`), so a reader sees a rating that is not shown anywhere. LY1 is the
-  only row of 128 that mentions it; the proposal drops the dead reference and keeps the substance.
-  (3) **PDE2 `readouts`** hold the sentence "Same formats as PDE1 run across the family", but
-  `readouts` is not a prose field: the page splits it into chips, matches each item against the 67
-  label patterns, and tests it for a washer step, so a sentence there makes one chip that reads like
-  an instruction and matches nothing. E7 is the same kind of panel entry and lists its formats;
-  proposed, PDE1's list. All three entries were signed 2026-12-11, so applied that same day no date
-  bump is needed.
+- **Three small field fixes from the LK1 / LY1 / PDE block — chunk 27, applied 2026-12-11 (2.3).**
+  `review/27_lk1_ly1_pde2_fields`, all three accepted as proposed. (1) **LK1 `plate_formats`** was
+  empty while its own `reagents` line names "low-volume 384- or 1536-well plates", so the card
+  printed "plate format not known" against its own prose; now `384; 1536`, which closes the one
+  plate gap of 25 that needed no outside source. (2) **LY1 `rating_notes`** cited "Biological
+  relevance moderate", a rating 3.9 removed from the page on 2026-12-02 — and `rating_notes` is
+  published on the card (`docs/index.html:881`), so a reader saw a rating shown nowhere. LY1 was the
+  only row of 128 that mentioned it; the substance is kept. (3) **PDE2 `readouts`** held the
+  sentence "Same formats as PDE1 run across the family", but `readouts` is not a prose field: the
+  page splits it into chips, matches each item against the 67 label patterns, and tests it for a
+  washer step. It now carries PDE1's four formats, as E7 does for the HDAC panel. **That third row
+  had a measurable effect**: `screening_from_pubchem.py` could not map PDE2's sentence to any label,
+  so PDE2 had no row at all; it now maps five labels on 1,293 records and is published `high` on a
+  TR-FRET basis. Coverage **116 → 117 of 128**, and the suite went 690 → **693 subtests** because
+  three of them iterate the entries that have a screening row. No date bump was needed: all three
+  entries were signed 2026-12-11 and the fixes landed the same day.
 - **E3's "Learn more" button was a broken link — fixed (2.3 and 3.8).**
   `review/26_e3_learn_more_url`, one field change, applied 2026-12-11. `learn_more_url` held the
   bare DOI `10.1126/sciadv.abi6696` and `docs/index.html:884` puts it straight into the `href`, so
