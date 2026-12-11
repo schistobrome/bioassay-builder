@@ -1124,6 +1124,57 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 ## 5. Pipeline work not run
 
+- **Three new public sources are on disk but nothing reads them (added 2026-12-11).** All under
+  `data/public/`, so gitignored and per-machine. Two uses are worth the work; neither is started.
+  - **The accuracy check we have never had.** `data/public/pubchem/Extras/Aid2CategorizedComment.gz`
+    carries curated BAO terms for a small set of AIDs: **280 with a `BAO: assay format`** (7 values)
+    and **348 with a `BAO: detection technology`** (15 values, e.g. `fluorescence: fret: tr-fret`,
+    `radiometry: scintillation counting: filter assay`). Those 15 map almost one-for-one onto
+    `data/readout_labels.csv`, so running `m2_label.py` over the 348 and reporting agreement would
+    give `usage_stats.csv` its first measured error rate. This replaces the BARD portal, which is
+    retired — same kind of curated annotation, smaller, but from a live NCBI endpoint.
+  - **An organism and cell-line axis.** `Aid2Annotation.gz` is 8,330,032 rows over 1,959,220 AIDs:
+    `Assay Organism` on 1,796,281 (4,207 values), `Assay Cell Type` on 683,296 (7,587 values),
+    `Assay Tissue` on 219,881, `Assay Test Type` on 110,761 (in vitro / in vivo / ex vivo). Its
+    `Assay Format` covers 1,339,008 AIDs but holds only three values and is near-useless for us:
+    Organism-based 692,943, Cell-based 647,098, **Biochemical 119**. So it can separate cell-based
+    from organism-based work at scale but cannot speak to our 92 cell-free entries at all.
+  - `data/public/bao/bao_complete_merged.owl` is the vocabulary itself, from BAO GitHub master:
+    7,921 labelled classes, **6 `assay format` and 12 `physical detection method` subclasses at
+    depth one**. Watch the version trap — the official site's `bao_complete.owl` is an import shell
+    (743 classes, no labels) and its merged file is two minor versions behind, kept here as
+    `bao_complete_merged_site_2.7.2.owl` (7,514 classes). Use the master copy.
+  - **The ChEMBL bulk dump was dropped on purpose, 2026-12-11.** `data/public/chembl` is empty: the
+    5.4 GB SQLite was stopped at 60 MB and the folder cleared by the owner. The REST path stays.
+    `scripts/m1_fetch_data.py:447` already records ChEMBL's `bao_label` per assay, and coverage is
+    **1,000 of 1,000 records** on a sampled page of EGFR assays (`single protein format` 610,
+    `cell-based format` 243, plus `cell-free format` and `cell membrane format`) — so the dump
+    would have cost 31 GB to deliver a field we already receive in full. The one thing only the
+    dump allows is a query across all ~1.6M assays at once, and no open question needs that: the
+    accuracy check in the first bullet runs on PubChem's 348 BAO rows, not on ChEMBL.
+    - **Caveat on `bao_label`**: about 14% of that page is annotated at a uselessly generic level
+      (`assay format` 78, `protein format` 66), close to the ~10% "unspecified" rate the LLM
+      annotation paper reports. Any use of it has to drop the parent terms rather than count them.
+    - **Live ChEMBL calls at search time were considered and rejected for any published figure.**
+      They are technically possible — the API sends `Access-Control-Allow-Origin: *` and answers in
+      ~650 ms, as UniProt does at `docs/index.html:1038`. Three reasons not to. (1) The live UniProt
+      call returns stable identity facts (EC, keywords, GO, domains) used to route a search to a
+      class; a ChEMBL call would return counts, and counts are what the review workflow signs with
+      a `retrieved_on` and a `method_version`. A number that moves between signature and page view
+      cannot be signed. (2) `m2_label.py` labels by synonym match **and a MiniLM embedding
+      fallback**, and the embedding half cannot run in a browser, so live figures would use a
+      weaker method and silently disagree with the published ones. (3) Cost: EGFR alone has 5,966
+      assays, which is six pages at about 1 MB and 2.3 s each — roughly 6 MB and 14 s per search,
+      on EBI's budget, for every visitor.
+- **Two held PubChem bulk files are out of date, found 2026-12-11.** The `checksum.md5` sitting in
+  `data/public/pubchem/Extras` was downloaded 2026-11-10 and NCBI has regenerated 6 of the 11 files
+  it lists since. Of what we hold, **`bioassays.tsv.gz` (53.7 MB) and `RevokedAids.gz` no longer
+  match the server**; `Aid2GeneidAccessionUniProt.gz` and `Aid2Taxid.gz` still do. The current
+  manifest is now in place and the old one kept as `checksum.md5.retrieved_2026-11-10`, so the two
+  stale files show up as mismatches on purpose. Refreshing them is 55 MB and one command, but it
+  would change an input that published figures were computed from, so it is left for the owner to
+  call. Note that `download_bulk.py` skips a file whose size matches the server's, which is why the
+  stale manifest was silently kept — a same-size, different-content file is invisible to it.
 - **`--all` m2b run** to close the `other_gene` undercount. Not requested, never run.
 - ~~**Re-run the aggregate step**~~ **done 2026-12-01.** `py scripts\build_database.py
   --aggregate-only --merge --replace-m2` ran with the owner's go-ahead. LK1, OX1 and LY1 had shipped
