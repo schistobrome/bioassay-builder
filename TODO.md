@@ -1126,13 +1126,52 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 - **Three new public sources are on disk but nothing reads them (added 2026-12-11).** All under
   `data/public/`, so gitignored and per-machine. Two uses are worth the work; neither is started.
-  - **The accuracy check we have never had.** `data/public/pubchem/Extras/Aid2CategorizedComment.gz`
+  - **`context` is 92.1% right, measured 2026-12-11 — the first accuracy figure for any of our
+    labelling, and it needed no download at all.** `build_cache/m2_data/<GENE>_labeled.csv` already
+    carries ChEMBL's `bao` term next to our own derived `context`, so the comparison was already
+    joined and sitting on disk. Over **454,860 labelled campaigns in 5,852 genes** (443,227 of them
+    ChEMBL), **389,877 rows are comparable: 358,940 agree (92.1%) and 30,937 do not.**
+    - **One direction dominates the error.** 18,982 of the 30,937 — 61% — are rows **we call
+      cell-free that ChEMBL calls `cell-based format`**, which is the direction that misleads: it
+      tells a reader no cells, culture or permeability are involved when they are. The reverse
+      direction is smaller and splits up: 6,264 we call cell-based against `single protein format`,
+      4,953 against `subcellular format`, 470 against `cell membrane format`.
+    - **3,790 rows cannot be expressed at all**, because BAO calls them `tissue-based format`
+      (2,987) or `organism-based format` (803) and we have only cell-free and cell-based. This is
+      the concrete argument for the `scope` split, measured rather than argued.
+    - Not comparable: **49,560 rows (10.9%) carry the bare parent `assay format`** and 11,633 carry
+      nothing — close to the ~10% unspecified rate the paper reports for ChEMBL.
+    - **109 of the 128 entries** have genes carrying a usable BAO term, none of them thinly (every
+      covered entry has at least 30 records); 77 are curated cell-free and 32 cell-based. The 19
+      with none are ENZ2, ENZ4, G4, G6, GPCR7, H5, IC5, K2, K4, N3, P3, PDE2, Ph3, Ph4, T1, T2, U3,
+      U4, U5 — and **all eleven counterscreens carrying no `evidence_labels`** (H5, N3, P3, Ph3,
+      Ph4, G6, GPCR7, IC5, U5, PDE2, ENZ4, found under 2.3) are in that list, so the two gaps have
+      the same cause. The other eight are ENZ2, G4, K2, K4, T1, T2, U3 and U4.
+    - **Caveat on any per-entry figure.** The entry-to-gene join over-attributes: G1, G2, G3 and G7
+      each show 373,026 records because a generic entry applies to nearly every gene, so a per-entry
+      BAO distribution built this way is close to the whole database. A real per-entry number needs
+      the aggregate step's campaign-to-entry mapping, which respects the function and technology
+      labels. The 92.1% figure above is per campaign and does not depend on that join.
+    - **Written up as `review/28_context_vs_chembl_bao`**, which carries findings only: no
+      `entry_proposals.csv`, so the apply script reports 0 changes by design. It holds the four
+      causes, the per-gene breakdown (1,547 rows), the 20 wrong rows in full, and one suggested
+      `LIVE_READOUT` fix that is **not recommended now** — it needs a `RULES_VERSION` bump, which
+      relabels all 454,860 records, to correct 20 rows that move no published figure. Batch it into
+      the next relabel pass. The owner's second decision there is whether the 3,790 tissue-based and
+      organism-based rows justify a third and fourth `context` value, which would also touch
+      `in_v1_scope` at `m2_label.py:709`.
+  - **A curated check on detection technology, which the ChEMBL comparison cannot give.**
+    `data/public/pubchem/Extras/Aid2CategorizedComment.gz`
     carries curated BAO terms for a small set of AIDs: **280 with a `BAO: assay format`** (7 values)
     and **348 with a `BAO: detection technology`** (15 values, e.g. `fluorescence: fret: tr-fret`,
     `radiometry: scintillation counting: filter assay`). Those 15 map almost one-for-one onto
-    `data/readout_labels.csv`, so running `m2_label.py` over the 348 and reporting agreement would
-    give `usage_stats.csv` its first measured error rate. This replaces the BARD portal, which is
-    retired — same kind of curated annotation, smaller, but from a live NCBI endpoint.
+    `data/readout_labels.csv`. The two checks are complementary and neither substitutes for the
+    other: **ChEMBL's `bao` covers assay *format* on 390k campaigns but is silver, inherited
+    annotation; these 348 rows cover *detection technology*, which ChEMBL does not annotate at all,
+    and are curated.** Running `m2_label.py` over the 348 would put an error bar on the technology
+    labels that drive the readout shares, as the 92.1% above does for `context`. This is also the
+    replacement for the retired BARD portal — same kind of curated annotation, a third the size,
+    but from a live NCBI endpoint.
   - **An organism and cell-line axis.** `Aid2Annotation.gz` is 8,330,032 rows over 1,959,220 AIDs:
     `Assay Organism` on 1,796,281 (4,207 values), `Assay Cell Type` on 683,296 (7,587 values),
     `Assay Tissue` on 219,881, `Assay Test Type` on 110,761 (in vitro / in vivo / ex vivo). Its
