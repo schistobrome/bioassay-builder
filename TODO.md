@@ -1351,6 +1351,10 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 ### 5.1 Written and verified, waiting on the next m2 relabel — two `context` fixes
 
+> Both fixes are committed in `e04a919`. A third change, the `not_cell_evidence` mechanism, landed
+> the same day and waits on the same relabel — it is **5.2**, and it moves a further 972 campaigns.
+> The figures in this section are fixes A and B alone.
+
 **Both fixes are in `scripts/m2_label.py` in the working tree as of 2026-12-11, and
 `RULES_VERSION` is bumped `rules3` → `rules4`.** Nothing has changed on the site and nothing needs
 rebuilding: `tools/build_db.py` does not import `m2_label`, `data/` is untouched, and the labels in
@@ -1442,12 +1446,9 @@ It is an alias collision of the kind 2.4 tracks, not a synonym problem.
 - `Cellular protein degradation`: **`molecular glue`** — a compound class, not a readout. 0 lost.
 - `Cellular histone modification`: **`histone mark`** — never matched alone. 0 lost.
 
-**This fixes none of the 104.** It removes four contradictions and the latent risk they carry. The
-104 stand, and the only clean fix is a mechanism change: a per-synonym flag saying which synonyms
-license the context flip — a new column read by `Term`, plus a condition at line 697 — since
-`applies_to` is currently all-or-nothing per term. Not built; it is a schema change and worth
-deciding on its own. The 104 are 0.03% of the 389,877 comparable campaigns, which is the context for
-how much that is worth.
+**That fixed none of the 104.** It removed four contradictions and the latent risk they carry, and
+nothing more. Narrowing failed because `applies_to` is all-or-nothing per term, so the only
+instruments available were blunt ones. **The per-synonym flag was then built — see 5.2.**
 
 #### Fix A — `LIVE_READOUT` was missing four words
 
@@ -1474,11 +1475,108 @@ G2, G3, G5, G7, GPCR1–GPCR4, GPCR6, GPCR8, GPCR9, K1, K3, K6) whose campaign t
 (GPCR4) to 471,409 (G1–G3, G7). This is correctness hygiene, not a figure change — which is why it
 waits for a pass someone is running anyway.
 
+### 5.2 The `not_cell_evidence` mechanism — built and verified 2026-12-11, waiting on the same relabel
+
+**What it is.** A new column in `scripts/term_table.csv` on which a cell-based-only term names the
+synonyms that are **not, by themselves, evidence that cells were used**. Those synonyms still match
+and still earn the term when the assay is cell-based for some other reason; they no longer flip a
+cell-free assay to cell-based on their own. Everything else is unchanged: a blank column — the
+default, and 25 of the 29 cell-based-only terms — reuses the term's own matcher object, so the old
+behaviour is not merely preserved but is literally the same code path.
+
+Where it lives:
+- `scripts/m2_label.py` — `TERM_COLUMNS` gains `not_cell_evidence`; `Term` builds a second matcher
+  from the synonyms that remain and exposes `Term.cell_evidence(text)`; `load_terms` warns about a
+  misspelled entry, a column on an `any` term, a term that lists all its synonyms, and a term that
+  both lists synonyms and suppresses others; `label_records` asks `cell_evidence` instead of "did
+  anything match", and then **drops a cell-based-only hit from a record that is still cell-free** —
+  without that, the record would keep a label reading "(cellular)" while its context says otherwise.
+- `tools/apply_review.py` — `check_term` refuses a value naming a synonym the row does not have, a
+  value on a term that is not cell-based-only, and a value listing every synonym. A relabel takes
+  half an hour, so a warning buried in its log is a warning nobody reads; the decision point is the
+  place to catch it.
+- `tools/papers_to_review.py`, `scripts/build_database.py` — carry the column through; a new term
+  gets a blank one.
+- `RULES_VERSION` → **`rules5`**, so the same relabel that picks up fixes A and B picks this up.
+
+**What went into the column, each entry measured over all 454,852 cached campaigns.** The unit is a
+campaign whose *only* reason to be called cell-based is that synonym:
+
+| Term | `not_cell_evidence` | Agrees with ChEMBL after | Contradicts | Reading of the contradictions |
+|---|---|---|---|---|
+| `Apoptosis / DNA damage (cellular)` | `caspase` | 612 | 21 | 4 are CASP1 in *E. coli* with an AMC substrate, 1 a THP-1 lysate — ChEMBL wrong; **3 are real** (MDA-MB-231 dosed 14/24/48 h, then lysed) |
+| `Cellular histone modification` | `h3k9` `h3k27me3` `h3k4me` `h3k27ac` | 71 | 18 | 17 are HDAC/KDM assays on recombinant protein with a biotinylated mark peptide — ChEMBL wrong; **1 is real** (*"effect on H3K9 level by cell based assay"*) |
+| `Cellular protein degradation` | `protac` | 12 | 0 | — |
+| `Cellular signaling` | `perk` | 32 | 5 | 1 is a membrane prep; **4 are real** (pERK immunostaining in HeLa, DUSP1/DUSP6) |
+
+`protac` is the cleanest case in the set: 8 of its 12 rows are one biochemical *"TR-FRET Assay for
+ERBB Kinases"* that merely happened to test PROTACs. The word names the compound, not the system.
+
+`perk` is the collision 2.4 tracks, and the flag is what makes it addressable: `norm()` turns both
+"pERK" and "PERK" (EIF2AK3) into one string, so that string cannot be allowed to mean cells. Deleting
+it cost 56 cellular rows; flagging it costs 4, because the loss is now confined to rows that are
+cell-free by every other signal. **`p erk` stays strong** — the hyphen is unambiguous.
+
+**Whole-corpus verification, old and new code run from identical inputs.** 972 campaigns move
+cell-based → cell-free. **727 agree with ChEMBL's BAO assay format, 219 ChEMBL does not rate, and 26
+contradict it.** All 26 were read: 16 are ChEMBL mislabelling a recombinant preparation as
+`cell-based format`, 6 are cell lysates (already cell-free under rules4), and **4 are genuine
+losses** — the three MDA-MB-231 caspase-3 rows and the one G9a cell-based assay above. Agreement goes
+**93.19% → 93.37%**, `+701` rows, on 389,870 comparable campaigns.
+
+Two notes on that verification, because both tripped me up:
+- The reconstruction must join `cell_type` back from `build_cache/m1_data`. `<GENE>_labeled.csv` does
+  not carry it but `context_of` uses it, and **29,076 rows depend on it** — without the join the
+  baseline reads 88.26% instead of 93.19%, which is the figure fix B's verification predicted.
+- Fidelity against the stored context is 97.92%, and the 2.08% gap is accounted for: ~6,300 rows are
+  fixes A and B (the cache was labelled under rules3), the rest the 1,500-character title clip.
+
+**What was rejected, and why — every one of these was measured, not guessed.**
+
+| Candidate | Measured | Why it stays strong |
+|---|---|---|
+| `herg` `nav1` `sodium channel` `potassium channel` `calcium channel` `ion channel` `kv11` | 1,154 flips; `herg` 115 agree / 85 contradict, `nav1` 247/127, `kv11` 3/10, `sodium channel` 2/8 | **A channel current cannot be measured without a membrane**, so a bare channel name *is* system evidence. ChEMBL's `single protein format` on *"Inhibition of CaV1.2 ion channel by voltage clamp"* is the error, not ours |
+| `flipr` | 958 flips, 174 agree / **591 contradict** | FLIPR is a cell plate reader |
+| `immunofluorescence` | 73 flips, 14 / **52** | — |
+| `2 hydroxyglutarate` `2 hg production` `2 hg levels` | 61 flips, 22 / 29 | The contradictions are real IDH1 cell assays (U87, HT1080) that `EXPRESSION` stripped. This is the 5,603-row `EXPRESSION` defect wearing a synonym costume; flagging would deepen it |
+| `pathway` | 159 flips, 32 / 28 | Its real problem is matching *"off-pathway"*, *"alternative pathway"* and *"Gq coupled PLC pathway"* — a bad synonym, not a weak one, and the flag does not address that |
+| `p erk` | 2 flips, 2 / 0 | Free, but keeping the hyphenated form strong is the point of flagging `perk` |
+
+**Tests.** Seven cases in `tests/test_pipeline.py::TestNotCellEvidence` against the real term table
+(a flagged synonym alone does not make an assay cellular and does not earn the label; the label still
+lands when something else says cells; an unflagged synonym still carries the override; `perk` and
+`p erk` are told apart; a blank column is the identical code path; a misspelling is reported) and four
+in `tests/test_apply_review_terms.py::NotCellEvidenceCheckTest` for the validator. Suite: **327
+passed, 693 subtests**.
+
+**What is still not fixed.** The `norm()` collision itself, and the `EXPRESSION` over-stripping that
+makes *"expressed in HEK293 cells … by voltage clamp"* look cell-free in the first place — that is
+decision 3 in chunk 28 and the larger of the two defects. The flag only stops a synonym from
+*covering up* that bug.
+
 ---
 
 ## 6. Done recently, for context
 
 Not yet committed (2026-12-11):
+
+- **A per-synonym flag for the context override — the `not_cell_evidence` column (5.2).** A
+  cell-based-only term can now name the synonyms that are not, by themselves, evidence of cells;
+  they still match and still earn the term when something else says cells, but they no longer flip a
+  cell-free assay on their own, and a hit that survives on nothing else is dropped rather than left
+  as a "(cellular)" label on a cell-free record. Four terms carry a value, each one measured:
+  `caspase`, the four bare histone marks, `protac`, `perk`. **972 campaigns move cell-based →
+  cell-free: 727 agree with ChEMBL, 219 it does not rate, 26 contradict it — and all 26 were read,
+  of which 4 are genuine losses.** Agreement 93.19% → 93.37%. Seven candidates were measured and
+  **rejected**, the ion-channel names and `flipr` among them, because a channel current needs a
+  membrane and FLIPR is a cell reader. Validated in `tools/apply_review.py` rather than only warned
+  about at relabel time. `RULES_VERSION` `rules4` → `rules5`. 327 tests and 693 subtests pass.
+  Files: `scripts/m2_label.py`, `scripts/term_table.csv`, `scripts/build_database.py`,
+  `tools/apply_review.py`, `tools/papers_to_review.py`, `tests/test_pipeline.py`,
+  `tests/test_apply_review_terms.py`. **Nothing on the site changed and nothing needed rebuilding**,
+  for the same reason as the two fixes below.
+
+Committed in `e04a919` and `d357aa8` (2026-12-11):
 
 - **Two `context` labelling fixes written into `scripts/m2_label.py`, `RULES_VERSION` `rules3` →
   `rules4` (5.1).** `LYSATE` added and tested ahead of `CELLISH`, so lysates, kinobeads,

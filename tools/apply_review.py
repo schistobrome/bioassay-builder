@@ -245,8 +245,26 @@ def main(argv=None):
             return "axis must be one of %s, got '%s'" % (", ".join(sorted(TERM_AXES)), axis)
         if not (row.get("term") or "").strip():
             return "no term"
-        if (row.get("applies_to") or "any").strip().lower() not in ("any", "cell-based"):
+        applies = (row.get("applies_to") or "any").strip().lower()
+        if applies not in ("any", "cell-based"):
             return "applies_to must be 'any' or 'cell-based', got '%s'" % row.get("applies_to")
+        # not_cell_evidence names synonyms of this same row that do not, on their own, mean the
+        # assay used cells. m2_label only reports a wrong name as a warning, so catch it here: a
+        # name that matches nothing silently leaves the synonym counting as cell evidence.
+        weak = [w.strip() for w in (row.get("not_cell_evidence") or "").split("|") if w.strip()]
+        if weak:
+            if applies != "cell-based":
+                return ("not_cell_evidence only applies to a 'cell-based' term; this row is '%s'"
+                        % applies)
+            own = {s.strip().lower() for s in
+                   ((row.get("synonyms") or "") + "|" + (row.get("term") or "")).split("|")
+                   if s.strip()}
+            unknown = [w for w in weak if w.lower() not in own]
+            if unknown:
+                return ("not_cell_evidence names %s, which is not a synonym of this term"
+                        % ", ".join("'%s'" % u for u in unknown))
+            if len(weak) >= len(own):
+                return "not_cell_evidence lists every synonym, which disables the term entirely"
         return ""
 
     def check_literature(row):

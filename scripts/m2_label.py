@@ -66,10 +66,18 @@ def say(text=""):
 
 # ------------------------------------------------------------- term table
 
-TERM_COLUMNS = ["axis", "term", "synonyms", "examples", "suppresses", "applies_to", "notes"]
+TERM_COLUMNS = ["axis", "term", "synonyms", "examples", "suppresses", "applies_to",
+                "not_cell_evidence", "notes"]
 
 # Terms that only make sense for assays run in cells. A cell-free assay is never
 # given these labels, and a synonym hit on one marks the assay as cell-based.
+#
+# applies_to is all-or-nothing per term, and some of these terms carry synonyms that are a bare
+# target, gene, histone-mark or compound-class name ("caspase", "herg", "h3k9", "protac"). Such a
+# name says what was measured, not that cells were used, so on its own it must not make an assay
+# cell-based. The not_cell_evidence column in term_table.csv names those synonyms per term; see
+# Term.cell_evidence below. Empty (the default) means every synonym of the term is cell evidence,
+# which is how the table behaved before the column existed.
 CELL_ONLY = {
     "Target engagement (cellular)", "Cell proliferation / viability", "Cellular signaling",
     "Apoptosis / DNA damage (cellular)", "siRNA / RNAi screen", "CETSA", "Western blot",
@@ -179,7 +187,7 @@ def write_seed_table():
         writer.writerow(TERM_COLUMNS)
         for axis, term, synonyms, examples, suppresses in SEED:
             writer.writerow([axis, term, synonyms, examples, suppresses,
-                             "cell-based" if term in CELL_ONLY else "any", ""])
+                             "cell-based" if term in CELL_ONLY else "any", "", ""])
 
 
 # --------------------------------------------------------- text handling
@@ -227,7 +235,8 @@ def chunk(text):
 
 
 class Term:
-    def __init__(self, axis, name, synonyms, examples, suppresses, applies_to="any"):
+    def __init__(self, axis, name, synonyms, examples, suppresses, applies_to="any",
+                 not_cell_evidence=""):
         self.axis, self.name = axis, name
         self.applies_to = "cell-based" if clean(applies_to).lower() == "cell-based" else "any"
         phrases = [name] + [s for s in synonyms.split("|")]
@@ -239,12 +248,39 @@ class Term:
                 self.phrases.append(n)
         alternatives = "|".join(re.escape(p) for p in sorted(self.phrases, key=len, reverse=True))
         self.regex = re.compile(r"(?<![a-z0-9])(?:%s)(?![a-z0-9])" % alternatives)
+        # Phrases of this term that are NOT by themselves evidence that cells were used. They still
+        # earn the term when the assay is cell-based for some other reason; they never make it
+        # cell-based on their own. self.weak holds them normalised, so it can be compared with what
+        # rule_match returns; self.unknown_weak holds entries that match no phrase of this term, so
+        # load_terms can report the typo instead of silently disabling the flip.
+        self.weak, self.unknown_weak = set(), []
+        for phrase in not_cell_evidence.split("|"):
+            n = norm(phrase)
+            if not n:
+                continue
+            (self.weak.add(n) if n in seen else self.unknown_weak.append(clean(phrase)))
+        strong = [p for p in self.phrases if p not in self.weak]
+        # The same regex when nothing is listed, so the default path is unchanged; None when every
+        # phrase is listed, which means the term can never mark an assay cell-based.
+        self.cell_regex = None
+        if strong:
+            self.cell_regex = self.regex if len(strong) == len(self.phrases) else re.compile(
+                r"(?<![a-z0-9])(?:%s)(?![a-z0-9])"
+                % "|".join(re.escape(p) for p in sorted(strong, key=len, reverse=True)))
         # phrases shown to the language model: name, synonyms and example sentences
         self.sem_phrases = [p for p in self.phrases]
         for example in examples.split("|"):
             if clean(example):
                 self.sem_phrases.append(clean(example))
         self.suppresses = [clean(s) for s in suppresses.split("|") if clean(s)]
+
+    def cell_evidence(self, text_norm):
+        """True when a phrase of this term that is itself evidence of cells matched the text.
+
+        Only meaningful for a cell-based-only term: it answers "may this hit turn a cell-free
+        assay into a cell-based one?". A term with nothing in not_cell_evidence answers with its
+        ordinary matcher, so the answer is simply "did it match"."""
+        return bool(self.cell_regex and self.cell_regex.search(text_norm))
 
 
 def load_terms():
@@ -259,8 +295,28 @@ def load_terms():
             if axis not in ("function", "technology") or not name:
                 continue
             applies = row.get("applies_to") or ("cell-based" if name in CELL_ONLY else "any")
-            terms.append(Term(axis, name, row.get("synonyms") or "",
-                              row.get("examples") or "", row.get("suppresses") or "", applies))
+            term = Term(axis, name, row.get("synonyms") or "", row.get("examples") or "",
+                        row.get("suppresses") or "", applies,
+                        row.get("not_cell_evidence") or "")
+            # A mistake in not_cell_evidence is silent otherwise: a misspelling leaves the synonym
+            # strong, and a column on an 'any' term does nothing at all. Both are worth saying.
+            if term.unknown_weak:
+                say("  WARNING: term '%s' lists not_cell_evidence '%s', which is not one of its "
+                    "synonyms, so that entry does nothing." % (name, ", ".join(term.unknown_weak)))
+            if term.weak and term.applies_to != "cell-based":
+                say("  WARNING: term '%s' lists not_cell_evidence but applies_to is '%s'. The "
+                    "column only governs the cell-free -> cell-based flip, which an 'any' term "
+                    "never makes, so it does nothing." % (name, term.applies_to))
+            if term.weak and term.suppresses:
+                say("  WARNING: term '%s' lists not_cell_evidence and also suppresses %s. A hit "
+                    "that is dropped from a cell-free record has already suppressed those terms, "
+                    "so they would go missing. Move the suppression or drop the column." %
+                    (name, ", ".join(term.suppresses)))
+            if term.weak and term.cell_regex is None:
+                say("  WARNING: term '%s' lists every one of its synonyms as not_cell_evidence, so "
+                    "it can never mark an assay cell-based and never labels a cell-free one."
+                    % name)
+            terms.append(term)
     return terms
 
 
@@ -302,12 +358,16 @@ HOSTS = re.compile(r"sf9|sf21|high[\s-]?five|\bhi5\b|bl21|e\.?\s?coli|escherichi
 
 # Bump this when a labeling RULE in this file changes (not the term table, which has its own hash).
 # build_database.py and bindingdb_label.py put it in the label cache key, so cached labels are redone (no downloads).
-RULES_VERSION = "rules4"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
+RULES_VERSION = "rules5"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
                              # 2026-11-12: a protein's EC number can imply its activity term (EC_IMPLIES)
                              # 2026-12-11: lysates, kinobeads, homogenates, microsomes and vesicles count as
                              #   cell-free (LYSATE), and LIVE_READOUT also catches trafficking / translocation /
                              #   localization / accumulation / recruitment. Both measured against ChEMBL's BAO
                              #   assay format; see TODO 5.1 and review/28_context_vs_chembl_bao.
+                             # 2026-12-11: a cell-based-only term can name the synonyms that are NOT
+                             #   evidence of cells (not_cell_evidence in term_table.csv), so a bare
+                             #   target, mark or compound-class name no longer flips the context or
+                             #   earns the cellular label on its own.
 
 # Assays run on membrane preparations (or [35S]GTPgammaS / Eu-GTP binding, which needs membranes) are cell-free,
 # even when the receptor was "expressed in CHO cells" or ChEMBL lists a cell type. Plural "membranes" or an explicit
@@ -721,9 +781,18 @@ def label_records(records, terms, embedder, patterns, length, implied=(None, "")
         tnorm = norm(text)
         rec["context"] = context_of(text, rec.get("bao", ""), rec.get("cell_type", ""))
         rule_hits = {axis: rule_match(terms, axis, tnorm) for axis in ("function", "technology")}
-        if rec["context"] == "cell-free" and any(
-                t.applies_to == "cell-based" and t.name in rule_hits[t.axis] for t in terms):
+        # A term that only makes sense in cells overrules the context decision, because the words of
+        # the assay beat the shape of it. A synonym listed in not_cell_evidence does not: it names
+        # the target or the compound, not the system, so it cannot carry the override on its own.
+        cell_only = [t for t in terms if t.applies_to == "cell-based" and t.name in rule_hits[t.axis]]
+        if rec["context"] == "cell-free" and any(t.cell_evidence(tnorm) for t in cell_only):
             rec["context"] = "cell-based"
+        if rec["context"] == "cell-free":
+            # Still cell-free, so every hit here came from a phrase that does not mean cells. The
+            # cellular label is not earned either: drop it rather than leave a cell-free record
+            # carrying one. Nothing is dropped when the assay is cell-based for any other reason.
+            for term in cell_only:
+                rule_hits[term.axis].pop(term.name, None)
         if COUNTER.search(text):
             rec["role"] = "counterscreen"
         elif CONFIRM.search(text):

@@ -441,8 +441,11 @@ def ensure_terms():
         return 0
     cols = list(rows[0].keys()) if rows else m2.TERM_COLUMNS
     for axis, term, syn, ex, sup, applies in new:
+        # not_cell_evidence is blank for a new term: every synonym counts as evidence of cells
+        # until someone measures one that does not. See m2_label.Term.cell_evidence.
         rows.append({"axis": axis, "term": term, "synonyms": syn, "examples": ex, "suppresses": sup,
-                     "applies_to": applies, "notes": "added by build_database.py"})
+                     "applies_to": applies, "not_cell_evidence": "",
+                     "notes": "added by build_database.py"})
     write_csv(m2.TERM_TABLE, rows, cols)
     return len(new)
 

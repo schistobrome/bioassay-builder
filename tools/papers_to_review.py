@@ -364,7 +364,8 @@ def build_system_proposals(system_rows, assays):
 # assays.csv columns. Only `technology` and `function` exist there as axes: a `system` or
 # `counter_screen` proposal is rendered with a blank axis, and apply_review refuses it by name
 # rather than guessing where it belongs.
-TERM_TABLE_COLS = ["axis", "term", "synonyms", "examples", "suppresses", "applies_to", "notes"]
+TERM_TABLE_COLS = ["axis", "term", "synonyms", "examples", "suppresses", "applies_to",
+                   "not_cell_evidence", "notes"]
 TERM_AXES = {"technology", "function"}
 
 
@@ -391,6 +392,8 @@ def build_term_proposals(term_rows):
             "examples": first or (t.get("definition") or "")[:120],
             "suppresses": t.get("label_suppresses") or "",
             "applies_to": "any",
+            # only governs the cell-free -> cell-based flip, which an 'any' term never makes
+            "not_cell_evidence": "",
             "notes": "from the paper crawl, %s: %s" % (t.get("term_id") or "?",
                                                        (t.get("definition") or "")[:200]),
             # the evidence behind it, for the decision

@@ -449,6 +449,84 @@ class TestTermTableFixes(unittest.TestCase):
         self.assertIn("Cellular signaling", self.hits("function", "assessed as ERK1/2 phosphorylation by AlphaScreen SureFire"))
 
 
+class TestNotCellEvidence(unittest.TestCase):
+    """2026-12-11: a cell-based-only term may name the synonyms that are NOT evidence of cells.
+
+    applies_to is all-or-nothing per term, so a bare target, histone-mark or compound-class name
+    inside a term that asserts cells used to make a biochemical assay cell-based all by itself.
+    The not_cell_evidence column in scripts/term_table.csv takes those synonyms out of the
+    override without taking them out of the matcher. Reads the real table."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m2 = bd.m2
+        cls.terms = cls.m2.load_terms()
+
+    def label(self, text, bao="", cell_type=""):
+        rec = {"text": text, "bao": bao, "cell_type": cell_type, "id": "t", "text_level": "title"}
+        self.m2.label_records([rec], self.terms, None, [], 0)
+        return rec
+
+    def test_the_column_is_read_and_only_for_cell_based_terms(self):
+        flagged = {t.name: t.weak for t in self.terms if t.weak}
+        self.assertTrue(flagged, "no term carries not_cell_evidence any more")
+        for name, weak in flagged.items():
+            term = next(t for t in self.terms if t.name == name)
+            self.assertEqual(term.applies_to, "cell-based",
+                             "%s lists not_cell_evidence but is not cell-based-only" % name)
+            self.assertTrue(weak <= set(term.phrases),
+                            "%s lists a phrase it does not have" % name)
+            self.assertIsNotNone(term.cell_regex,
+                                 "%s has no synonym left that means cells" % name)
+
+    def test_a_flagged_synonym_alone_does_not_make_an_assay_cellular(self):
+        # a purified-enzyme caspase assay: the word names the enzyme, not the system
+        rec = self.label("Inhibition of caspase 10 assessed as residual activity at 10 uM "
+                         "by fluorescence assay", bao="single protein format")
+        self.assertEqual(rec["context"], "cell-free")
+        self.assertNotIn("Apoptosis / DNA damage (cellular)", rec["function_labels"])
+        self.assertEqual(rec["in_v1_scope"], "yes")
+        # ... and the same for a histone mark used as a substrate peptide
+        rec = self.label("Inhibition of EHMT1 using biotinylated H3K9 peptide by HTRF assay")
+        self.assertEqual(rec["context"], "cell-free")
+        self.assertNotIn("Cellular histone modification", rec["function_labels"])
+
+    def test_the_label_still_lands_when_something_else_says_cells(self):
+        rec = self.label("Induction of apoptosis in HeLa cells assessed as caspase 3 activation")
+        self.assertEqual(rec["context"], "cell-based")
+        self.assertIn("Apoptosis / DNA damage (cellular)", rec["function_labels"])
+
+    def test_an_unflagged_synonym_still_carries_the_override(self):
+        """The override itself is intact: a cell-only readout beats a cell-free-looking text."""
+        rec = self.label("Reduction in cellular histone methylation level", bao="single protein format")
+        self.assertEqual(rec["context"], "cell-based")
+        self.assertIn("Cellular histone modification", rec["function_labels"])
+
+    def test_perk_and_p_erk_are_told_apart(self):
+        """norm() collapses 'pERK' and 'PERK' (EIF2AK3) to one string, so that string cannot mean
+        cells. The hyphenated form is unambiguous and still does."""
+        rec = self.label("Inhibition of PERK assessed as [33P]gamma-ATP incorporation into substrate")
+        self.assertEqual(rec["context"], "cell-free")
+        self.assertIn("Kinase activity", rec["function_labels"])
+        rec = self.label("Decrease in p-ERK in A431 cells by western blot")
+        self.assertEqual(rec["context"], "cell-based")
+        self.assertIn("Cellular signaling", rec["function_labels"])
+
+    def test_an_empty_column_leaves_a_term_exactly_as_it_was(self):
+        """The default has to be the old behaviour, or the column would be a silent rewrite of
+        every other cell-based-only term."""
+        plain = [t for t in self.terms if t.applies_to == "cell-based" and not t.weak]
+        self.assertTrue(plain)
+        for term in plain:
+            self.assertIs(term.cell_regex, term.regex, term.name)
+
+    def test_a_misspelled_entry_is_reported_not_swallowed(self):
+        term = self.m2.Term("function", "Cell proliferation / viability", "proliferation|viability",
+                            "", "", "cell-based", "no such synonym|viability")
+        self.assertEqual(term.unknown_weak, ["no such synonym"])
+        self.assertEqual(term.weak, {"viability"})
+
+
 class TestEcImpliedFunction(unittest.TestCase):
     """2026-11-12: when no UniProt domain names a function term, the EC number may (one clear term, or nothing)."""
     NAMES = {"Kinase activity", "Protease activity", "Exonuclease / nuclease activity", "Helicase unwinding",
