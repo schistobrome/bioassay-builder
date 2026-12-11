@@ -1407,10 +1407,47 @@ lysates"* (part of the 559 lysate contradictions). Catching dose-on-cells-then-l
 a word list, and chasing it with another regex would risk the 5,131 rows the fix gets right. Left as
 a documented limit.
 
-**Related and separate: 104 term over-reaches.** `Apoptosis / DNA damage (cellular)` fires on
-purified caspase FRET assays (27) and `Cellular histone modification` on biochemical HDAC assays
-(21). That is a `scripts/term_table.csv` synonym narrowing, not a code change, and is best done
-after the relabel since both touch the same labels.
+#### The 104 term over-reaches — measured 2026-12-11, and **narrowing turned out to be the wrong tool**
+
+The cell-based-only terms sometimes fire on a biochemical assay of the same target, which flips it to
+cell-based. `rule_match` returns the matched substring, so the culprits are known exactly:
+`caspase` 27, `h3k9`/`h3k27me3`/`h3k4me` 21, `2 hydroxyglutarate` 13, `protac` 8, `herg`/`nav1`/
+`sodium channel` 12, `flipr` 6, `perk`/`p erk`/`pathway` 6, `immunofluorescence` 3, the rest single
+figures. The pattern is clear — **bare target, gene, histone-mark and compound-class names inside a
+term that asserts cells**.
+
+**Six of the 104 are not our errors at all.** The `cAMP signaling` (4) and `Inositol phosphate
+accumulation` (2) rows are genuine cell assays whose text merely says "FRET" (*"Agonist activity at
+GFP-fused human CB1 receptor assessed as increase in cAMP accumulation … by FRET assay"*); my
+biochemical-looking heuristic caught them, and ChEMBL is the one that is wrong there.
+
+**Every narrowing instrument was measured and all of them cost more than they fix:**
+
+| Instrument | Result |
+|---|---|
+| Delete the offending synonym | `Transporter activity` loses **2,502 of 2,748** rows (91%), `Cellular histone modification` **327 of 338** (97%), `High-content imaging` **656 of 750** (88%), `Apoptosis` **1,120 of 1,474** (76%) — and the losers are genuine cell assays |
+| Delete just the worst single synonyms | `herg` costs **138** real cellular rows to fix 8; `protac` costs 53 to fix 8; `perk` costs 56 to fix 4 |
+| Replace a bare name with cellular phrasings | `Apoptosis` 1,474 → **511** matches with 206 genuine cellular losses; `Cellular histone modification` 338 → 225 with 131. The bare target name carries most of the term's real coverage |
+| Set `applies_to` to `any` | throws away the 97% of the override that is right (3,880 of 3,984 flips) to fix 104 |
+
+`perk` deserves a note of its own: it **cannot** be fixed, because `norm()` turns both "pERK"
+(phospho-ERK, which we want) and "PERK" (the kinase EIF2AK3, which we do not) into the same string.
+It is an alias collision of the kind 2.4 tracks, not a synonym problem.
+
+**What was actually changed, because it is free and correct:** three rows of
+`scripts/term_table.csv`, dropping four synonyms that contradict their own term's
+`applies_to = cell-based`.
+- `Transporter activity`: **`transporter atpase`** and **`vesicular transport`** — a membrane ATPase
+  assay and a vesicle transport assay are both cell-free. 3 campaigns lose the label, none cellular.
+- `Cellular protein degradation`: **`molecular glue`** — a compound class, not a readout. 0 lost.
+- `Cellular histone modification`: **`histone mark`** — never matched alone. 0 lost.
+
+**This fixes none of the 104.** It removes four contradictions and the latent risk they carry. The
+104 stand, and the only clean fix is a mechanism change: a per-synonym flag saying which synonyms
+license the context flip — a new column read by `Term`, plus a condition at line 697 — since
+`applies_to` is currently all-or-nothing per term. Not built; it is a schema change and worth
+deciding on its own. The 104 are 0.03% of the 389,877 comparable campaigns, which is the context for
+how much that is worth.
 
 #### Fix A — `LIVE_READOUT` was missing four words
 
@@ -1454,6 +1491,14 @@ Not yet committed (2026-12-11):
   **Nothing on the site changed and nothing needed rebuilding**: `tools/build_db.py` does not import
   `m2_label`, `data/` is untouched, and the cached labels stay as they are until a relabel runs,
   which the `RULES_VERSION` bump then makes automatic. 316 tests and 693 subtests pass.
+- **Four synonyms dropped from three cell-based-only terms in `scripts/term_table.csv` (5.1).**
+  `transporter atpase` and `vesicular transport` from `Transporter activity`, `molecular glue` from
+  `Cellular protein degradation`, `histone mark` from `Cellular histone modification` — all four
+  name cell-free preparations or compound classes, so they contradicted their own term's
+  `applies_to = cell-based`. Cost measured first: **3 campaigns lose a label, none of them
+  cellular.** A three-line diff; the `.before_narrow_20261211` backup is gitignored by `*.before_*`.
+  **This deliberately does not fix the 104 term over-reaches** — 5.1 records the four instruments
+  measured and why each costs more than it fixes.
 
 Committed in `db38b6c`, `c8727e4` and `dd4b91c` (2026-12-11):
 
