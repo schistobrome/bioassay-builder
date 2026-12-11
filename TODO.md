@@ -254,7 +254,7 @@ still called automated. The chunk-19 finding bears on the answer: Molecular Devi
 PatchXpress lead `ion_channel` at 198 campaigns but are no longer sold, so a good share of the
 unqualified mentions is historical rather than automated.
 
-### 2.3 The draft backlog — **Track A and fourteen Track B blocks done; 48 drafts left**
+### 2.3 The draft backlog — **Track A and seventeen Track B blocks done; 43 drafts left**
 **Sheet: `review/24_draft_signoff/SIGNOFF.md`.** Re-measured 2026-12-10, and the old figures here
 (81 of 113, 41 without a DOI, 70 without plates) were stale.
 
@@ -284,17 +284,18 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     yet. R4's compound `role` was **not** touched, so TODO 3.8 is still open — signing it did not
     settle it.
 - **Track B, 96 drafts** across 32 classes. A real review, grouped in the sheet by class with the
-  busiest first, so stopping partway is sensible. **Fourteen blocks signed off, 48 entries in all**
+  busiest first, so stopping partway is sensible. **Seventeen blocks signed off, 53 entries in all**
   — eleven on 2026-12-10: gpcr (GPCR1–GPCR10) and ion_channel (IC1–IC5); ppi_domain (PPI1–PPI4),
   enzyme_other (ENZ1–ENZ4) and cytochrome_p450 (CYP1–CYP4); receptor_ectodomain (R5), oxidoreductase
   (OX1) and generic (G7); autophagy (AUTO1, AUTO2), nuclear_receptor (NR1–NR4) and abc_transporter
-  (T1, T2, T3, T5) — and three on 2026-12-11: solute_carrier (T4), epigenetic_writer (E1, E5, E6,
-  E13) and epigenetic_deacetylase (E3, E7, E8). **48 drafts in 18 classes remain**, and **80 of 128
+  (T1, T2, T3, T5) — and six on 2026-12-11: solute_carrier (T4), epigenetic_writer (E1, E5, E6,
+  E13) and epigenetic_deacetylase (E3, E7, E8), then lipid_kinase (LK1), lyase (LY1) and
+  phosphodiesterase (PDE1, PDE2, PDE3). **43 drafts in 15 classes remain**, and **85 of 128
   entries now carry a reviewer and a review date** — the halfway mark passed on 2026-12-11. The
-  busiest left are lipid_kinase (1,233 campaigns, 1 entry), lyase (1,195, 1), phosphodiesterase
-  (1,004, 3), e3_ligase (851, 3), epigenetic_reader (820, 2) and topoisomerase (687, 3) — **13
-  entries would clear the six busiest left**. Nothing above 1,300 campaigns is unsigned now, so each
-  further block buys less traffic than the one before.
+  busiest left are e3_ligase (851 campaigns, 3 entries), epigenetic_reader (820, 2), topoisomerase
+  (687, 3), protein_aggregation (624, 3), rna_binding (569, 3) and transcription_factor (569, 3) —
+  **17 entries would clear the six busiest left**. Nothing above 900 campaigns is unsigned now, so
+  each further block buys less traffic than the one before.
   - **E5 and E6 are multi-class entries, so signing them discounted classes not yet reached.** E5 is
     filed under seven classes (epigenetic_writer, epigenetic_demethylase, epigenetic_deacetylase,
     epigenetic_reader, histone_acetyltransferase, nucleic_acid_methyltransferase, chromatin_reader)
@@ -308,7 +309,7 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     card's draft pill and keep the entry in the header count. The drafting date is preserved so the
     provenance is not lost.
   - **The header now reads** *"Curated assay database last reviewed 2026-12-10 · data built
-    2026-12-11 · 48 of 128 entries not yet reviewed"*. 80 entries carry a `reviewer`, 48 do not.
+    2026-12-11 · 43 of 128 entries not yet reviewed"*. 85 entries carry a `reviewer`, 43 do not.
     Both halves of that line moved for the first time on 2026-12-10; it had read "no review date
     recorded yet · 96 of 128" that morning.
   - **IC3 was signed with its name unresolved.** Chunk 22 left a rename proposal undecided because
@@ -343,18 +344,30 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     That is allowed but worth knowing: **a readout addition to a signed entry should bump its
     `reviewed_on`, or the signature covers text that has since changed.** The same applies to the
     TOP entries if plasmid relaxation and topoisomerase cleavage are added after those are signed.
-  - **Twenty-six of the 48 signed entries still have a mechanical gap**, measured against
+  - **Twenty-nine of the 53 signed entries still have a mechanical gap** (19 no DOI, 25 no plates,
+    5 no screening row; the lists overlap), measured against
     `docs/assay_db.json` and `data/screening_stats.csv` after the build: no DOI — GPCR7, PPI2, PPI3,
-    ENZ3, ENZ4, R5, OX1, G7, AUTO2, T1, T2, T3, T5, **E6, E13**; no plate formats — GPCR7, GPCR10,
-    PPI3, PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, AUTO1, AUTO2, NR4, T1, T2, T5, **E5,
-    E13, E7**; no screening row and so no measured HTS level — GPCR7, ENZ2, ENZ4, **E5**. Signing
-    covered the curated prose, which is what only the owner can judge; these are fill-in jobs, not
-    re-reviews. GPCR7 is the worst — it misses all three and has no kit row, and it is also the one
-    remaining vendor-sourcing gap in 4b. **The abc_transporter block is the worst-sourced of them**:
-    none of T1, T2, T3 or T5 has a DOI, though all four have a measured level. The 2026-12-11 blocks
-    were the best so far — **4 of 8 complete on all three** (T4, E1, E3, E8) against 3 of 10 the day
-    before. OX1's `rating_notes` cite `usage_stats.csv` and `crawl/evidence.csv` rather than a
-    paper, so its sourcing is traceable without a DOI; R5, G7 and the T entries have neither.
+    ENZ3, ENZ4, R5, OX1, G7, AUTO2, T1, T2, T3, T5, E6, E13, **LK1, LY1, PDE2, PDE3**; no plate
+    formats — GPCR7, GPCR10, PPI3, PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, AUTO1, AUTO2,
+    NR4, T1, T2, T5, E5, E13, E7, **LK1, LY1, PDE2, PDE3**; no screening row and so no measured HTS
+    level — GPCR7, ENZ2, ENZ4, E5, **PDE2**. Signing covered the curated prose, which is what only
+    the owner can judge; these are fill-in jobs, not re-reviews. GPCR7 is the worst — it misses all
+    three and has no kit row, and it is also the one remaining vendor-sourcing gap in 4b. **The
+    abc_transporter block is the worst-sourced of them**: none of T1, T2, T3 or T5 has a DOI, though
+    all four have a measured level. Of the 13 signed on 2026-12-11 only 5 were complete on all three
+    (T4, E1, E3, E8, PDE1), against 3 of 10 the day before. OX1's `rating_notes` cite
+    `usage_stats.csv` and `crawl/evidence.csv` rather than a paper, so its sourcing is traceable
+    without a DOI; R5, G7 and the T entries have neither.
+  - **One of those gaps can be closed from the entry's own text, and is chunk 27**: LK1's `reagents`
+    line already names "low-volume 384- or 1536-well plates" while its `plate_formats` is empty, so
+    the card prints "plate format not known" against its own prose. The other 25 plate gaps need a
+    source.
+  - **The counterscreen entries are split on whether they carry an evidence label, and nobody has
+    decided which is right.** Of 31 counterscreens, 20 carry their parent entry's label and 11 carry
+    none — H5, N3, P3, Ph3, Ph4, G6, GPCR7, IC5, U5, PDE2, ENZ4. The consequence is visible: a
+    counterscreen with no label shows no campaign usage on its card and gets no measured HTS level,
+    which is why PDE2 has no screening row at all. Measured 2026-12-11 while checking PDE2; it is a
+    design question, not a defect in any one entry.
 
 **It is cheaper than it was, because three things it used to need are now measured** and should not
 take review time: HTS suitability is counted from screening deposits (3.9), biological relevance is
@@ -1227,10 +1240,12 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 Not yet committed (2026-12-11):
 
-- **80 of 128 entries are signed off — past halfway (2.3).** Three more blocks on 2026-12-11:
+- **85 of 128 entries are signed off — two thirds (2.3).** Six more blocks on 2026-12-11:
   solute_carrier (T4, which completes the pair T5 already started), epigenetic_writer (E1, E5, E6,
-  E13) and epigenetic_deacetylase (E3, E7, E8) — 8 entries, 24 changes, 0 conflicts. `SIGNOFF.md`
-  now reads track A 0, track B 48 in 18 classes. **The class count fell 21 → 18 on eight entries**
+  E13) and epigenetic_deacetylase (E3, E7, E8) — 8 entries, 24 changes — then lipid_kinase (LK1),
+  lyase (LY1) and phosphodiesterase (PDE1, PDE2, PDE3) — 5 entries, 15 changes. 0 conflicts in both.
+  `SIGNOFF.md` now reads track A 0, track B 43 in 15 classes. Reading the second set produced chunk
+  27 (three small field fixes) and a measurement of the counterscreen label split, both under 2.3. **The class count fell 21 → 18 on eight entries**
   because E5 is filed under seven classes and E6 under four: the sheet keys an entry to its first
   class, so signing them discounted the demethylase, reader and acetyltransferase blocks before
   those were reached. Reading the block found E3's broken "Learn more" link — chunk 26, below.
@@ -1251,6 +1266,19 @@ Not yet committed (2026-12-11):
   should bump its date" rule has actually been exercised. `meta.last_curated` moved with it, so the
   header now reads *"last reviewed 2026-12-11"* — set by this single entry until the blocks above
   were signed on the same date.
+- **Three small field fixes from the LK1 / LY1 / PDE block — chunk 27, three rows, undecided (2.3).**
+  `review/27_lk1_ly1_pde2_fields`. (1) **LK1 `plate_formats`** is empty while its own `reagents` line
+  names "low-volume 384- or 1536-well plates", so the card prints "plate format not known" against
+  its own prose; proposed `384; 1536`. (2) **LY1 `rating_notes`** cite "Biological relevance
+  moderate", a rating 3.9 removed from the page on 2026-12-02 — and `rating_notes` is published on
+  the card (`docs/index.html:881`), so a reader sees a rating that is not shown anywhere. LY1 is the
+  only row of 128 that mentions it; the proposal drops the dead reference and keeps the substance.
+  (3) **PDE2 `readouts`** hold the sentence "Same formats as PDE1 run across the family", but
+  `readouts` is not a prose field: the page splits it into chips, matches each item against the 67
+  label patterns, and tests it for a washer step, so a sentence there makes one chip that reads like
+  an instruction and matches nothing. E7 is the same kind of panel entry and lists its formats;
+  proposed, PDE1's list. All three entries were signed 2026-12-11, so applied that same day no date
+  bump is needed.
 - **E3's "Learn more" button was a broken link — fixed (2.3 and 3.8).**
   `review/26_e3_learn_more_url`, one field change, applied 2026-12-11. `learn_more_url` held the
   bare DOI `10.1126/sciadv.abi6696` and `docs/index.html:884` puts it straight into the `href`, so
