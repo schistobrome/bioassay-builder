@@ -327,15 +327,16 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     and the drafting date 2026-11-05 is preserved. That makes AUTO1 the first worked example of the
     rule in the next bullet, and it moved `meta.last_curated` — the site header now reads *"last
     reviewed 2026-12-11"*, set by this one entry.
-  - **Reading the epigenetic_deacetylase block found E3's "Learn more" button is a broken link —
-    chunk 26 (`review/26_e3_learn_more_url`), one row, undecided.** E3's `learn_more_url` holds the
-    bare DOI `10.1126/sciadv.abi6696`, and `docs/index.html:884` puts the value straight into the
-    button's `href`. With no scheme that href is relative, so it resolves against the page's own
-    path on GitHub Pages and 404s: the card shows a working-looking button that cannot work. The
-    proposal is `https://doi.org/10.1126/sciadv.abi6696`. **E3 is the only entry with this problem**
-    — all 128 rows were checked and every other non-empty `learn_more_url` starts with a scheme.
-    E3 was signed 2026-12-11 before this was raised, so accepting it should bump its `reviewed_on`.
-    The second reading-pass error in 48 entries, after AUTO1.
+  - ~~**Reading the epigenetic_deacetylase block found E3's "Learn more" button is a broken
+    link**~~ **fixed and applied 2026-12-11, chunk 26.** E3's `learn_more_url` held the bare DOI
+    `10.1126/sciadv.abi6696`, and `docs/index.html:884` puts the value straight into the button's
+    `href`, so with no scheme it resolved against the page's own path on GitHub Pages and 404d —
+    a working-looking button that could not work. Now `https://doi.org/10.1126/sciadv.abi6696`.
+    **All 41 published `learn_more_url` values are now http(s) URLs**; E3 was the only offender of
+    128 rows. The second reading-pass error in 48 entries, after AUTO1. **No date bump was needed**:
+    E3 was signed on 2026-12-11 and the fix landed the same day, so `reviewed_on` already covers the
+    corrected value — unlike AUTO1, which was signed the day before its correction. The missing
+    build-time guard is logged under 3.8.
   - **CYP1–CYP4 were signed before the EROD/MROD readout edit, which was flagged first.** EROD/MROD
     is 842 campaign-uses and one of the silent labels from 2.6, and the CYP entries are its home
     (2.7's next-steps list names it). Adding it later will therefore edit an already-signed entry.
@@ -761,10 +762,12 @@ matching short motifs, which changes that class's matching and so needs agreemen
 - **`pf.list.join(" · ")`** reaches the DOM unescaped in two places; every other interpolation goes
   through `esc()`.
 - **`build_db.py` does not check that `learn_more_url` is a URL**, so E3's bare DOI built with 0
-  warnings and shipped a "Learn more" button whose relative `href` 404s (found 2026-12-11; the data
-  side is chunk 26). One line — warn when the value is non-empty and starts with no scheme — would
-  have caught it at build time. `esc()` at `docs/index.html:884` makes the value safe but not valid.
-  E3 was the only offender of 128 rows, so this is a guard against the next one rather than a fix.
+  warnings and shipped a "Learn more" button whose relative `href` 404d (found 2026-12-11; the data
+  side was fixed in chunk 26, so all 41 published values are http(s) URLs today). One line — warn
+  when the value is non-empty and starts with no scheme — would have caught it at build time.
+  `esc()` at `docs/index.html:884` makes the value safe but not valid. **The guard is still worth
+  adding**: the data is clean only because it was checked by hand, and nothing stops the next entry
+  reintroducing it.
 - **`scripts/test_bindingdb.py`** is the last copy of the old gene lookup (`gene_exact` with
   `size=1` and `fields=accession`), so it can still resolve a symbol to the wrong protein — see 3.6.
   It is an exploratory script rather than part of the pipeline or the test suite, so it was left; one
@@ -1248,13 +1251,15 @@ Not yet committed (2026-12-11):
   should bump its date" rule has actually been exercised. `meta.last_curated` moved with it, so the
   header now reads *"last reviewed 2026-12-11"* — set by this single entry until the blocks above
   were signed on the same date.
-- **E3's "Learn more" button is a broken link — chunk 26, one row, undecided (2.3 and 3.8).**
-  `review/26_e3_learn_more_url`. `learn_more_url` holds the bare DOI `10.1126/sciadv.abi6696` and
-  `docs/index.html:884` puts it straight into the `href`, so with no scheme it resolves against the
-  page's own path on GitHub Pages and 404s. Proposal: `https://doi.org/10.1126/sciadv.abi6696`.
-  E3 is the only one of 128 rows affected, and `build_db.py` built it with 0 warnings — the missing
-  build-time guard is logged separately under 3.8. E3 was signed 2026-12-11 before this was raised,
-  so accepting it should bump its `reviewed_on`.
+- **E3's "Learn more" button was a broken link — fixed (2.3 and 3.8).**
+  `review/26_e3_learn_more_url`, one field change, applied 2026-12-11. `learn_more_url` held the
+  bare DOI `10.1126/sciadv.abi6696` and `docs/index.html:884` puts it straight into the `href`, so
+  with no scheme it resolved against the page's own path on GitHub Pages and 404d. Now
+  `https://doi.org/10.1126/sciadv.abi6696`, and all 41 published `learn_more_url` values are http(s)
+  URLs. E3 was the only one of 128 rows affected, and `build_db.py` built it with 0 warnings — the
+  missing build-time guard is logged separately under 3.8. No date bump was needed: E3 was signed
+  the same day the fix landed. Build 128 assays / 0 warnings; 316 tests and 690 subtests pass; the
+  one pre-existing schema error is unchanged.
 
 Committed in `78f4779` and `4414a35` (2026-12-10):
 
