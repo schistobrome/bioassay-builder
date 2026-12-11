@@ -308,17 +308,18 @@ The site's header reads *"Curated assay database: no review date recorded yet ·
     the entry is called *Automated patch clamp* while now listing manual patch clamp and TEVC.
     Signing it ratifies the current name; the undecided row is still in
     `review/22_ic_electrophysiology_readouts`.
-  - **Reading the autophagy block turned up a real error in AUTO1, now chunk 25
-    (`review/25_auto1_flux_direction`, one row, undecided).** AUTO1's `conditions` say "GFP is
-    quenched in acidic autolysosomes while mCherry persists, so **the red-to-yellow shift** reports
-    flux". The first clause is right and the second is its reverse: quenched GFP plus persisting
-    mCherry means an acidified autolysosome is red only and a neutral autophagosome is yellow, so
-    flux moves puncta **from yellow to red**. It is the one sentence on the card that gives the
-    direction of the result, and a reader who follows it scores blocked flux as increased flux.
-    AUTO2 states the same mechanism correctly. **AUTO1 was signed before this was raised**, so
-    accepting chunk 25 should bump its `reviewed_on` — the same rule as the EROD/MROD case below.
-    This is also the first substantive error the sign-off reading has found in 40 entries, which is
-    the argument for reading each block rather than stamping it.
+  - ~~**Reading the autophagy block turned up a real error in AUTO1**~~ **fixed and applied
+    2026-12-11, chunk 25.** AUTO1's `conditions` said "GFP is quenched in acidic autolysosomes while
+    mCherry persists, so **the red-to-yellow shift** reports flux" — the first clause right and the
+    second its reverse, on the one sentence of the card that gives the direction of the result. Now
+    reads "puncta shift from yellow (autophagosome, both fluorophores) to red (autolysosome, mCherry
+    only) as flux proceeds, and the red-only fraction is what rises with flux". It was the first
+    substantive error the sign-off reading found in 40 entries, which is the argument for reading
+    each block rather than stamping it. **AUTO1's `reviewed_on` was bumped to 2026-12-11** on the
+    owner's instruction, so the signature covers the corrected text; its `status` date moved with it
+    and the drafting date 2026-11-05 is preserved. That makes AUTO1 the first worked example of the
+    rule in the next bullet, and it moved `meta.last_curated` — the site header now reads *"last
+    reviewed 2026-12-11"*, set by this one entry.
   - **CYP1–CYP4 were signed before the EROD/MROD readout edit, which was flagged first.** EROD/MROD
     is 842 campaign-uses and one of the silent labels from 2.6, and the CYP entries are its home
     (2.7's next-steps list names it). Adding it later will therefore edit an already-signed entry.
@@ -1200,7 +1201,24 @@ covers; the kits exist for POLQ (22), WRN (19), BLM (16) and DHX9 (4).
 
 ## 6. Done recently, for context
 
-Not yet committed (2026-12-10):
+Not yet committed (2026-12-11):
+
+- **AUTO1 stated the tandem-reporter colour shift backwards — fixed (2.3).**
+  `review/25_auto1_flux_direction`, one field change to AUTO1's `conditions`, applied 2026-12-11.
+  It said "the red-to-yellow shift reports flux", the reverse of the clause before it: GFP quenched
+  plus mCherry persisting makes an acidified autolysosome red only and a neutral autophagosome
+  yellow, so flux moves puncta from yellow to red. A reader following the sentence as written scored
+  blocked flux as increased flux. Found while reading the autophagy block for sign-off — the first
+  substantive error in 40 entries read. Build 128 assays / 0 warnings; 316 tests and 690 subtests
+  pass; the one pre-existing schema error is unchanged. No relabel or aggregate run was needed and
+  no label pattern was touched, because `readouts` did not change. **AUTO1's `reviewed_on` and its
+  `status` date were then bumped 2026-12-10 → 2026-12-11** on the owner's instruction, so the
+  signature covers the corrected text — the first time the "a readout or text edit to a signed entry
+  should bump its date" rule has actually been exercised. `meta.last_curated` moved with it, so the
+  header now reads *"last reviewed 2026-12-11 · 56 of 128 entries not yet reviewed"* on the strength
+  of this single entry.
+
+Committed in `78f4779` and `4414a35` (2026-12-10):
 
 - **The term catalogue is decided and in the data (2.6).** 39 of chunk 13's 44 proposals accepted,
   5 rejected, and 35 new `data/readout_labels.csv` rows written (32 → 67, including the narrowed
@@ -1250,14 +1268,6 @@ Not yet committed (2026-12-10):
   left. See 2.3 for the 22 signed entries that still have a mechanical gap — none of the four
   abc_transporter entries has a DOI — and for why adding EROD/MROD to the now-signed CYP block
   should bump its `reviewed_on`.
-- **AUTO1 states the tandem-reporter colour shift backwards — chunk 25, one row, undecided (2.3).**
-  `review/25_auto1_flux_direction`. Its `conditions` say "the red-to-yellow shift reports flux",
-  which is the reverse of the clause before it: GFP quenched plus mCherry persisting makes an
-  acidified autolysosome red only and a neutral autophagosome yellow, so flux moves puncta from
-  yellow to red. A reader following the sentence as written scores blocked flux as increased flux.
-  Found while reading the autophagy block for sign-off — the first substantive error in 40 entries
-  read — and raised after AUTO1 was signed, so accepting it should bump AUTO1's `reviewed_on`.
-
 Not yet committed (2026-12-01 and 2026-12-02):
 
 - **HTS suitability is measured and biological relevance is gone (3.9).** Both card meters were
