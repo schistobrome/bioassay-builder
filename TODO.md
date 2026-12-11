@@ -254,13 +254,113 @@ still called automated. The chunk-19 finding bears on the answer: Molecular Devi
 PatchXpress lead `ion_channel` at 198 campaigns but are no longer sold, so a good share of the
 unqualified mentions is historical rather than automated.
 
-### 2.3 The draft backlog — 81 of 113 assay rows
-Every row still reads "draft by Claude; needs expert review", no row has a `reviewer` recorded, 41
-have no DOI and 70 no curated `plate_formats`. The site discloses the draft count in its header, so
-users see this. Includes the three rows added on 2026-11-20 (**LK1, OX1, LY1**) whose ratings are
-Claude's. LY1 is the one to look at first: its biological relevance is rated only *moderate* because
-the standard carbonic-anhydrase plate assay measures a surrogate esterase activity rather than CO2
-hydration — a debatable call.
+### 2.3 The draft backlog — **Track A and eleven Track B blocks done 2026-12-10; 56 drafts left**
+**Sheet: `review/24_draft_signoff/SIGNOFF.md`.** Re-measured 2026-12-10, and the old figures here
+(81 of 113, 41 without a DOI, 70 without plates) were stale.
+
+The site's header reads *"Curated assay database: no review date recorded yet · data built
+2026-12-10 · 96 of 128 entries not yet reviewed"*. Both halves come from this table: `_nDraft` at
+`docs/index.html:383` counts `status` matching `/draft/i`, and the missing date is
+`meta.last_curated`, empty because **no entry has a `reviewed_on`** — all 128 are blank.
+
+**The backlog is two jobs, and only one is a review:**
+
+- ~~**Track A, 32 entries**~~ **signed off and applied 2026-12-10.** The owner's verdict was "Track A
+  all mine, 2026-11-11", so all 32 — K1–K6, H1–H5, DNA1, N1–N3, P1–P3, Ph1–Ph4, R1–R4, G1–G6 — now
+  carry `reviewer = Project curator` and `reviewed_on = 2026-11-11`, with `status` rewritten from
+  *"reviewer-edited v2 (reviewer and date not recorded)"* to *"reviewer-edited v2; reviewed by the
+  project curator 2026-11-11"*. 96 changes, 0 conflicts.
+  - **The reviewer value is a role label, not a personal name, by the owner's choice**, because
+    `build_db.py:621` publishes it into `docs/assay_db.json` as `review.reviewer` and that file is
+    served publicly. The exact string is Claude's first example under the form the owner chose and
+    is theirs to change.
+  - **The site header changed** from *"Curated assay database: no review date recorded yet"* to
+    *"Curated assay database last reviewed 2026-11-11 · data built 2026-12-10 · 96 of 128 entries
+    not yet reviewed"*. `meta.last_curated` is the newest `reviewed_on`, so one signed entry was
+    enough to fill it; the count clause only goes when the last draft is signed.
+  - **Two pieces of now-untrue text were corrected in `docs/index.html`**: the Definitions entry for
+    "Draft" said unmarked entries were edited by the reviewer "(name and date not yet recorded)",
+    which stopped being true for all 32; and the comment above `_lc` said no row had a `reviewed_on`
+    yet. R4's compound `role` was **not** touched, so TODO 3.8 is still open — signing it did not
+    settle it.
+- **Track B, 96 drafts** across 32 classes. A real review, grouped in the sheet by class with the
+  busiest first, so stopping partway is sensible. **Eleven blocks signed off 2026-12-10, 40 entries
+  in all**: gpcr (GPCR1–GPCR10) and ion_channel (IC1–IC5) first; then ppi_domain (PPI1–PPI4),
+  enzyme_other (ENZ1–ENZ4) and cytochrome_p450 (CYP1–CYP4); then the three busiest single-entry
+  classes, receptor_ectodomain (R5), oxidoreductase (OX1) and generic (G7); then autophagy (AUTO1,
+  AUTO2), nuclear_receptor (NR1–NR4) and abc_transporter (T1, T2, T3, T5). **56 drafts in 21
+  classes remain**, and **72 of 128 entries now carry a reviewer and a review date.** The busiest
+  left are solute_carrier (1,685 campaigns, 1 entry — T4, the other half of T5's pair),
+  epigenetic_writer (1,395, 4), epigenetic_deacetylase (1,395, 3), lipid_kinase (1,233, 1), lyase
+  (1,195, 1) and phosphodiesterase (1,004, 3) — **13 entries would clear the six busiest left**.
+  Nothing above 1,700 campaigns is unsigned now, so each further block buys less traffic than the
+  one before.
+  - `status` for a signed draft reads e.g. *"written by Claude 2026-11-05; reviewed by the project
+    curator 2026-12-10"*. **"written by", not "drafted by", on purpose**: `docs/index.html:383`
+    tests `/draft/i` on this field, so any wording containing the substring "draft" would keep the
+    card's draft pill and keep the entry in the header count. The drafting date is preserved so the
+    provenance is not lost.
+  - **The header now reads** *"Curated assay database last reviewed 2026-12-10 · data built
+    2026-12-10 · 56 of 128 entries not yet reviewed"*. 72 entries carry a `reviewer`, 56 do not.
+    Both halves of that line moved for the first time today; it read "no review date recorded yet ·
+    96 of 128" this morning.
+  - **IC3 was signed with its name unresolved.** Chunk 22 left a rename proposal undecided because
+    the entry is called *Automated patch clamp* while now listing manual patch clamp and TEVC.
+    Signing it ratifies the current name; the undecided row is still in
+    `review/22_ic_electrophysiology_readouts`.
+  - **Reading the autophagy block turned up a real error in AUTO1, now chunk 25
+    (`review/25_auto1_flux_direction`, one row, undecided).** AUTO1's `conditions` say "GFP is
+    quenched in acidic autolysosomes while mCherry persists, so **the red-to-yellow shift** reports
+    flux". The first clause is right and the second is its reverse: quenched GFP plus persisting
+    mCherry means an acidified autolysosome is red only and a neutral autophagosome is yellow, so
+    flux moves puncta **from yellow to red**. It is the one sentence on the card that gives the
+    direction of the result, and a reader who follows it scores blocked flux as increased flux.
+    AUTO2 states the same mechanism correctly. **AUTO1 was signed before this was raised**, so
+    accepting chunk 25 should bump its `reviewed_on` — the same rule as the EROD/MROD case below.
+    This is also the first substantive error the sign-off reading has found in 40 entries, which is
+    the argument for reading each block rather than stamping it.
+  - **CYP1–CYP4 were signed before the EROD/MROD readout edit, which was flagged first.** EROD/MROD
+    is 842 campaign-uses and one of the silent labels from 2.6, and the CYP entries are its home
+    (2.7's next-steps list names it). Adding it later will therefore edit an already-signed entry.
+    That is allowed but worth knowing: **a readout addition to a signed entry should bump its
+    `reviewed_on`, or the signature covers text that has since changed.** The same applies to the
+    TOP entries if plasmid relaxation and topoisomerase cleavage are added after those are signed.
+  - **Twenty-two of the 40 signed entries still have a mechanical gap**, measured against
+    `docs/assay_db.json` and `data/screening_stats.csv` after the build: no DOI — GPCR7, PPI2, PPI3,
+    ENZ3, ENZ4, R5, OX1, G7, **AUTO2, T1, T2, T3, T5**; no plate formats — GPCR7, GPCR10, PPI3,
+    PPI4, ENZ2, ENZ4, CYP2, CYP3, CYP4, R5, OX1, G7, **AUTO1, AUTO2, NR4, T1, T2, T5**; no screening
+    row and so no measured HTS level — GPCR7, ENZ2, ENZ4. Signing covered the curated prose, which
+    is what only the owner can judge; these are fill-in jobs, not re-reviews. GPCR7 is the worst —
+    it misses all three and has no kit row, and it is also the one remaining vendor-sourcing gap in
+    4b. **The abc_transporter block is the worst-sourced of them**: none of T1, T2, T3 or T5 has a
+    DOI, though all four have a measured level. Of the ten just signed, only NR1, NR2 and NR3 were
+    complete on all three. OX1's `rating_notes` cite `usage_stats.csv`
+    and `crawl/evidence.csv` rather than a paper, so its sourcing is traceable without a DOI; R5,
+    G7 and the T entries have neither.
+
+**It is cheaper than it was, because three things it used to need are now measured** and should not
+take review time: HTS suitability is counted from screening deposits (3.9), biological relevance is
+gone from the page entirely (3.9), and a missing `plate_formats` no longer invents a claim — the card
+says "plate format not known". What is left is the part only the owner can do: whether `measures`,
+`readouts`, `conditions`, `reagents`, `rationale`, `role` and `development_priority` are right.
+
+**Completeness** (measured over the original 96; the sheet lists each set by id): 33 were complete on
+the mechanical fields — DOI, curated plates, measured level — and so were pure sign-off; 27 had no
+DOI; 8 no measured HTS level; 16 no plate formats at all. Re-run the sheet generator for current
+figures after a sign-off pass; `SIGNOFF.md` is regenerated from the live data, not hand-maintained.
+
+**R4 is still open.** Its `role` is `primary or confirmation`, the only compound role in the table and
+the single `jsonschema` error against the published file (3.8). It was signed with the rest of Track
+A on 2026-12-10 but the `role` was left alone, so the error stands: either split the row, pick one
+role, or widen the schema.
+
+Claude renders the `entry_proposals.csv` from the marked sheet; per `review/README.md` it never
+proposes a `status`, `reviewer` or `reviewed_on` value itself.
+
+**Correction to what this item used to say.** It recommended looking at LY1 first because its
+*biological relevance* was rated only moderate. That rating no longer exists anywhere — 3.9 removed
+biological relevance from the card, the glossary and the ordering — so the remark is moot. LY1 is
+still a draft and still needs review, just not for that reason.
 
 ### 2.4 Fourteen alias collisions, 40 papers lost
 `crawl/alias_issues.csv`. Some need a decision rather than a fix: INHA needs a species gate in the
@@ -432,12 +532,13 @@ fail against the old code — 312 → **316 tests**.
 three consumers — the page's `readShare`, the page's instrument gating, and this script — and they
 now agree. Any fourth must split too.
 
-### 2.9 MST on the binding entries — **applied 2026-12-10**, and a structural finding
-`review/23_mst_binding_readouts`, **3 field changes accepted (ATP3, GTP3, RNA2) and 3 left
-undecided (G1, G2, G3)**, at the owner's request. MST was the largest remaining silent label: 2,027
-campaign-uses, 1,120 usage rows, and 100% of its matching records unlabelled before 2.6.
-**10 of the 35 accepted technology labels are now named by an entry, 25 are not.** No entry's
-measured suitability moved; 316 tests pass; 128 assays / 114 kits / 0 warnings.
+### 2.9 MST on the binding entries — **all 6 rows applied 2026-12-10**
+`review/23_mst_binding_readouts`, **all 6 field changes applied**: ATP3, GTP3 and RNA2 first, then
+G1, G2 and G3 after the owner weighed the fit concern below and chose to carry the 322 on the
+entries that hold it. MST was the largest remaining silent label: 2,027 campaign-uses, 1,120 usage
+rows, and 100% of its matching records unlabelled before 2.6. **MST is now named by G1, G2, G3,
+GTP3, ATP3 and RNA2**, so 10 of the 35 accepted technology labels are named by an entry and 25 are
+not. No entry's measured suitability moved; 316 tests pass; 128 assays / 114 kits / 0 warnings.
 
 **MST's biggest number cannot pick an entry, and the obvious targets are the wrong ones.** Usage
 rows are scoped by `evidence_labels`, so **G1, G2, G3 and G7 all show the identical 322
@@ -457,11 +558,19 @@ MST belongs instead in the **multi-method direct-binding entries**, whose `measu
 generic binding question and whose `readouts` are already a list: **ATP3** ("compound binding to the
 nucleotide pocket or an allosteric site", 36 campaign-uses), **GTP3** ("**affinity**, kinetics or
 covalent modification", 19) and **RNA2** ("direct binding of compounds to the RNA or the RNA-protein
-complex", **0** — accepted on fit, and it prints no share, like the IC5 rows in 2.8). G1/G2/G3 are
-drafted and left undecided because that is where the 322 lives and wanting it is reasonable; taking
-them reproduces the IC3 naming defect three times over.
+complex", **0** — accepted on fit, and it prints no share, like the IC5 rows in 2.8).
 
-**The recommendation for the 322: give MST its own entry.** G1, G2, G3 and G7 are the project's own
+**G1, G2 and G3 were then accepted as well**, which is where MST's 322 campaign-uses actually
+display — those three are the only entries naming MST whose evidence label carries that figure, so
+without them the label is on the site but its biggest number is not. **The cost is the IC3 naming
+defect, three times:** G1 is still titled "Thermal shift (DSF) binding check" and still *measures*
+"ligand-induced change in protein melting temperature" while listing MST underneath, and the same
+for G2 and G3. The `measures` lines were not touched, so each of the three now describes one of its
+two readouts. Fixing that properly means either editing the three `measures` lines or the entry
+below.
+
+**Still the cleaner fix, and now the open item: give MST its own entry.** G1, G2, G3 and G7 are the
+project's own
 pattern for a generic biophysical method — one entry per method, named for it, with its own
 `measures` line. MST is the fifth such method and the only one without an entry, which is exactly
 why it has nowhere to go. A new generic entry (*Microscale thermophoresis (MST) binding check*,
@@ -469,6 +578,12 @@ why it has nowhere to go. A new generic entry (*Microscale thermophoresis (MST) 
 Ligand binding affinity`) would carry the full 322 honestly and leave G1–G3 correct. That is a
 `new_entries.csv` row needing a role, classes, conditions, reagents and both ratings, so it is a
 separate chunk, the owner's call, and it would join the 2.3 draft backlog.
+
+**One number this did not move, and it is informative.** G3 is still unmeasured for HTS suitability
+even after gaining MST, because MST has fewer than 20 screening deposits — the `min_records`
+threshold. G1 is `moderate` on 45 records and G2 `very_low` on 21, both still on their original
+readout. So MST adds no screening evidence anywhere; it is a low-throughput biophysical method and
+the table says so.
 
 Not touched, with reasons in the chunk: G7 (ASMS, wrong method family despite the 322); K3 (85),
 R1/R2/R5 (107), U6 (48), NR3 (39), TF1 (33), GTP7 (19), E4/E9/E12, PPI1/PPI3/PPI4, IC4 — all
@@ -1110,12 +1225,38 @@ Not yet committed (2026-12-10):
   until 2.6 made the `Automated patch clamp` pattern anchored — after which IC3 lost that label here
   while keeping it on the page, and was published `very_low` on 20 records instead of `low` on 94 for
   one build. Fixed, and pinned by 4 new tests (312 → **316**).
-- **MST reaches the binding entries (2.9).** `review/23_mst_binding_readouts`, 3 field changes
-  applied to ATP3, GTP3 and RNA2 and 3 left undecided for you on G1/G2/G3. 10 of the 35 new
-  technology labels are now named by an entry, 25 are not. **The finding worth reading**: MST's
-  largest count (322) is shared identically by G1, G2, G3 and G7 because they share an evidence
-  label, and all four are single-method entries MST does not fit — the clean answer is a new entry of
-  MST's own, which is yours to decide.
+- **MST reaches the binding entries (2.9).** `review/23_mst_binding_readouts`, all 6 field changes
+  applied — ATP3, GTP3 and RNA2 on fit, then G1, G2 and G3 so that MST's 322 campaign-uses are
+  displayed. 10 of the 35 new technology labels are now named by an entry, 25 are not. **The finding
+  worth reading**: MST's largest count is shared identically by G1, G2, G3 and G7 because they share
+  an evidence label, and all four are single-method entries whose `measures` line is one technique's
+  observable. Those three `measures` lines now describe one of two readouts each; a generic MST
+  entry would resolve it.
+- **72 of 128 entries are signed off, and the site header moved on both halves (2.3).**
+  `review/24_draft_signoff` — a sheet regenerated from the live data, plus 216 `entry_proposals.csv`
+  rows applied in five passes. Track A's 32 entries were the owner's own prior review and only
+  needed attribution (`reviewer = Project curator`, `reviewed_on = 2026-11-11`); then eleven Track B
+  class blocks were reviewed and signed on 2026-12-10 — gpcr and ion_channel (15 entries), then
+  ppi_domain, enzyme_other and cytochrome_p450 (12 entries, 36 changes), then receptor_ectodomain,
+  oxidoreductase and generic (R5, OX1, G7 — 3 entries, 9 changes, but the three busiest classes
+  left at 13,380 campaigns between them), then autophagy, nuclear_receptor and abc_transporter (10
+  entries, 30 changes). 0 conflicts in every pass. The header
+  went from *"no review date recorded yet · 96 of 128 entries not yet reviewed"* to *"last reviewed
+  2026-12-10 · data built 2026-12-10 · **56 of 128** entries not yet reviewed"*. Each signed draft
+  keeps its own drafting date in `status`, worded *"written by Claude <date>; reviewed by the project
+  curator 2026-12-10"* — "written", not "drafted", because `docs/index.html:383` tests `/draft/i` on
+  that field. Two now-untrue strings in `docs/index.html` were corrected. 56 drafts in 21 classes
+  remain, and nothing above 1,700 campaigns is unsigned; 13 entries would clear the six busiest
+  left. See 2.3 for the 22 signed entries that still have a mechanical gap — none of the four
+  abc_transporter entries has a DOI — and for why adding EROD/MROD to the now-signed CYP block
+  should bump its `reviewed_on`.
+- **AUTO1 states the tandem-reporter colour shift backwards — chunk 25, one row, undecided (2.3).**
+  `review/25_auto1_flux_direction`. Its `conditions` say "the red-to-yellow shift reports flux",
+  which is the reverse of the clause before it: GFP quenched plus mCherry persisting makes an
+  acidified autolysosome red only and a neutral autophagosome yellow, so flux moves puncta from
+  yellow to red. A reader following the sentence as written scores blocked flux as increased flux.
+  Found while reading the autophagy block for sign-off — the first substantive error in 40 entries
+  read — and raised after AUTO1 was signed, so accepting it should bump AUTO1's `reviewed_on`.
 
 Not yet committed (2026-12-01 and 2026-12-02):
 
