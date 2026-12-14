@@ -1549,10 +1549,112 @@ lands when something else says cells; an unflagged synonym still carries the ove
 in `tests/test_apply_review_terms.py::NotCellEvidenceCheckTest` for the validator. Suite: **327
 passed, 693 subtests**.
 
-**What is still not fixed.** The `norm()` collision itself, and the `EXPRESSION` over-stripping that
-makes *"expressed in HEK293 cells … by voltage clamp"* look cell-free in the first place — that is
-decision 3 in chunk 28 and the larger of the two defects. The flag only stops a synonym from
-*covering up* that bug.
+**What is still not fixed by the flag.** The `norm()` collision itself, and the `EXPRESSION`
+over-stripping that makes *"expressed in HEK293 cells … by voltage clamp"* look cell-free in the
+first place. The flag only stops a synonym from *covering up* that bug. **The bug itself is fixed in
+5.3.**
+
+### 5.3 `EXPRESSION` over-stripping — fixed and verified 2026-12-11, same relabel
+
+**The diagnosis changed twice under measurement, and both corrections matter more than the fix.**
+
+I assumed the defect was the `[^;,.()]{0,70}?` filler reaching past the host name into the next
+clause. Measured: it does that in **81 of 22,907 matches (0.4%)**. The regex does what it was
+written to do.
+
+The real defect was that the strip is **unconditional**. `context_of` removed every
+*"expressed in … cells"* phrase before asking `CELLISH` whether the text mentions cells, which reads
+*"expressed in HEK293 cells"* exactly like *"expressed in Sf9 cells"*. **22,755 campaigns read
+cell-free only because of that strip, and ChEMBL calls 20,515 of them `cell-based format`.** Split by
+expression host, the two cases separate cleanly:
+
+| Host in the phrase | Rows | Who is right |
+|---|---|---|
+| Production host — Sf9, insect, *E. coli*, BL21 | 11,879 | **We are.** *"GST-tagged recombinant human AAK1 … expressed in insect cells"* is biochemical; ChEMBL's `cell-based format` is the error. These must not move |
+| Mammalian line — CHO 3,145, HEK293 ≈2,100, HeLa, COS7, MDCK | 10,876 | **ChEMBL is**, on 9,548 of them. *"p-glycoprotein expressed in human MCF-7/DX1 cells assessed as accumulation of calcein-AM by FACS"* is a cell assay by any reading |
+
+**The second correction: the bug was mostly masked.** Of those 10,876, the cell-based-only term
+override was already rescuing about 8,700 — calcium, cAMP, arrestin, transporter and FLIPR terms
+firing on the same rows. So the *incremental* effect of fixing `EXPRESSION` is **1,747 campaigns**,
+not the 9,500 the raw count suggests. This is the masking 5.2 describes, measured from the other
+side.
+
+**The fix: `strip_provenance()`.** A phrase naming a production host is always removed. A phrase
+naming a mammalian line is kept, unless the text names a preparation the cells were taken apart to
+make (`FROM_CELLS`), or describes an assay on isolated protein with no live-cell readout
+(`CELL_FREE_ASSAY` and not `LIVE_READOUT`). `RULES_VERSION` → **`rules6`**.
+
+**Four candidate guards were measured and three of them were wrong — ChEMBL could not have told me.**
+
+| Candidate | Measured | Verdict |
+|---|---|---|
+| A text-level preparation hatch using `\bmembranes?\b` | blocked 47 moves, prevented **0** contradictions | Wrong. It matches "membrane potential", a cell assay — the exact trap the `MEMBRANE` comment at line 376 documents. I wrote a fresh regex instead of reusing the module's |
+| `MEMBRANE`/`LYSATE` as the hatch | blocked 17 moves, prevented **0** contradictions | Dead weight: both already return cell-free earlier, so the rows reaching the strip with them matching have a `LIVE_READOUT` word and are real |
+| Adding the yeasts to the production hosts | 142 rows | Wrong. They are GPCR reporter assays in **living** yeast, which ChEMBL rightly calls cell-based |
+| Testing for the host anywhere in the text, not inside the phrase | lost 21 correct moves to prevent 5 | Worse than the targeted alternative |
+| `recombinant` / `purified` in the biochemical guard | held back **609** moves, of which 609 were correct | Wrong. *"Displacement of [3H]-DAMGO from human recombinant MOR expressed in stable HEK cells"* is a whole-cell binding assay. `purified` kept, `recombinant` dropped |
+
+**The guard that mattered, and why agreement could not find it.** With only the host test, 2,226
+campaigns move — and reading a stratified sample showed **about 450 of them are biochemical assays on
+protein that merely came from mammalian cells** (uPA with Z-GGR-AMC, CYP1A1 with ethoxyresorufin,
+HDAC1 with Ac-KGLGK(Ac)-MCA, CA2 with p-nitrophenyl acetate, His6-tagged BRD4 bromodomain).
+**ChEMBL calls every one of those `cell-based format` too, so the agreement metric scores the error
+as a success.** Adding `CELL_FREE_ASSAY` holds back **453** rows — within a few of the reading
+estimate. Of 18 held back at random, 16 read biochemical; of 18 still moving, 17 read cellular.
+
+**Verified, installed code against the rule it replaced, from identical inputs:**
+
+| | |
+|---|---|
+| cell-free → cell-based | **1,747** campaigns |
+| of those, ChEMBL agrees | **1,679** |
+| ChEMBL does not rate | 64 |
+| ChEMBL contradicts | **4** — and all 4 are ChEMBL's own errors (CXCR3 chemotaxis in PBMC ×2, PI3K in basophils ×2) |
+| agreement | **93.37% → 93.80%**, +1,675 rows |
+
+Residual error, by reading rather than by ChEMBL: roughly **100** of the 1,747 are still wrong (a
+Cathepsin D *"In Vitro Enzymatic"* FRET assay naming its substrate too late in the text), and about
+**50** of the 453 held back should have moved (an Rluc-tagged DOR assay, a PPARγ yeast two-hybrid).
+Against 2,200 campaigns wrong before.
+
+**This moves campaigns OUT of `in_v1_scope`**, unlike fixes A and B. Concentrated in the GPCR,
+transporter and ion-channel genes: CHRM2 52, ABCG2 40, OPRK1 35, HTR2B 30, SLC6A3 28, HTR2A 25,
+HTR7 25, SLC6A12 25, DRD2 24, TAS2R46 24, HRH2 23, HRH3 23, KCNK2 21, OPRM1 21.
+
+#### Found while fixing it — `CELLISH` read "cell-free" as evidence of cells
+
+`CELLISH` matches the bare word `cells?`, and **"cell-free" contains it**. So **356 campaigns whose
+own text states the answer — *"Inhibition of Abl kinase by cell free assay"*, *"in an in vitro
+cell-free enzyme assay"*, *"by cell-free radioactive assay"* with peptide and [γ32]ATP — were being
+labeled cell-based, 329 of them.** The description says plainly that there are no cells in the assay
+and the rule inverted it.
+
+Fixed with a lookahead, `\bcells?\b(?![\s-]*free)`. Measured alone: **275 campaigns move cell-based →
+cell-free, 197 agreeing with ChEMBL, 78 it does not rate, and 0 contradicting it.** It is the only
+change in this whole sequence with no contradictions at all.
+
+This was not part of the brief and is a separate one-line change, so it is listed separately and can
+be dropped on its own. It is worth keeping for a second reason: without it the `EXPRESSION` fix was
+resting on an accident. Five ALOX5 rows reading *"expressed in Escherichia coli … by cell free
+assay"* come out cell-free today **only because** the 70-character over-reach happens to swallow the
+words "by cell".
+
+**Both together:** 2,022 campaigns move (1,747 one way, 275 the other), **1,876 agree, 142 unrated, 4
+contradict**, agreement **93.37% → 93.85%** (+1,872), and `in_v1_scope` goes 335,684 → 334,212
+cell-free.
+
+**Bounding the filler was measured and rejected.** Tempering it so a match cannot cross a clause word
+moved 6 rows *before* the `CELLISH` fix, and **5 of the 6 were harmful** — the ALOX5 *"by cell free
+assay"* rows. After the `CELLISH` fix it moves exactly **1** row (an EHMT2 description that
+contradicts itself: recombinant G9a from *E. coli*, *"by cell based assay"*). One row does not justify
+a tempered-quantifier regex in the pattern everything else depends on, so the 0.4% reach class is
+left as a documented limit.
+
+**Tests.** Seven cases in `tests/test_pipeline.py::TestStripProvenance` — a production host is still
+provenance, a mammalian line is the assay system, an assay on isolated protein stays cell-free, a
+preparation made from cells stays cell-free, yeast is not a production host, a live-cell readout
+beats the biochemical wording, and a text that says "cell-free" is taken at its word. Suite: **334
+passed, 693 subtests**.
 
 ---
 
@@ -1560,6 +1662,26 @@ decision 3 in chunk 28 and the larger of the two defects. The flag only stops a 
 
 Not yet committed (2026-12-11):
 
+- **`EXPRESSION` no longer reads a mammalian cell line as provenance (5.3).** `strip_provenance()`
+  removes an *"expressed in … cells"* phrase only when it names a protein-production host, when the
+  text names a preparation the cells were taken apart to make, or when it describes an assay on
+  isolated protein with no live-cell readout. **1,747 campaigns move cell-free → cell-based; 1,679
+  agree with ChEMBL, 64 it does not rate, 4 contradict it and all 4 are ChEMBL's own errors.** The
+  diagnosis changed twice under measurement: the 70-character reach is only 0.4% of matches, and the
+  term override was already masking about 8,700 of the 10,876 affected rows. Three of my four
+  candidate guards measured harmful, including one that repeated the "membrane potential" trap the
+  code already documents. The guard that mattered — a named substrate or a tagged construct — is one
+  **agreement with ChEMBL could not have found**, because ChEMBL labels those biochemical rows
+  cell-based too; it took reading a stratified sample. `RULES_VERSION` `rules5` → `rules6`.
+  **This moves campaigns OUT of `in_v1_scope`**, concentrated in the GPCR, transporter and
+  ion-channel genes (CHRM2 52, ABCG2 40, OPRK1 35, HTR2B 30, SLC6A3 28).
+- **`CELLISH` no longer reads "cell-free" as evidence of cells (5.3).** The bare word `cells?`
+  matches inside "cell-free", so **329 campaigns whose own description says *"by cell free assay"* or
+  *"in an in vitro cell-free enzyme assay"* were labeled cell-based.** One lookahead,
+  `\bcells?\b(?![\s-]*free)`. **275 campaigns move cell-based → cell-free: 197 agree with ChEMBL, 78
+  it does not rate, 0 contradict.** Found while fixing the above, not part of the brief, and listed
+  separately so it can be dropped on its own — though without it the `EXPRESSION` fix rests on an
+  accident. 334 tests and 693 subtests pass.
 - **A per-synonym flag for the context override — the `not_cell_evidence` column (5.2).** A
   cell-based-only term can now name the synonyms that are not, by themselves, evidence of cells;
   they still match and still earn the term when something else says cells, but they no longer flip a

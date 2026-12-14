@@ -341,8 +341,35 @@ EXPRESSION = re.compile(
     r"(?:expressed|extracted|produced|purified|isolated|obtained|derived)\s+(?:in|from)\s+[^;,.()]{0,70}?\bcells?\b"
     r"|(?:baculovirus|insect)[\s-]*(?:infected\s+)?[\w-]*\s*cells"
     r"|\bsf9\b|\bbl21\b|e(?:scherichia)?\.?\s?coli[^;,.()]{0,30}cells", re.I)
+
+# A host that makes protein for an assay run somewhere else. "Expressed in Sf9 cells" is provenance
+# and the cell word must not count. A MAMMALIAN line named the same way usually is NOT provenance --
+# those cells are the assay system -- which is what strip_provenance below turns on.
+# The yeasts are deliberately absent: measured 2026-12-11, the 142 rows expressing in yeast are
+# GPCR reporter assays in living yeast, which ChEMBL rightly calls cell-based.
+PRODUCTION_HOST = re.compile(r"sf9|sf21|sf[\s-]?21|high[\s-]?five|\bhi5\b|\bbl21\b|e\.?\s?coli|"
+                             r"escherichia|insect|baculovirus|armyworm|rosetta|drosophila s2", re.I)
+# A preparation cells were taken apart to make, which MEMBRANE and LYSATE do not already name.
+# "cell paste" is the one that earns its place: the HTRF patent texts say "purified from cell paste"
+# and name the host (E. coli) only in a later sentence, so the phrase itself looks mammalian.
+FROM_CELLS = re.compile(r"\b(?:nuclear|cytoplasmic)[\s-]+(?:extracts?|fractions?)\b|"
+                        r"conditioned\s+medi(?:a|um)\b|cell\s+paste\b", re.I)
+# The description's own claim that the assay runs on isolated protein: a named substrate, a tag, a
+# residue range, or the word purified. "recombinant" is deliberately NOT here -- it appears in
+# genuine whole-cell receptor binding assays ("Displacement of [3H]-DAMGO from human recombinant
+# MOR expressed in stable HEK cells"), and including it held back 609 moves that were correct.
+CELL_FREE_ASSAY = re.compile(
+    r"\bas\s+substrate\b|\bsubstrate\s+addition\b|\bfluorogenic\b|"
+    r"\b(?:amc|mca|afc|pna|p-?na|mocac|edans|dabcyl)\b|p-?nitrophenyl|"
+    r"\b(?:his\d*|flag|gst|myc|ddk|v5|strep|streptag|ha|avi|trxa)[\s-]*tagged\b|\btagged\b|"
+    r"\bpurified\b|\bcatalytic domain\b|\(\s*\d+\s*to\s*(?:\d+|end)\b|"
+    r"\b\d+\s*to\s*\d+\s*(?:residues?|amino acids?|aa)\b", re.I)
+# "cell" followed by "free" is the one place the bare word means the opposite of what it says, and
+# the lookahead is what stops it: 329 campaigns whose own text reads "by cell free assay" or "in an
+# in vitro cell-free enzyme assay" were labeled cell-based on that word (measured 2026-12-11).
 CELLISH = re.compile(
-    r"\bcells?\b|cell[\s-]based|cell line|cellular|cetsa|hct[\s-]?116|hek[\s-]?293|\ba431\b|\bhela\b|"
+    r"\bcells?\b(?![\s-]*free)|cell[\s-]based|cell line|cellular|cetsa|hct[\s-]?116|hek[\s-]?293|"
+    r"\ba431\b|\bhela\b|"
     r"western blot|in vivo|xenograft|proliferation|viability|apoptosis|\bsirna\b|\brnai\b|\bshrna\b", re.I)
 SIRNA = re.compile(r"\bsirna\b|\brnai\b|\bshrna\b|crispr|genome[\s-]?wide|whole[\s-]genome", re.I)
 COUNTER = re.compile(r"counter[\s-]?screen|selectivity|\bblm\b|off[\s-]target|thiazole orange|interference", re.I)
@@ -358,7 +385,7 @@ HOSTS = re.compile(r"sf9|sf21|high[\s-]?five|\bhi5\b|bl21|e\.?\s?coli|escherichi
 
 # Bump this when a labeling RULE in this file changes (not the term table, which has its own hash).
 # build_database.py and bindingdb_label.py put it in the label cache key, so cached labels are redone (no downloads).
-RULES_VERSION = "rules5"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
+RULES_VERSION = "rules6"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
                              # 2026-11-12: a protein's EC number can imply its activity term (EC_IMPLIES)
                              # 2026-12-11: lysates, kinobeads, homogenates, microsomes and vesicles count as
                              #   cell-free (LYSATE), and LIVE_READOUT also catches trafficking / translocation /
@@ -368,6 +395,10 @@ RULES_VERSION = "rules5"     # 2026-11-11: membrane preparations and GTPgammaS b
                              #   evidence of cells (not_cell_evidence in term_table.csv), so a bare
                              #   target, mark or compound-class name no longer flips the context or
                              #   earns the cellular label on its own.
+                             # 2026-12-11: "expressed in <mammalian line> cells" is no longer read as
+                             #   provenance (strip_provenance): only a production host is, or a text
+                             #   that names a preparation made from cells, or an assay on isolated
+                             #   protein with no live-cell readout. 1,747 campaigns move to cell-based.
 
 # Assays run on membrane preparations (or [35S]GTPgammaS / Eu-GTP binding, which needs membranes) are cell-free,
 # even when the receptor was "expressed in CHO cells" or ChEMBL lists a cell type. Plural "membranes" or an explicit
@@ -406,6 +437,35 @@ LYSATE = re.compile(r"\blysates?\b|\blysed\b|\bkinobeads?\b|\bmib\b|multiplexed 
                     r"\bmicrosom\w+|\bvesicles?\b", re.I)
 
 
+def strip_provenance(text):
+    """Remove the "expressed in ... cells" phrases that are provenance, and only those.
+
+    The rule used to remove every one of them before asking CELLISH whether the text mentions
+    cells. That reads "expressed in HEK293 cells" the same way as "expressed in Sf9 cells", and the
+    two are not the same: protein made in an insect or bacterial host is assayed somewhere else,
+    while a mammalian line named this way is usually the assay system itself. Measured 2026-12-11
+    over all 454,852 cached campaigns: 22,755 read cell-free only because of this strip, and ChEMBL
+    calls 20,515 of them cell-based.
+
+    So a phrase naming a production host is always removed, and a phrase naming a mammalian line is
+    kept -- unless the text says the cells were taken apart (FROM_CELLS) or describes an assay on
+    isolated protein with no live-cell readout (CELL_FREE_ASSAY and not LIVE_READOUT). That last
+    guard is what keeps "HDAC11 expressed in HEK293T/17 cells using Boc-Lys(TFA)-AMC as substrate"
+    cell-free; without it 453 biochemical assays would be called cell assays, and ChEMBL cannot
+    catch the mistake because it calls them cell-based too.
+    """
+    if FROM_CELLS.search(text) or (CELL_FREE_ASSAY.search(text) and not LIVE_READOUT.search(text)):
+        return EXPRESSION.sub(" ", text)
+    out, last = [], 0
+    for match in EXPRESSION.finditer(text):
+        if PRODUCTION_HOST.search(match.group(0)):
+            out.append(text[last:match.start()])
+            out.append(" ")
+            last = match.end()
+    out.append(text[last:])
+    return "".join(out)
+
+
 def context_of(text, bao="", cell_type=""):
     """cell-based or cell-free. Protein made in insect or bacterial cells is still cell-free,
     and so is an assay on membranes prepared from cells: [35S]GTPgammaS / Eu-GTP binding, or a text (or ChEMBL
@@ -418,7 +478,7 @@ def context_of(text, bao="", cell_type=""):
             return "cell-free"
         if LYSATE.search(text) and not LIVE_READOUT.search(text):
             return "cell-free"
-    stripped = EXPRESSION.sub(" ", text)
+    stripped = strip_provenance(text)
     if CELLISH.search(stripped) or ANTIPROLIF.search(stripped):
         return "cell-based"
     if cell_type and not HOSTS.search(cell_type):

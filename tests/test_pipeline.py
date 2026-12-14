@@ -527,6 +527,99 @@ class TestNotCellEvidence(unittest.TestCase):
         self.assertEqual(term.weak, {"viability"})
 
 
+class TestStripProvenance(unittest.TestCase):
+    """2026-12-11: "expressed in <mammalian line> cells" is no longer read as provenance.
+
+    The old rule removed every expression phrase before asking CELLISH whether the text mentions
+    cells, which treated "expressed in HEK293 cells" the same as "expressed in Sf9 cells". Measured
+    over the 454,852 cached campaigns, that published 1,747 cell assays as cell-free. A production
+    host is still provenance; a mammalian line is only provenance when the text says the cells were
+    taken apart, or describes an assay on isolated protein with no live-cell readout."""
+
+    def ctx(self, text, bao="", cell_type=""):
+        return bd.m2.context_of(text, bao, cell_type)
+
+    def test_a_production_host_is_still_provenance(self):
+        for text in [
+            "Inhibition of recombinant human caspase-1 expressed in Escherichia coli BL21 cells "
+            "using Ac-WHED-AMC as substrate",
+            "Binding affinity to recombinant His-FLAG-GST-tagged AAK1 expressed in baculovirus "
+            "infected Sf9 insect cells",
+            "Inhibition of human N-terminal His6-tagged KDM3B expressed in insect cells using "
+            "H3K9(Me2) as substrate",
+        ]:
+            self.assertEqual(self.ctx(text), "cell-free", text[:60])
+
+    def test_a_mammalian_line_is_the_assay_system(self):
+        for text in [
+            "Agonist activity at human kappa opioid receptor expressed in CHO cells assessed as "
+            "beta-arrestin2 recruitment by enzyme fragment complementation",
+            "Displacement of [3H]-DAMGO from recombinant human mu-opioid receptor expressed in "
+            "CHOK1 cells",
+            "Inhibition of human BGT1 mutant expressed in tsA201 cells assessed as reduction in "
+            "[3H]GABA uptake after 3 mins by scintillation counting",
+            "Inhibition of human DAT expressed in CHOK1 cells assessed as decrease in "
+            "[3H]-dopamine reuptake",
+        ]:
+            self.assertEqual(self.ctx(text), "cell-based", text[:60])
+
+    def test_an_assay_on_isolated_protein_stays_cell_free(self):
+        """The guard ChEMBL cannot provide: it calls these cell-based too, because the protein came
+        from cells. Without it 453 biochemical assays would be relabelled."""
+        for text in [
+            "Inhibition of recombinant human HDAC11 expressed in HEK293T/17 cells using "
+            "Boc-Lys(TFA)-AMC as substrate preincubated for 10 mins",
+            "Inhibition of GST-tagged recombinant human Aurora A kinase expressed in High5 cells "
+            "using LRRWSLGL substrate and [gamma33-ATP]",
+            "Competitive inhibition of human recombinant N-HA-tagged carbonic anhydrase 2 "
+            "expressed in HEK293T cells",
+        ]:
+            self.assertEqual(self.ctx(text), "cell-free", text[:60])
+
+    def test_a_preparation_made_from_cells_stays_cell_free(self):
+        self.assertEqual(self.ctx(
+            "Inhibition of ATM derived from human HeLa cell nuclear extract using glutathione "
+            "S-transferase p53N66 as substrate"), "cell-free")
+        self.assertEqual(self.ctx(
+            "Homogenous Time-Resolved Fluorescence Assay: GST-hMDM2 was purified from cell paste "
+            "by affinity chromatography"), "cell-free")
+        self.assertEqual(self.ctx(
+            "Inhibition of human endothelial lipase derived from human HT1080 cell conditioned "
+            "media using PED-A1 as substrate"), "cell-free")
+
+    def test_yeast_is_not_a_production_host_here(self):
+        """Measured 2026-12-11: the 142 rows expressing in yeast are GPCR reporter assays in living
+        yeast. A yeast membrane preparation is caught by the preparation words instead."""
+        self.assertEqual(self.ctx(
+            "Agonist activity at human Adenosine A1 receptor expressed in yeast cells after 16 hrs "
+            "by LacZ reporter gene assay"), "cell-based")
+        self.assertEqual(self.ctx(
+            "Displacement of [3H]ZM241385 from human A2AR expressed in Pichia pastoris SMD1168 "
+            "cell membranes incubated for 3 hrs"), "cell-free")
+
+    def test_a_text_that_says_cell_free_is_taken_at_its_word(self):
+        """CELLISH matched the "cell" inside "cell-free", so 329 campaigns whose description says
+        plainly that the assay has no cells in it were labeled cell-based."""
+        for text in [
+            "Inhibition of Abl kinase by cell free assay",
+            "Tested for inhibitory activity against AK in an in vitro cell-free enzyme assay",
+            "Inhibition of Akt using RPRTSSF peptide and [gamma32]ATP by cell-free radioactive assay",
+            "Inhibition of human recombinant 5-lipoxygenase expressed in Escherichia coli "
+            "assessed as 5LO product formation by cell free assay",
+        ]:
+            self.assertEqual(self.ctx(text), "cell-free", text[:60])
+        # the bare word still means cells everywhere else
+        self.assertEqual(self.ctx("Inhibition of EGFR in A431 cells"), "cell-based")
+        self.assertEqual(self.ctx("Cytotoxicity against free-floating HeLa cells"), "cell-based")
+
+    def test_a_live_cell_readout_beats_the_biochemical_wording(self):
+        """CELL_FREE_ASSAY is broad on purpose ("tagged" alone counts), so LIVE_READOUT has to be
+        able to overrule it, or a tagged construct in a live-cell assay would read cell-free."""
+        self.assertEqual(self.ctx(
+            "Inhibition of GFP-tagged human ABCG2 expressed in MDCK2 cells assessed as Hoechst "
+            "33342 efflux"), "cell-based")
+
+
 class TestEcImpliedFunction(unittest.TestCase):
     """2026-11-12: when no UniProt domain names a function term, the EC number may (one clear term, or nothing)."""
     NAMES = {"Kinase activity", "Protease activity", "Exonuclease / nuclease activity", "Helicase unwinding",
