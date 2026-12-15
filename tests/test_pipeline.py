@@ -620,6 +620,67 @@ class TestStripProvenance(unittest.TestCase):
             "33342 efflux"), "cell-based")
 
 
+class TestCatalogueBlurb(unittest.TestCase):
+    """2026-12-14: a source database's standing blurb is taken out before labeling.
+
+    Every IUPHAR / Guide to PHARMACOLOGY record repeats "Where possible the data described are at
+    transfected receptors expressed in cell lines", which is the database's editorial policy and not
+    a statement about the assay. Once a mammalian line counted as the assay system (TestStripProvenance),
+    that phrase named no production host, so it read as the system and called all 1,348 IUPHAR
+    catalogue records cell-based -- thrombin and pepsinogen among them. Measured over the 173,199
+    cached PubChem rows: 1,332 go back to cell-free and the 16 with their own cell wording stay."""
+
+    BLURB = ("Where possible the data described are at transfected receptors expressed in cell lines "
+             "and the ligands described are those that are potent, selective, endogenous, or those "
+             "used as prescription medications. The International Union of Basic and Clinical "
+             "Pharmacology/British Pharmacological Society (IUPHAR/BPS) Guide to PHARMACOLOGY "
+             "Database (GtoPdb) uses expert subcommittees to collate peer-reviewed information from "
+             "the published literature regarding individual protein targets, and describes the "
+             "pharmacology, genetics, function and anatomy of each target. Its pages provide a "
+             "richly curated overview of the pharmacology of receptors, ion channels, enzymes and "
+             "other target types, which can be found by following the external link to the GtoPdb "
+             "website.")
+    OPENING = ('Human coagulation factor II, thrombin (S1: Chymotrypsin) This assay details affinity '
+               'data for ligands at human coagulation factor II, thrombin, part of the family '
+               '"S1: Chymotrypsin", as described in the published literature. ')
+
+    def test_the_blurb_is_removed_and_the_assay_text_is_kept(self):
+        out = bd.m2.strip_catalogue(self.OPENING + self.BLURB)
+        self.assertNotIn("expressed in cell lines", out)
+        self.assertNotIn("GtoPdb", out)
+        self.assertIn("coagulation factor II, thrombin", out)
+        self.assertIn("as described in the published literature", out)
+
+    def test_the_older_iuphar_db_wording_is_removed_too(self):
+        """18 of the 1,348 records use it; it differs only in the database's name."""
+        older = self.BLURB.replace(
+            "The International Union of Basic and Clinical Pharmacology/British Pharmacological "
+            "Society (IUPHAR/BPS) Guide to PHARMACOLOGY Database (GtoPdb)",
+            "The International Union of Basic and Clinical Pharmacology Database (IUPHAR-DB)")
+        out = bd.m2.strip_catalogue(self.OPENING + older)
+        self.assertNotIn("expressed in cell lines", out)
+        self.assertIn("coagulation factor II, thrombin", out)
+
+    def test_a_catalogue_record_is_cell_free(self):
+        self.assertEqual(bd.m2.context_of(bd.m2.strip_catalogue(self.OPENING + self.BLURB), "", ""),
+                         "cell-free")
+
+    def test_a_record_with_its_own_cell_wording_still_reads_cell_based(self):
+        """The 16 that stay: the blurb is not their only mention of cells."""
+        text = ("Human EP3 receptor (Prostanoid receptors) Agonist activity measured as cAMP "
+                "accumulation in HEK293 cells. " + self.BLURB)
+        self.assertEqual(bd.m2.context_of(bd.m2.strip_catalogue(text), "", ""), "cell-based")
+
+    def test_text_without_the_blurb_is_untouched(self):
+        for text in [
+            "Inhibition of human EGFR expressed in A431 cells",
+            "Displacement of [3H]-DAMGO from recombinant human mu-opioid receptor expressed in "
+            "CHOK1 cells",
+            "",
+        ]:
+            self.assertEqual(bd.m2.strip_catalogue(text), bd.m2.clean(text), text[:50])
+
+
 class TestEcImpliedFunction(unittest.TestCase):
     """2026-11-12: when no UniProt domain names a function term, the EC number may (one clear term, or nothing)."""
     NAMES = {"Kinase activity", "Protease activity", "Exonuclease / nuclease activity", "Helicase unwinding",

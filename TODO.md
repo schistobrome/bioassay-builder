@@ -1656,6 +1656,69 @@ preparation made from cells stays cell-free, yeast is not a production host, a l
 beats the biochemical wording, and a text that says "cell-free" is taken at its word. Suite: **334
 passed, 693 subtests**.
 
+### 5.4 A source database's blurb was read as the assay — found by the relabel, 2026-12-14
+
+The relabel in 5.1–5.3 moved **3,125** campaigns cell-free → cell-based, where the measurements had
+predicted 1,776. The extra ~1,350 were all rows ChEMBL does not rate, which is why no measurement
+scored against `bao_label` could ever have caught them. Reading them found a regression introduced by
+5.3.
+
+**Every IUPHAR / Guide to PHARMACOLOGY record repeats the same sentence:** *"Where possible the data
+described are at transfected receptors expressed in cell lines and the ligands described are those
+that are potent, selective, endogenous, or those used as prescription medications."* followed by a
+paragraph about the database. That is the database's editorial policy, not a statement about the
+assay. The records themselves are aggregate literature affinity data — *"This assay details affinity
+data for ligands at human ABCA1 … as described in the published literature"* — with no assay
+description at all.
+
+Before 5.3 the phrase was harmless, because `EXPRESSION` stripped every *"expressed in … cells"*. After
+5.3 a phrase is only stripped when it names a production host, and *"cell lines"* names none, so the
+blurb read as the assay system. **All 1,348 records carrying it were labeled cell-based, thrombin,
+pepsinogen and fatty acid binding protein among them.** In **1,333 of the 1,348 it is the only mention
+of cells in the whole record.**
+
+**Fix:** `CATALOGUE_BLURB` in `m2_label.py`, applied in `build_records` where the PubChem text is
+assembled, so the blurb reaches no consumer. Measured over all **173,199** cached PubChem rows: two
+wordings (1,330 with the GtoPdb paragraph, 18 with the older IUPHAR-DB one), **exactly the 1,348**;
+**1,332 go back to cell-free** and the 16 with their own cell wording stay cell-based. **No
+function or technology label changes** — the blurb matches no term in the table, so the context
+decision was the only thing it touched.
+
+The strip is also applied in `raw_pubchem_text`, which appends a saved PubChem description to a ChEMBL
+one-liner. **1,417 of the 8,425 saved description files are IUPHAR records, but no ChEMBL row in the
+cache points at one** (1,375 rows have `src_id` 7, 1,153 of them a numeric AID, and none of those AIDs
+carries the blurb), so that second strip has no measured effect today and is there to stop the same
+defect arriving through the other door.
+
+**The general lesson, worth keeping:** a source database's standing text is not evidence about an
+assay, and agreement with ChEMBL cannot find this class of error, because the affected rows are the
+ones ChEMBL does not rate at all. `RULES_VERSION` → `rules7`.
+
+**Tests.** Five cases in `tests/test_pipeline.py::TestCatalogueBlurb` — the blurb goes and the assay
+text stays, the older IUPHAR-DB wording goes too, a catalogue record is cell-free, a record with its
+own cell wording still reads cell-based, and text without the blurb is untouched. Suite: **339 passed,
+693 subtests**.
+
+#### Measured but deliberately NOT written — the extraction verbs
+
+`EXPRESSION` matches six verbs. *"expressed in"* and *"produced in"* say where the protein was **made**,
+which is what 5.3 is about. *"purified / isolated / extracted / obtained / derived FROM &lt;line&gt; cells"*
+says the protein was taken **out** of the cells, so the assay is on a preparation and is cell-free
+whatever the host — *"26S proteasome derived from human MDA-MB-231 cells"*, *"MMP2 isolated from human
+HT1080 fibrosarcoma cells"*, *"DPP IV obtained from human colonic carcinoma cells"*, *"squalene
+synthase derived from human hepatoma cells (HepG2)"* are all labeled cell-based today.
+
+Measured 2026-12-14 over all 451,571 records, with the text reconstructed by `build_records`:
+splitting the verbs moves **26 rows** cell-based → cell-free (31 without a live-cell guard). 4 agree
+with ChEMBL, 22 it does not rate, **0 contradict**. Reading them: about 24 are right, and **2 are
+wrong** — the PIK3CD/PIK3CG *"in basophil derived from B-cell malignant patient"* rows, where
+`EXPRESSION` is matching the word "cell" inside **"B-cell"** and the assay really is in basophils.
+
+**Not applied: 26 rows in 451,571 is 0.006%, and it would cost another full relabel.** It is written up
+here so it can ride along the next time `RULES_VERSION` moves for a reason that earns its own relabel.
+The "B-cell" match is worth remembering separately — it is the same class of accident as `CELLISH`
+matching inside "cell-free".
+
 ---
 
 ## 6. Done recently, for context

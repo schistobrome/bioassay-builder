@@ -385,7 +385,7 @@ HOSTS = re.compile(r"sf9|sf21|high[\s-]?five|\bhi5\b|bl21|e\.?\s?coli|escherichi
 
 # Bump this when a labeling RULE in this file changes (not the term table, which has its own hash).
 # build_database.py and bindingdb_label.py put it in the label cache key, so cached labels are redone (no downloads).
-RULES_VERSION = "rules6"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
+RULES_VERSION = "rules7"     # 2026-11-11: membrane preparations and GTPgammaS binding count as cell-free;
                              # 2026-11-12: a protein's EC number can imply its activity term (EC_IMPLIES)
                              # 2026-12-11: lysates, kinobeads, homogenates, microsomes and vesicles count as
                              #   cell-free (LYSATE), and LIVE_READOUT also catches trafficking / translocation /
@@ -399,6 +399,10 @@ RULES_VERSION = "rules6"     # 2026-11-11: membrane preparations and GTPgammaS b
                              #   provenance (strip_provenance): only a production host is, or a text
                              #   that names a preparation made from cells, or an assay on isolated
                              #   protein with no live-cell readout. 1,747 campaigns move to cell-based.
+                             # 2026-12-14: a source database's standing blurb is taken out of the text
+                             #   before labeling (CATALOGUE_BLURB). The IUPHAR one says "expressed in
+                             #   cell lines", which the change above read as the assay system, and it
+                             #   called all 1,348 IUPHAR catalogue records cell-based.
 
 # Assays run on membrane preparations (or [35S]GTPgammaS / Eu-GTP binding, which needs membranes) are cell-free,
 # even when the receptor was "expressed in CHO cells" or ChEMBL lists a cell type. Plural "membranes" or an explicit
@@ -549,6 +553,25 @@ def protein_length(m1_dir, accession):
         return None
 
 
+# Every IUPHAR / Guide to PHARMACOLOGY record carries the same catalogue blurb, which describes the
+# database's editorial policy and not the assay: "Where possible the data described are at transfected
+# receptors expressed in cell lines ...". It is the only mention of cells in 1,333 of the 1,348 records
+# that carry it, and those records are aggregate literature affinity data, not cell assays -- thrombin,
+# pepsinogen and fatty acid binding protein among them. Measured 2026-12-14 over all 173,199 cached
+# PubChem rows: two wordings, 1,330 with the GtoPdb paragraph and 18 with the older IUPHAR-DB one,
+# together exactly the 1,348. It matches no term in the table, so taking it out changes the context
+# decision and nothing else. Without this the "expressed in cell lines" phrase reads as the assay
+# system, because no production host is named, and all 1,348 are called cell-based.
+CATALOGUE_BLURB = re.compile(
+    r"\s*Where possible the data described are at transfected receptors expressed in cell lines.*?"
+    r"(?:GtoPdb website|IUPHAR-DB website|external link[^.]*)\.", re.I | re.S)
+
+
+def strip_catalogue(text):
+    """Remove a source database's standing blurb, which says nothing about the assay."""
+    return clean(CATALOGUE_BLURB.sub(" ", text))
+
+
 def raw_pubchem_text(path):
     """Name, description and protocol from a saved PubChem description file."""
     try:
@@ -557,7 +580,9 @@ def raw_pubchem_text(path):
     except (OSError, KeyError, IndexError, TypeError, ValueError):
         return ""
     parts = [descr.get("name"), descr.get("description"), descr.get("protocol"), descr.get("comment")]
-    return clean(" ".join(clean(p) for p in parts if p))
+    # 1,417 of the 8,425 saved description files are IUPHAR catalogue records, so the blurb reaches
+    # the ChEMBL rows too: their one-line description has this text appended to it.
+    return strip_catalogue(clean(" ".join(clean(p) for p in parts if p)))
 
 
 def build_records(gene, m1_dir, abstracts=None):
@@ -594,7 +619,8 @@ def build_records(gene, m1_dir, abstracts=None):
         rid = "pubchem:" + row["aid"]
         source = clean(row.get("source"))
         title = clean(row.get("title"))
-        text = clean(" ".join([title, row.get("full_description", ""), row.get("protocol", "")]))
+        text = strip_catalogue(
+            clean(" ".join([title, row.get("full_description", ""), row.get("protocol", "")])))
         level = "PubChem full text" if clean(row.get("full_description")) else "PubChem title only"
         record = {"id": rid, "source": "PubChem/" + source, "text": text, "title": title,
                   "text_level": level,
