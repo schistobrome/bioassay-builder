@@ -1226,15 +1226,32 @@ def merge_campaign_lists(a, b):
 #   inhibition  + switch off -> "inhibition_labeled"
 #   activation  + switch off -> "activation"                    (the original meaning, kept for old rows)
 #   activation  + switch on  -> "activation_with_unspecified"
+# Degradation has no direction of its own: no campaign record is labeled "degradation", so the page
+# pools every direction instead of borrowing one, and effView() asks for "any".
+#
+# 2026-12-14: "any" was missing, and had been since the Degradation button shipped. The page was
+# written for it throughout -- effView() returns it, EFFL gives it the wording "all directions
+# pooled", basis() adds "(no degradation-specific data)" and usageFor()'s last two fallback tiers
+# look for it -- but no view produced it, so not one of the 123,947 rows carried "any" and every
+# assay card lost its usage share, readout ranking and plate breakdown for the whole Degradation
+# path. It failed silently, because to the page a missing view and a protein with no data look the
+# same. The page cannot work round it either: the four views below partition campaigns into the four
+# directions, which leaves three independent equations for four unknowns, so the pooled total
+# (inhibition + activation - mixed) cannot be recovered from published numbers -- `mixed` is not
+# published on its own. It has to be counted here. Pinned by tests/test_effect_views.py.
+# The four directions are exhaustive: merge_effect() returns one of exactly these.
 EFFECT_VIEWS = {
     "inhibition": ("inhibition", "mixed", "unspecified"),
     "activation": ("activation", "mixed"),
     "inhibition_labeled": ("inhibition", "mixed"),
     "activation_with_unspecified": ("activation", "mixed", "unspecified"),
+    "any": ("inhibition", "activation", "mixed", "unspecified"),
 }
 EFFECTS = tuple(EFFECT_VIEWS)
 EFFECT_SHORT = {"inhibition": "inh", "activation": "act", "inhibition_labeled": "inl",
-                "activation_with_unspecified": "acu"}         # used in stat_id; first two are unchanged from before
+                "activation_with_unspecified": "acu", "any": "all"}
+# ^ used in stat_id; the first two are unchanged from before. "all", not "any", because a stat_id
+# ending "-any" would be ambiguous with the literature tier's LIT_ALL_EFFECTS marker.
 
 CONDS_DIR = os.path.join(CACHE, "conditions")        # written by conditions.py (optional)
 CONDITION_COLUMNS = ["stat_id", "entry_id", "scope_type", "scope_id", "parameter", "kind", "n_campaigns_using",
