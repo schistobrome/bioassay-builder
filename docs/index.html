@@ -298,7 +298,7 @@ details.papers .attrib a{font:inherit;color:var(--accent);margin-left:0}
       <div id="results" hidden>
         <div class="summary" id="summary"></div>
         <div class="flow" id="flow"></div>
-        <div class="sortrow"><label for="sort">Order within each stage by</label><select id="sort"><option value="relevance">relevance (function occurrence, the protein's own assays before generic checks)</option><option value="priority">development priority</option><option value="standard">function occurrence (most common first)</option></select></div>
+        <div class="sortrow"><label for="sort">Order within each stage by</label><select id="sort"><option value="relevance">relevance (function occurrence, the protein's own assays before generic checks)</option><option value="priority">development priority</option><option value="standard">function occurrence (most common first)</option></select><span class="note" id="copylinknote" aria-live="polite" style="margin-left:auto"></span><button class="btn small" id="copylink">Copy link to this view</button></div>
         <div id="out"></div>
       </div>
       <details class="defs" id="defs">
@@ -836,6 +836,7 @@ function safetyNote(shownIds){
     <span class="meta">Standard liability screens for a small-molecule program, listed here as a reminder; they are not specific to ${esc(S.prot)} and are not part of the counts above. An entry without a link is not in the list above, usually because it belongs to another function class.</span></div>`;
 }
 function render(){
+  writeHash();   /* every state change reaches here, so this is the one place the address bar is kept in step */
   const ready=S.stage>=3;
   $("welcome").hidden=ready; $("results").hidden=!ready; $("p2").hidden=!ready; $("p3").hidden=!ready;
   if(!ready) return;
@@ -1134,12 +1135,16 @@ function buildProtein(e){
   const seen=new Set();const domains=shown.sort((x,y)=>x.s-y.s||y.e-x.e).filter(d=>{const k=d.s+"-"+d.e;if(seen.has(k))return false;seen.add(k);return true;});
   return {acc:info.acc,name:info.name,len:info.length,pdb:info.pdb,kw:info.keywords.length,go:info.go.length,classes,domains,gene:info.gene,organism:info.organism,live:true};
 }
+/* Returns the key it loaded into D.proteins, or null if nothing loaded. Nothing needed that while a
+   lookup could only come from the user typing -- the note on screen said what happened. A shared
+   link has no one to read the note: applyHash() tries the accession first and the gene symbol second,
+   and only a return value tells it whether the first attempt is worth following up. */
 async function lookup(){
-  const q=$("prot").value.trim();if(!q)return;
+  const q=$("prot").value.trim();if(!q)return null;
   const note=$("lookupnote");note.textContent="Looking up "+q+" in UniProt…";$("lookup").disabled=true;
   try{
     const acc=await resolveAccession(q);
-    if(!acc){note.textContent="No human reviewed UniProt entry found for '"+q+"'. Try the accession, for example Q14191.";return;}
+    if(!acc){note.textContent="No human reviewed UniProt entry found for '"+q+"'. Try the accession, for example Q14191.";return null;}
     if(!cache[acc]){const e=await getJson("https://rest.uniprot.org/uniprotkb/"+acc+".json");cache[acc]=buildProtein(e);}
     const P=cache[acc];const key=(P.gene||acc).toUpperCase();D.proteins[key]=P;
     /* Say so when the symbol typed is only a synonym of what loaded, so a user who meant the other
@@ -1149,10 +1154,11 @@ async function lookup(){
       +(alias?"; '"+q+"' is a synonym of it, not its own primary gene name":"")
       +(P.organism&&!/sapiens/i.test(P.organism)?"; note: organism is "+P.organism:"")+".";
     await setProt(key);
+    return key;
   }catch(err){
     const demo=D.proteins[q.toUpperCase()];
-    if(demo){note.textContent="Could not reach UniProt ("+err.message+"). Showing the built-in copy of "+q.toUpperCase()+".";await setProt(q.toUpperCase());}
-    else note.textContent="Could not reach UniProt ("+err.message+"). Check your connection and try again.";
+    if(demo){note.textContent="Could not reach UniProt ("+err.message+"). Showing the built-in copy of "+q.toUpperCase()+".";await setProt(q.toUpperCase());return q.toUpperCase();}
+    else {note.textContent="Could not reach UniProt ("+err.message+"). Check your connection and try again.";return null;}
   }finally{$("lookup").disabled=false;}
 }
 $("lookup").onclick=lookup;
@@ -1226,10 +1232,192 @@ const DEFS=[
 ["Quality target","From the NIH Assay Guidance Manual (AGM). Primary screens: Z′ ≥ 0.4 or signal window ≥ 2 on every validation plate, with max, mid and min signal CVs of 20% or less; Z′ ≥ 0.5 is the common cutoff. Image-based screens: Z′ between 0 and 0.5 is often acceptable for complex phenotypes. Dose-response (confirmation and counterscreen) assays: two independent runs should agree within 3-fold (replicate-experiment minimum significant ratio, MSR, below 3). These are targets to validate against, not values measured for this assay."],
 ["DMSO starting point","A curated default, not a measured tolerance: up to 0.5% final for cell-based assays and 1-2% for cell-free assays (the AGM notes enzyme and binding assays often tolerate 5-10%, cells usually 0.5%; take extra care above 0.1% in kinetic calcium and membrane-potential dye reads). Cell tolerance depends on the cell line, so run a DMSO series (for example 0.01% to 8%) with your own cells and readout. Public assay records rarely state DMSO, so no number here comes from campaign data."],
 ["Compound interference","Ways test compounds fake or hide activity in this assay's readouts, with the AGM's suggested checks. Tied to the readout technology (luciferase, fluorescence, absorbance, proximity), to cell health, or to the target (aggregation in cell-free protein assays, thiol reactivity for cysteine-dependent enzymes). Each line links to the AGM chapter."],
-["Vendor options","Kits and services found on vendor web pages on 2026-11-07, or reported by users and marked UNVERIFIED. Check datasheets before ordering."]];
+["Vendor options","Kits and services found on vendor web pages on 2026-11-07, or reported by users and marked UNVERIFIED. Check datasheets before ordering."],
+["Links to a result","The address bar always holds the view you are looking at, so you can copy it from there or use 'Copy link to this view' above the results. It carries the protein and its accession, the construct range, the direction, and any filter, plate format, instrument, ordering or plan item you changed from its default; defaults are left out, so a plain lookup gives a short link. Opening one looks the protein up in UniProt again and restores the rest, which means the recommendations are recomputed from today's database rather than frozen at the time the link was made. The accession is what identifies the protein, so a link cannot drift onto a different protein that shares a gene synonym. A link naming something this version of the app no longer has loses that one choice and keeps the rest. Nothing about the link is stored on a server: the part after # is never sent to one."]];
 $("defsbody").innerHTML=DEFS.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("");
 $("defslink").onclick=()=>{$("defs").open=true;$("defs").scrollIntoView({behavior:"smooth"})};
+
+/* ---- shareable links ----------------------------------------------------------------------
+   Every choice on this page lived only in memory, so the only way to send a colleague "the plan for
+   EGFR, inhibition, residues 712-979" was a screenshot. The state now travels in the URL fragment.
+
+   A fragment and not a query string: the site is static files on GitHub Pages, and ?a=b would be a
+   different URL for the same file to every cache in between, while a fragment is never sent to the
+   server at all. It also means no build step and no redirect rules.
+
+   Only values that differ from the default are written, so an ordinary lookup gives a short link
+   that a person can read, and the empty state gives a bare URL with no fragment at all. */
+const START_HASH=location.hash;   /* read before the first render(), which rewrites the address bar */
+const EFFECT_KEYS=new Set([...$("effect").children].map(b=>b.dataset.v));
+const SORT_KEYS=new Set([...$("sort").options].map(o=>o.value));
+const INST_KEYS=new Set([...document.querySelectorAll("[data-i]")].map(c=>c.dataset.i));
+const PLATE_KEYS=new Set([...$("plates").children].map(b=>b.dataset.p));
+const ENTRY_KEYS=new Set(D.playbook.map(r=>r.entry_id));
+/* "." separates the members of a set because it is the one safe separator here: every value that can
+   appear is a key coded into this page or an entry_id, and entry_ids are letters and digits only
+   (pinned by tests/test_share_links.py). It also survives being pasted into mail and chat clients,
+   which is not true of every character a fragment technically allows. */
+const SEP=".", NOTHING="none";    /* NOTHING: an empty set, which for most groups is not the default */
+const sameSet=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
+const packSet=s=>s.size?[...s].sort().join(SEP):NOTHING;
+const refill=(set,vals)=>{set.clear();for(const v of vals)set.add(v);};
+
+function writeHash(){
+  const q=[],P=S.prot?D.proteins[S.prot]:null;
+  if(S.prot){
+    /* Both names, and the accession is what gets read back. Readable for the person pasting the
+       link, exact for the person opening it: `gene_exact` matches synonyms and UniProt's relevance
+       order is not stable, which is the trap resolveAccession() above already works around. A link
+       that says GLP1R must not quietly open a different protein next year. */
+    q.push(["p",S.prot]);
+    if(P&&P.acc)q.push(["a",P.acc]);
+    if(P&&!(S.start===1&&S.end===P.len))q.push(["r",S.start+"-"+S.end]);
+  }
+  if(S.effect)q.push(["e",S.effect]);
+  if(S.unspec)q.push(["u","1"]);
+  if(!sameSet(S.inst,new Set(INST_DEFAULT)))q.push(["i",packSet(S.inst)]);
+  if(!sameSet(S.scope,new Set(Object.keys(SCOPES))))q.push(["sc",packSet(S.scope)]);
+  if(!sameSet(S.avail,new Set(Object.keys(AVAIL))))q.push(["av",packSet(S.avail)]);
+  if(!sameSet(S.cats,new Set(Object.keys(CATS))))q.push(["c",packSet(S.cats)]);
+  /* Plate formats keep their own order rather than the alphabetical one every other group gets: a
+     plain sort of "96", "384", "1536" as strings reads 1536.384.96, and these links are meant to be
+     read. Empty IS the default here, so there is no "none" to write. */
+  if(S.plates.size)q.push(["pl",[...S.plates].sort((a,b)=>PORDER.indexOf(a)-PORDER.indexOf(b)).join(SEP)]);
+  if(S.sort!=="relevance")q.push(["o",S.sort]);
+  if(S.plan.size)q.push(["pn",packSet(S.plan)]);
+  const h=q.map(([k,v])=>k+"="+v).join("&");
+  /* replaceState, not pushState or location.hash: ticking a filter is not navigation, and pushing
+     would turn the back button into an undo stack for every tag the user clicked instead of a way
+     off the page. Rebuilt from pathname+search so an existing fragment is replaced, not appended. */
+  try{history.replaceState(null,"",location.pathname+location.search+(h?"#"+h:""));}catch(_){}
+}
+
+function parseHash(raw){
+  const out={};
+  for(const part of String(raw||"").replace(/^#/,"").split("&")){
+    const i=part.indexOf("=");if(i<1)continue;
+    /* decodeURIComponent throws on a half-typed escape such as "%ZZ", and a link someone edited by
+       hand is exactly where that turns up, so one bad pair is dropped rather than the whole link. */
+    try{out[part.slice(0,i)]=decodeURIComponent(part.slice(i+1));}catch(_){}
+  }
+  return out;
+}
+/* A link is input from outside, and the one thing it must not do is half-apply. Every member is
+   checked against the vocabulary this page actually has; anything unknown is dropped. An old link
+   naming a category that has since been retired loses that one choice and keeps the rest. When
+   nothing in the value is recognised the group keeps its default, which shows more than nothing. */
+function readSet(v,set,valid){
+  if(v==null)return;
+  if(v===NOTHING){set.clear();return;}
+  const want=v.split(SEP).filter(x=>valid.has(x));
+  if(want.length)refill(set,want);
+}
+/* Pushes S back out to the controls. The rail is plain HTML whose checked and aria-pressed states
+   are otherwise only ever changed by the click that caused them, so a restored view needs this or
+   the tags would show the defaults while the results show the link. */
+function syncControls(){
+  [["tscope",S.scope],["tavail",S.avail],["tcat",S.cats]].forEach(([id,set])=>
+    [...$(id).children].forEach(b=>b.setAttribute("aria-pressed",set.has(b.dataset.k))));
+  [...$("plates").children].forEach(b=>b.setAttribute("aria-pressed",S.plates.has(b.dataset.p)));
+  document.querySelectorAll("[data-i]").forEach(c=>{c.checked=S.inst.has(c.dataset.i)});
+  $("sort").value=S.sort;
+  $("unspec").checked=S.unspec;$("unspec").disabled=S.effect==="degradation";
+  [...$("effect").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.effect));
+}
+/* Back to the defaults before a link is applied, so opening a second link in the same tab shows that
+   link and not it merged with the first. The sets are emptied and refilled IN PLACE: mkTags() hands
+   its Set to a click handler that closes over that object, so assigning a new Set to S.scope would
+   leave the tags toggling a set nothing reads and they would stop working with no error. */
+function resetChoices(){
+  refill(S.inst,INST_DEFAULT);refill(S.scope,Object.keys(SCOPES));refill(S.avail,Object.keys(AVAIL));
+  refill(S.cats,Object.keys(CATS));refill(S.plates,[]);refill(S.plan,[]);refill(S.open,[]);
+  S.sort="relevance";S.unspec=false;S.effect=null;
+}
+let opening=false;        /* applyHash awaits the network; a second link must not interleave with it */
+async function applyHash(raw){
+  const h=parseHash(raw);
+  if(!Object.keys(h).length)return false;
+  opening=true;
+  try{
+    resetChoices();
+    /* The filters go on before the protein, not after. setProt() fetches this protein's usage shards
+       and which ones it needs depends on S.effect (see its own comment), so restoring the direction
+       afterwards would fetch for one view and then draw another. */
+    if(h.e&&EFFECT_KEYS.has(h.e))S.effect=h.e;
+    if(h.u!=null)S.unspec=h.u==="1";
+    readSet(h.i,S.inst,INST_KEYS);
+    readSet(h.sc,S.scope,new Set(Object.keys(SCOPES)));
+    readSet(h.av,S.avail,new Set(Object.keys(AVAIL)));
+    readSet(h.c,S.cats,new Set(Object.keys(CATS)));
+    readSet(h.pl,S.plates,PLATE_KEYS);
+    if(h.o&&SORT_KEYS.has(h.o))S.sort=h.o;
+    readSet(h.pn,S.plan,ENTRY_KEYS);
+    syncControls();
+    const gene=(h.p||"").toUpperCase();
+    if(!gene&&!h.a){render();renderPlan();return true;}
+    $("lookupnote").textContent="Opening a shared link…";
+    /* Accession first because it names exactly one entry. The gene symbol is the second attempt and
+       not a redundant one: when UniProt cannot be reached, lookup()'s built-in fallback recognises
+       the symbol and not the accession, so this is what lets a shared link still open offline. */
+    let key=h.a?await lookupVia(h.a):null;
+    if(!key&&gene)key=await lookupVia(gene);
+    if(!key){
+      /* Back to the empty state, which matters more than it looks. Leaving the page as it was would
+         keep the PREVIOUS protein's recommendations on screen under an address naming a different
+         one -- open a link for EGFR in a tab showing BRD4, have the lookup fail, and you are reading
+         BRD4's assays believing they are EGFR's. That is the one way this feature could mislead, so
+         a protein that will not load shows nothing rather than something that looks right. */
+      S.prot=null;S.stage=0;$("sb2").hidden=true;$("sb3").hidden=true;
+      $("hint").innerHTML="<b>Step 1 of 3</b>Choose the protein you want to screen.";
+      render();renderPlan();
+      $("prot").value=gene||h.a;      /* pre-filled, so retrying is one click */
+      $("lookupnote").textContent="This link names "+(gene||h.a)+", which could not be loaded. "+LOOKUP_HINT;   /* textContent, so no escaping: esc() here would print &amp; */
+      return true;
+    }
+    $("prot").value=key;        /* show the gene symbol, not whichever of the two actually resolved */
+    if(h.r){const m=/^(\d+)-(\d+)$/.exec(h.r);if(m)setRange(m[1],m[2]);}   /* after setProt: it resets the range to full length */
+    /* Step 2 and 3 are revealed by walking through them, which a shared link skips. */
+    if(S.effect){S.stage=3;$("sb2").hidden=false;$("sb3").hidden=false;}
+    render();renderPlan();
+    return true;
+  }finally{opening=false;writeHash();}
+}
+const lookupVia=async q=>{$("prot").value=q;return lookup();};
+
+/* navigator.clipboard.writeText() is the modern API and it is what copies on the published site, but
+   its promise is allowed to stay unresolved for as long as the browser likes, and from inside a click
+   handler headless Chrome never settles it at all. A button whose only feedback waits on that promise
+   therefore does nothing visible when it hangs, which reads as broken. So the synchronous
+   execCommand path runs first and is what decides the message: it is deprecated but universally
+   supported, it returns a plain boolean, and it is the only one that can answer before the message is
+   written. The async call then runs unawaited for the browsers that honour only it. */
+function copyText(t){
+  const was=document.activeElement;
+  const ta=document.createElement("textarea");
+  ta.value=t;ta.setAttribute("readonly","");
+  ta.style.cssText="position:fixed;top:-1000px;left:0;opacity:0";
+  document.body.appendChild(ta);
+  ta.select();ta.setSelectionRange(0,t.length);
+  let ok=false;try{ok=document.execCommand("copy");}catch(_){}
+  document.body.removeChild(ta);
+  if(was&&was.focus)was.focus();          /* a keyboard user keeps their place on the button */
+  try{Promise.resolve(navigator.clipboard.writeText(t)).catch(()=>{});}catch(_){}
+  return ok;
+}
+$("copylink").onclick=()=>{
+  writeHash();
+  const note=$("copylinknote");
+  note.textContent=copyText(location.href)?"Link copied.":"Copy was blocked — the link is in the address bar.";
+  setTimeout(()=>{note.textContent=""},4000);
+};
+
+/* The empty state is drawn first and the link applied on top, so a slow or unreachable UniProt
+   leaves a usable page rather than a blank one. applyHash is not awaited for the same reason. */
 renderPlan();render();
+applyHash(START_HASH).catch(err=>{$("lookupnote").textContent="This link could not be opened ("+err.message+"). "+LOOKUP_HINT;});
+/* Pasting a second link into the same tab changes only the fragment, so the browser fires this
+   instead of reloading. replaceState does not fire it, so writeHash() cannot loop back in here. */
+window.addEventListener("hashchange",()=>{if(!opening)applyHash(location.hash).catch(()=>{})});
 
 })();
 </script>

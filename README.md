@@ -36,6 +36,16 @@ open-access papers an assay record was read out of, with a link to each. The pag
 rating or percentage, and no quoted text is published. See
 [docs/PAPER_CRAWL.md](docs/PAPER_CRAWL.md).
 
+Every view on the page is a link. The address bar always holds what is on screen — the protein and
+its accession, the construct range, the direction, and any filter, plate format, instrument,
+ordering or plan item changed from its default — so a result can be sent to a colleague as a URL
+rather than a screenshot. `.../bioassay-builder/#p=EGFR&a=P00533&r=712-979&e=inhibition` opens EGFR's
+kinase domain with inhibition chosen. Defaults are left out, the protein is identified by its
+accession so a link cannot drift onto another gene with the same synonym, and opening one looks the
+protein up again, so the recommendations are recomputed from the current database rather than frozen
+at the time the link was made. Nothing is stored on a server: the part after `#` is never sent to
+one. Pinned by [tests/test_share_links.py](tests/test_share_links.py).
+
 ## Data sources and attribution
 
 This project is built on public resources. Please cite them, not us, when their data informs your work.
