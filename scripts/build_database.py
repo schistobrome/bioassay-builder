@@ -1253,6 +1253,32 @@ EFFECT_SHORT = {"inhibition": "inh", "activation": "act", "inhibition_labeled": 
 # ^ used in stat_id; the first two are unchanged from before. "all", not "any", because a stat_id
 # ending "-any" would be ambiguous with the literature tier's LIT_ALL_EFFECTS marker.
 
+SLUG_LEN = 12            # readable characters of a readout name kept in its stat_id
+
+
+def readout_slug(name):
+    """The stat_id suffix for a readout name: readable, short, and unique.
+
+    This used to be the first SLUG_LEN alphanumeric characters, which is not unique. Of the 62
+    readout names in the data, two share a 12-character prefix -- "Fluorescence polarization" and
+    "Fluorescence recovery after photobleaching (FRAP)" both reduce to "Fluorescence" -- so their
+    rows were issued the same stat_id, 8 times across the 174,175 rows in December 2026.
+
+    Nothing keys on stat_id, which is why this was never seen: merge_into_data() matches rows on
+    (entry_id, scope_type, scope_id, stage, effect, readout), and tools/build_db.py uses the id only
+    to label an error message. But the column is the one human handle on a row, tests/test_pipeline
+    asserts the ids are unique, and a duplicate id is a trap for anything that later does key on it.
+
+    A name short enough to survive whole is left alone, so most ids do not change. A name that loses
+    characters gets a digest of the whole name, which depends on that name only -- the same readout
+    always produces the same suffix, whatever else is in the table and in whatever order rows are
+    built. Pinned by tests/test_stat_id_unique.py.
+    """
+    slug = re.sub(r"\W+", "", name)
+    if len(slug) <= SLUG_LEN:
+        return slug
+    return slug[:SLUG_LEN] + hashlib.sha1(slug.encode("utf-8")).hexdigest()[:4]
+
 CONDS_DIR = os.path.join(CACHE, "conditions")        # written by conditions.py (optional)
 CONDITION_COLUMNS = ["stat_id", "entry_id", "scope_type", "scope_id", "parameter", "kind", "n_campaigns_using",
                      "n_campaigns_stating", "median", "p25", "p75", "min", "max", "top_values", "source",
@@ -1471,7 +1497,14 @@ def aggregate(args, assays, classes_rows, stamp):
     panel_note = "; readout shares leave out selectivity panels (campaigns testing %d+ proteins)" % panel_min if panel_min else ""
     entries =[(a, set(split(a.get("evidence_labels") or a.get("evidence_function")))) for a in assays]
     entries = [(a, labels) for a, labels in entries if labels]
-    version = "bd-" + stamp.replace("-", "")
+    # The build date alone does not say which labeling rules produced the labels underneath these
+    # numbers, and that is the first thing anyone asks when a figure moves -- the December shift came
+    # from rules6 -> rules7, recoverable until now only from TODO.md and the git log. The rules
+    # version goes in the same field so it travels with every row and reaches the published data.
+    # The "bd-" prefix MUST survive: merge_into_data() calls a row automatic, and so replaceable,
+    # only when method_version starts with one of AUTO_PREFIXES. Drop it and the next merge reads
+    # all 174,175 rows as hand-made and refuses to touch them. Pinned by tests/test_rules_version.py.
+    version = "bd-" + stamp.replace("-", "") + "-" + (getattr(m2, "RULES_VERSION", "") or "norules")
     source = "build_database.py (ChEMBL + PubChem%s, labeled by m2)" % (" + BindingDB" if n_bdb else "")
     today = datetime.now().strftime("%Y-%m-%d")
     litstats = read_literature_stats()
@@ -1556,7 +1589,7 @@ def aggregate(args, assays, classes_rows, stamp):
                 if n < args.min_readout and len(tech) >= 5:
                     continue                      # one-off technology labels are mostly text noise
                 written.add(t)
-                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + re.sub(r"\W+", "", t)[:12]] + base + [t]
+                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + readout_slug(t)] + base + [t]
                                     + [total, n_tech, n] + list(lit(t)) + read_tail)))
             # Readouts the papers show that no campaign for this scope states. This is the case the
             # whole paper-mining exercise exists for: GPBAR1 has 68 campaigns and not one records
@@ -1566,7 +1599,7 @@ def aggregate(args, assays, classes_rows, stamp):
                 if (eid, st, sid_, eff) != (a["entry_id"], scope_type, scope_id, effect) or not rd \
                         or rd in written:
                     continue
-                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + re.sub(r"\W+", "", rd)[:12]] + base + [rd]
+                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + readout_slug(rd)] + base + [rd]
                                     + [total, n_tech, 0, r["n_papers_total"], r["n_papers_using"]]
                                     + read_tail[:-1] + [read_tail[-1] + "; readout from papers only, "
                                                         "no campaign for this protein states it"])))
@@ -1607,7 +1640,7 @@ def aggregate(args, assays, classes_rows, stamp):
             for rd, r in items:
                 if not rd:
                     continue
-                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + re.sub(r"\W+", "", rd)[:12]] + base
+                out.append(dict(zip(USAGE_COLUMNS, [sid + "-" + readout_slug(rd)] + base
                                     + [rd] + [total, len(classifiable), 0,
                                               r["n_papers_total"], r["n_papers_using"]] + tail)))
         return out

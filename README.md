@@ -236,6 +236,10 @@ row. Confirm readout, format and availability on the datasheet before ordering.
 Every step can be stopped (Ctrl+C) and rerun: finished work is skipped. `build_cache/`, `build_output/` and
 `data/public/` are large and can be regenerated, so never commit them.
 
+Every step below runs on a plain Python install with nothing added: the pipeline and the site build use
+the standard library only. `requirements.txt` lists the exceptions — `pytest` to run the tests, plus two
+optional extras it describes but leaves commented out. CI runs on 3.12.
+
 | Step | Command | Reads | Writes |
 |---|---|---|---|
 | 1. PubChem bulk (optional, faster than the API) | `py scripts\download_bulk.py --url https://ftp.ncbi.nlm.nih.gov/pubchem/Bioassay/Extras/ --dest data\public\pubchem\Extras --only bioassays.tsv.gz,RevokedAids.gz` then `py scripts\pubchem_plan.py`, the download command it prints, then `py scripts\pubchem_local.py` | `data\public\pubchem\` | `build_cache\pubchem_bulk\` |

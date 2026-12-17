@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
       - run: python -m pip install --upgrade pip
-      - run: pip install pytest==8.3.4
+      # The pin lives in requirements.txt so it is not written down twice. Everything the
+      # pipeline and the site build need is standard library; that file installs pytest only.
+      - run: pip install -r requirements.txt
 
       # The tables must be valid: build_db.py exits non-zero on any ERROR and writes nothing.
       # Built into a temp folder on purpose - building into docs/ would overwrite the committed

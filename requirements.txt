@@ -1,0 +1,36 @@
+# Python dependencies for bioassay-builder.
+#
+# The data pipeline and the site build use the standard library only. Neither
+# `py scripts\build_database.py` nor `py tools\build_db.py` needs anything
+# installed from here, so a plain checkout can rebuild data\ and docs\ as is.
+#
+# Install everything that is not commented out with:
+#     py -m pip install -r requirements.txt
+
+
+# --- Required to run the tests -------------------------------------------
+# .github\workflows\pages.yml installs this file, so this pin is the one CI uses.
+pytest==8.3.4
+
+
+# --- Optional: the meaning-model label path ------------------------------
+# scripts\m2_label.py scores term matches with sentence embeddings when these two
+# import, and falls back to synonyms only when they do not. It logs which path it
+# took ("meaning model not available (...); using synonyms only"), so check the run
+# log rather than guessing. sentence-transformers pulls in torch, which is large;
+# scripts\m2_setup_check.py reports what actually loaded.
+#
+# WARNING: installing these changes how campaigns are labeled. Bump RULES_VERSION in
+# scripts\m2_label.py if you add them to a checkout that already has labels cached,
+# or the cache will serve labels produced by the other path.
+#
+# No version is pinned here because no tested version is on record.
+# sentence-transformers
+# numpy
+
+
+# --- Optional: paper-extraction validation -------------------------------
+# scripts\fetch_papers.py --extract validates each extracted record against its JSON
+# schema when this imports, and reports "not validated (pip install jsonschema)"
+# when it does not. Stages 1-4 of that script need nothing extra.
+# jsonschema

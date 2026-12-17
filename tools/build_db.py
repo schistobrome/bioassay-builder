@@ -583,7 +583,15 @@ def main():
         #      docs/usage/, fetched after a lookup instead of shipped with the page
         # 0.7: screening_stats added (measured HTS suitability, from public screening deposits) and
         #      the two curator ratings dropped from the assays block
+        # method_versions is read off the rows rather than imported from scripts/m2_label.py on
+        # purpose. RULES_VERSION there is the version of the rules as they stand now; what belongs
+        # in the published file is the version that actually produced these labels. Importing the
+        # constant would let a bumped-but-not-yet-rerun checkout publish a relabel that never
+        # happened -- the same shape of fault as the page asking for an effect view no build wrote.
+        # Reading the data can only report what is in it. No schema bump: this adds provenance
+        # about the file, not a block the page reads. Pinned by tests/test_rules_version.py.
         "meta": {"schema_version": "0.7", "built_on": args.built_on,
+                 "method_versions": sorted({s[3] for s in sources if s[3]}),
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
                             "condition_stats": len(conds), "screening_stats": len(screen),
