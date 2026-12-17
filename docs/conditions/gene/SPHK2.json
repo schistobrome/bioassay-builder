@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"LK1","scope":{"type":"gene","id":"SPHK2"},"parameter":"incubation_min","kind":"numeric","n_using":60,"n_stating":24,"median":35.0,"p25":27.5,"p75":60.0,"min":5.0,"max":1440.0,"top":[]}]}

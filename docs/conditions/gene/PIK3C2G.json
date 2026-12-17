@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"LK1","scope":{"type":"gene","id":"PIK3C2G"},"parameter":"incubation_min","kind":"numeric","n_using":45,"n_stating":12,"median":40.0,"p25":35.0,"p75":40.0,"min":15.0,"max":60.0,"top":[]}]}

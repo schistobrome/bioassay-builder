@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"EIF2AK4"},"parameter":"incubation_min","kind":"numeric","n_using":83,"n_stating":15,"median":40.0,"p25":30.0,"p75":40.0,"min":10.0,"max":90.0,"top":[]}]}

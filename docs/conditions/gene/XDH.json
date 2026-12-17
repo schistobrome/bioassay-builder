@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"XDH"},"parameter":"incubation_min","kind":"numeric","n_using":99,"n_stating":33,"median":15.0,"p25":5.0,"p75":15.0,"min":1.0,"max":120.0,"top":[]}]}

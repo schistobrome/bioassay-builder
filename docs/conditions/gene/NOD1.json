@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ATP2","scope":{"type":"gene","id":"NOD1"},"parameter":"incubation_min","kind":"numeric","n_using":11,"n_stating":11,"median":60.0,"p25":1.0,"p75":630.0,"min":1.0,"max":1440.0,"top":[]}]}

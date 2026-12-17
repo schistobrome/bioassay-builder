@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"PLA2G7"},"parameter":"incubation_min","kind":"numeric","n_using":24,"n_stating":10,"median":20.0,"p25":11.25,"p75":27.5,"min":5.0,"max":30.0,"top":[]}]}

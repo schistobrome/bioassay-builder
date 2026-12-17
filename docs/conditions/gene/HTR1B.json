@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"HTR1B"},"parameter":"incubation_min","kind":"numeric","n_using":167,"n_stating":24,"median":90.0,"p25":82.5,"p75":90.0,"min":30.0,"max":120.0,"top":[]}]}

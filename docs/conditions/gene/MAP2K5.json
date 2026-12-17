@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"MAP2K5"},"parameter":"incubation_min","kind":"numeric","n_using":50,"n_stating":11,"median":60.0,"p25":25.0,"p75":90.0,"min":5.0,"max":120.0,"top":[]}]}

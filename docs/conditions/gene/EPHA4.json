@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"EPHA4"},"parameter":"incubation_min","kind":"numeric","n_using":125,"n_stating":24,"median":40.0,"p25":30.0,"p75":60.0,"min":10.0,"max":180.0,"top":[]}]}

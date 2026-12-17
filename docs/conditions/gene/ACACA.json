@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"ACACA"},"parameter":"incubation_min","kind":"numeric","n_using":32,"n_stating":15,"median":15.0,"p25":12.5,"p75":45.0,"min":5.0,"max":60.0,"top":[]}]}

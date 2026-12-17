@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"AKT3"},"parameter":"incubation_min","kind":"numeric","n_using":209,"n_stating":30,"median":40.0,"p25":40.0,"p75":60.0,"min":20.0,"max":180.0,"top":[]}]}

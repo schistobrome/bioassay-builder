@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"PRKAA2"},"parameter":"incubation_min","kind":"numeric","n_using":73,"n_stating":15,"median":40.0,"p25":40.0,"p75":40.0,"min":10.0,"max":60.0,"top":[]}]}

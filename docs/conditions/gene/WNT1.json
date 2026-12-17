@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"R4","scope":{"type":"gene","id":"WNT1"},"parameter":"temperature","kind":"categorical","n_using":14,"n_stating":14,"median":null,"p25":null,"p75":null,"min":null,"max":null,"top":[["37 C",1.0]]}]}

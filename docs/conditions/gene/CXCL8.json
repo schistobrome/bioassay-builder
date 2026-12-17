@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"R4","scope":{"type":"gene","id":"CXCL8"},"parameter":"incubation_min","kind":"numeric","n_using":17,"n_stating":17,"median":60.0,"p25":60.0,"p75":60.0,"min":1.0,"max":1440.0,"top":[]}]}

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"PTGER1"},"parameter":"incubation_min","kind":"numeric","n_using":52,"n_stating":11,"median":60.0,"p25":60.0,"p75":150.0,"min":20.0,"max":180.0,"top":[]}]}

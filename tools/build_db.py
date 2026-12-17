@@ -368,6 +368,13 @@ def probes():
               "the Portal's compounds flagged unsuitable, which carry no target." % dropped)
     out = {}
     for gene, found in by_gene.items():
+        # The gene becomes a file name under docs/probes/, so it gets the same gate the usage and
+        # condition scope ids get. A target name the Portal spells oddly is dropped from the
+        # per-protein view rather than allowed to name a path.
+        if not SAFE_SCOPE_ID.match(gene or ""):
+            err("probes.csv: target %r cannot be used as a file name "
+                "(it becomes docs/probes/<gene>.json)" % gene)
+            continue
         # Best rated in cells first, because that is the rating that bears on using the compound in
         # an assay; unrated last rather than treated as zero. Name breaks ties so the order is stable.
         out[gene] = sorted(found, key=lambda p: (-(p["rating_cell"] or -1),
@@ -440,6 +447,81 @@ def write_usage_shards(folder, stats, sources):
     return count, total, biggest
 
 
+# Conditions and probes were the two largest blocks of assay_db.json -- 850 KB and 727 KB of the
+# 2,076 KB first fetch, 76% of it -- and neither is read until a protein has been looked up. The page
+# asks for conditions by scope (gene, then the protein's function classes, exactly like usage) and
+# for probes by gene. Measured before the change: GitHub Pages gzips, so the wire saving is 271 KB ->
+# 115 KB rather than 2.08 MB -> 0.50 MB, but the JSON the device must parse before the page becomes
+# interactive drops by the full 1.58 MB, which is what the protein box was waiting for.
+COND_SHARD_DIRS = {"gene": "gene", "function_class": "class"}
+
+
+def clear_shard_dir(folder, subs):
+    """Delete the previous build's .json files, then make sure the folders exist.
+
+    A scope that has left the data must not linger as a file the page could still fetch. Only .json
+    directly inside the named folders is touched, so nothing else under docs/ is at risk.
+    """
+    for sub in sorted(set(subs)) or [""]:
+        path = os.path.join(folder, sub) if sub else folder
+        if os.path.isdir(path):
+            for name in os.listdir(path):
+                if name.endswith(".json"):
+                    os.remove(os.path.join(path, name))
+        else:
+            os.makedirs(path, exist_ok=True)
+
+
+def condition_scopes(conds):
+    """The index of condition shards, built before the error gate like usage_scopes()."""
+    found = {kind: set() for kind in COND_SHARD_DIRS}
+    for u in conds:
+        if u["scope"]["type"] in found:
+            found[u["scope"]["type"]].add(u["scope"]["id"])
+    return {"dir": "conditions", "folders": dict(COND_SHARD_DIRS),
+            "scopes": {kind: sorted(ids) for kind, ids in found.items()},
+            "rows": len(conds)}
+
+
+def write_condition_shards(folder, conds):
+    """One file per scope, holding the rows the page used to filter out of D.conds in the browser.
+
+    The rows keep the shape they had inside assay_db.json, so condFor() reads them unchanged; only
+    where they arrive from differs. Returns (files, bytes, largest).
+    """
+    by = {}
+    for u in conds:
+        by.setdefault((u["scope"]["type"], u["scope"]["id"]), []).append(u)
+    clear_shard_dir(folder, COND_SHARD_DIRS.values())
+    count = total = biggest = 0
+    for (scope_type, scope_id), rows in sorted(by.items()):
+        path = os.path.join(folder, COND_SHARD_DIRS[scope_type], scope_id + ".json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"rows": rows}, handle, ensure_ascii=False, separators=(",", ":"))
+        size = os.path.getsize(path)
+        count, total, biggest = count + 1, total + size, max(biggest, size)
+    return count, total, biggest
+
+
+def probe_scopes(probe_rows):
+    """The index of probe shards: which genes have one, so the page never takes a 404."""
+    return {"dir": "probes", "genes": sorted(probe_rows),
+            "probes": len({p["id"] for ps in probe_rows.values() for p in ps})}
+
+
+def write_probe_shards(folder, probe_rows):
+    """One file per gene, holding exactly what D.probes[gene] used to hold."""
+    clear_shard_dir(folder, [])
+    count = total = biggest = 0
+    for gene, rows in sorted(probe_rows.items()):
+        path = os.path.join(folder, gene + ".json")
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump({"rows": rows}, handle, ensure_ascii=False, separators=(",", ":"))
+        size = os.path.getsize(path)
+        count, total, biggest = count + 1, total + size, max(biggest, size)
+    return count, total, biggest
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--include-examples", action="store_true", help="demo build: add illustrative usage numbers")
@@ -483,6 +565,13 @@ def main():
     if os.path.exists(cond_path):
         for u in read("condition_stats.csv"):
             if u["entry_id"] not in known_entries:
+                continue
+            # The scope id becomes a file name under docs/conditions/, the same way it already does
+            # under docs/usage/, so it gets the same gate rather than being trusted because it came
+            # from our own pipeline.
+            if not SAFE_SCOPE_ID.match(u["scope_id"] or ""):
+                err("condition_stats.csv %s: scope_id %r cannot be used as a file name "
+                    "(it becomes docs/conditions/.../<id>.json)" % (u["entry_id"], u["scope_id"]))
                 continue
             def fnum(x): return float(x) if x not in ("", None) else None
             conds.append({"entry_id": u["entry_id"], "scope": {"type": u["scope_type"], "id": u["scope_id"]},
@@ -635,7 +724,9 @@ def main():
         # Which usage shards exist, and where to find them. The rows themselves are one file per
         # scope under docs/usage/ -- see usage_scopes() and write_usage_shards().
         "usage_index": usage_scopes(stats),
-        "condition_stats": conds,
+        # Which condition shards exist. The rows are one file per scope under docs/conditions/,
+        # fetched with the usage shards after a lookup; see condition_scopes().
+        "condition_index": condition_scopes(conds),
         # entry_id -> the measured HTS-suitability level and the records behind it. Replaces the
         # curator's screening_suitability rating; see screening_block().
         "screening_stats": screen,
@@ -643,9 +734,10 @@ def main():
         # gene -> the papers the crawl read an assay record out of, with a link to each. Provenance
         # for the protein on screen, not a curated claim; see mined_papers().
         "papers": papers,
-        # gene -> the Chemical Probes Portal's expert-reviewed probes for it. Their ratings, not
-        # ours, and they change no recommendation; see probes().
-        "probes": probe_rows,
+        # Which genes have a probe shard. The probes themselves are one file per gene under
+        # docs/probes/ -- the Chemical Probes Portal's expert-reviewed compounds, their ratings and
+        # not ours, changing no recommendation; see probes() and probe_scopes().
+        "probe_index": probe_scopes(probe_rows),
         # [label, pattern]: which words in an assay's curated readouts name each usage readout label.
         # The page compiles each pattern with new RegExp(pattern, "i").
         "readout_labels": readout_labels,
@@ -659,8 +751,13 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))      # compact: still the page's first fetch
     # The shards go next to the file they belong to, so --out into a temp folder keeps them together
     # and a build there cannot disturb the published ones.
+    here = os.path.dirname(args.out)
     shards, shard_bytes, biggest = write_usage_shards(
-        os.path.join(os.path.dirname(args.out), out["usage_index"]["dir"]), stats, sources)
+        os.path.join(here, out["usage_index"]["dir"]), stats, sources)
+    c_shards, c_bytes, c_biggest = write_condition_shards(
+        os.path.join(here, out["condition_index"]["dir"]), conds)
+    p_shards, p_bytes, p_biggest = write_probe_shards(
+        os.path.join(here, out["probe_index"]["dir"]), probe_rows)
     size_mb = os.path.getsize(args.out) / 1e6
     if size_mb > MAX_JSON_MB:
         print("WARNING: %s is %.1f MB (limit we aim for: %d MB). The page will load slowly on phones; see AUDIT.md."
@@ -672,6 +769,10 @@ def main():
              out["meta"]["counts"]["probes"], len(probe_rows), len(WARNINGS)))
     print("     %.2f MB for the page's first fetch; %d usage rows in %d shard(s), %.2f MB in all, "
           "largest %.0f KB." % (size_mb, len(stats), shards, shard_bytes / 1e6, biggest / 1e3))
+    print("     %d condition row(s) in %d shard(s), %.2f MB, largest %.0f KB; "
+          "%d probe shard(s), %.2f MB, largest %.0f KB."
+          % (len(conds), c_shards, c_bytes / 1e6, c_biggest / 1e3,
+             p_shards, p_bytes / 1e6, p_biggest / 1e3))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"LY1","scope":{"type":"gene","id":"CA6"},"parameter":"incubation_min","kind":"numeric","n_using":81,"n_stating":25,"median":15.0,"p25":15.0,"p75":15.0,"min":3.0,"max":15.0,"top":[]}]}

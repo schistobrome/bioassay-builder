@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"MAT2A"},"parameter":"incubation_min","kind":"numeric","n_using":22,"n_stating":11,"median":30.0,"p25":15.0,"p75":60.0,"min":1.0,"max":300.0,"top":[]}]}

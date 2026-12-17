@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"BRSK2"},"parameter":"incubation_min","kind":"numeric","n_using":90,"n_stating":11,"median":40.0,"p25":30.0,"p75":50.0,"min":10.0,"max":120.0,"top":[]}]}

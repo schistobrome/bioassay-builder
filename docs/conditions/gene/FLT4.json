@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"FLT4"},"parameter":"incubation_min","kind":"numeric","n_using":387,"n_stating":70,"median":60.0,"p25":30.0,"p75":60.0,"min":5.0,"max":1440.0,"top":[]}]}

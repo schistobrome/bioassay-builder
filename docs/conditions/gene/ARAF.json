@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"ARAF"},"parameter":"incubation_min","kind":"numeric","n_using":60,"n_stating":18,"median":40.0,"p25":40.0,"p75":56.25,"min":15.0,"max":360.0,"top":[]}]}

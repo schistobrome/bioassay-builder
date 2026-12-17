@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"GALK1"},"parameter":"incubation_min","kind":"numeric","n_using":16,"n_stating":13,"median":60.0,"p25":60.0,"p75":60.0,"min":30.0,"max":60.0,"top":[]}]}

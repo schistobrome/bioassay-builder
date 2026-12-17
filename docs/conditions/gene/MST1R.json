@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"MST1R"},"parameter":"incubation_min","kind":"numeric","n_using":228,"n_stating":61,"median":40.0,"p25":30.0,"p75":60.0,"min":5.0,"max":240.0,"top":[]}]}

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"STK32A"},"parameter":"incubation_min","kind":"numeric","n_using":28,"n_stating":10,"median":120.0,"p25":45.0,"p75":120.0,"min":40.0,"max":120.0,"top":[]}]}

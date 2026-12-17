@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR1","scope":{"type":"gene","id":"CRHR1"},"parameter":"incubation_min","kind":"numeric","n_using":35,"n_stating":20,"median":95.0,"p25":30.0,"p75":120.0,"min":7.0,"max":1440.0,"top":[]}]}

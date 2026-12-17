@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"R4","scope":{"type":"gene","id":"TNF"},"parameter":"incubation_min","kind":"numeric","n_using":16,"n_stating":11,"median":360.0,"p25":5.0,"p75":1080.0,"min":1.0,"max":1440.0,"top":[]}]}

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"HASPIN"},"parameter":"incubation_min","kind":"numeric","n_using":116,"n_stating":32,"median":40.0,"p25":30.0,"p75":46.25,"min":10.0,"max":180.0,"top":[]}]}

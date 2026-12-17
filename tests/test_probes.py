@@ -345,10 +345,28 @@ class TestTheShippedFile(unittest.TestCase):
     def setUpClass(cls):
         with open(os.path.join(ROOT, "docs", "assay_db.json"), encoding="utf-8") as h:
             cls.db = json.load(h)
-        cls.probes = cls.db.get("probes", {})
+        # The probes moved out of assay_db.json into one file per gene under docs/probes/ (727 KB of
+        # the 2,076 KB first fetch, read only after a lookup). Everything below asks the same
+        # questions of the same data; only where it is read from changed.
+        cls.index = cls.db.get("probe_index", {})
+        folder = os.path.join(ROOT, "docs", cls.index.get("dir", "probes"))
+        cls.probes = {}
+        for gene in cls.index.get("genes", []):
+            path = os.path.join(folder, gene + ".json")
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as h:
+                    cls.probes[gene] = json.load(h)["rows"]
+
+    def test_the_index_is_present(self):
+        self.assertTrue(self.index.get("genes"), "docs/assay_db.json carries no probe_index")
+
+    def test_every_gene_in_the_index_has_a_shard(self):
+        missing = [g for g in self.index.get("genes", []) if g not in self.probes]
+        self.assertEqual(missing, [], "probe_index names %d gene(s) with no file under docs/%s: %s"
+                         % (len(missing), self.index.get("dir", "probes"), missing[:5]))
 
     def test_the_section_is_present(self):
-        self.assertTrue(self.probes, "docs/assay_db.json carries no probes section")
+        self.assertTrue(self.probes, "no probe shards were loaded from docs/probes/")
 
     def test_the_counts_in_meta_match_the_section(self):
         counts = self.db["meta"]["counts"]

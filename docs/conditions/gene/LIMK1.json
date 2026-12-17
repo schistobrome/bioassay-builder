@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"LIMK1"},"parameter":"incubation_min","kind":"numeric","n_using":130,"n_stating":31,"median":40.0,"p25":40.0,"p75":90.0,"min":20.0,"max":1440.0,"top":[]}]}

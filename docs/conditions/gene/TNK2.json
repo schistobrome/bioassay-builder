@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"TNK2"},"parameter":"incubation_min","kind":"numeric","n_using":148,"n_stating":32,"median":40.0,"p25":40.0,"p75":75.0,"min":10.0,"max":1440.0,"top":[]}]}

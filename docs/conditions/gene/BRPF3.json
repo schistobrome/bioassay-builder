@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"E12","scope":{"type":"gene","id":"BRPF3"},"parameter":"incubation_min","kind":"numeric","n_using":43,"n_stating":13,"median":60.0,"p25":30.0,"p75":60.0,"min":15.0,"max":70.0,"top":[]}]}

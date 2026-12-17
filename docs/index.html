@@ -340,7 +340,7 @@ function expandUsage(u){
 let D;
 try{
   const [db,prots]=await Promise.all([fetch("assay_db.json").then(r=>{if(!r.ok)throw new Error("assay_db.json "+r.status);return r.json()}),fetch("demo_proteins.json").then(r=>{if(!r.ok)throw new Error("demo_proteins.json "+r.status);return r.json()})]);
-  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},conds:db.condition_stats||[],meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},probes:db.probes||{},screening:db.screening_stats||{},
+  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},condIndex:db.condition_index||{dir:"conditions",folders:{},scopes:{}},probeIndex:db.probe_index||{dir:"probes",genes:[]},meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},screening:db.screening_stats||{},
    playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
      qc_metric:(a.quality||{}).qc_metric||"",dmso_pct:(a.quality||{}).dmso_pct||"",interference:asStr((a.quality||{}).interference),systems:asStr(a.systems)})),
    kits:db.kits.map(k=>({...k,applies_to_entries:asStr(k.applies_to_entries),product_code:k.product_code||"",status:(k.verification||{}).status||"",url:k.url||""}))};
@@ -505,19 +505,61 @@ function loadScope(kind,id){
 }
 /* Everything the protein on screen reads, loaded before anything is drawn from it. A class shard is
    shared between proteins, so after a few lookups most are already in hand. */
+/* Conditions and probes used to ride along inside assay_db.json: 1.58 MB of the 2.08 MB first fetch,
+   parsed on every visit before the protein box could be enabled, to show the few rows belonging to
+   one protein. They are per-protein lookups like usage, so they are fetched the same way and at the
+   same moment. Conditions are keyed by scope (gene, then the protein's classes); probes by gene. */
+const CSHARDS=D.condIndex, CLOADING={}, CSCOPE_IDS={};
+for(const kind of Object.keys(CSHARDS.scopes||{})) CSCOPE_IDS[kind]=new Set(CSHARDS.scopes[kind]);
+const hasCond=(kind,id)=>!!(CSCOPE_IDS[kind]&&CSCOPE_IDS[kind].has(id));
+function loadCond(kind,id){
+  const key=kind+"/"+id;
+  if(!CLOADING[key]) CLOADING[key]=(async()=>{
+    const url=CSHARDS.dir+"/"+CSHARDS.folders[kind]+"/"+encodeURIComponent(id)+".json", r=await fetch(url);
+    if(!r.ok) throw new Error(url+" answered "+r.status);
+    const rows=(await r.json()).rows||[];
+    for(const u of rows)(CBY[u.entry_id]=CBY[u.entry_id]||[]).push(u);
+    return rows;
+  })().catch(e=>{delete CLOADING[key];throw e;});
+  return CLOADING[key];
+}
+const PBY={}, PLOADING={}, PROBE_GENES=new Set(D.probeIndex.genes||[]);
+function loadProbes(gene){
+  if(!PLOADING[gene]) PLOADING[gene]=(async()=>{
+    const url=D.probeIndex.dir+"/"+encodeURIComponent(gene)+".json", r=await fetch(url);
+    if(!r.ok) throw new Error(url+" answered "+r.status);
+    PBY[gene]=(await r.json()).rows||[];
+    return PBY[gene];
+  })().catch(e=>{delete PLOADING[gene];throw e;});
+  return PLOADING[gene];
+}
+
 async function ensureUsage(p){
   const want=[];
   if(hasScope("gene",p)) want.push(["gene",p]);
   for(const c of protClasses(D.proteins[p])) if(hasScope("function_class",c.id)) want.push(["function_class",c.id]);
-  const got=await Promise.allSettled(want.map(([kind,id])=>loadScope(kind,id)));
+  /* Conditions and probes are fetched beside the usage shards rather than after them, so a lookup
+     still costs one round of requests and render() finds everything already in hand. */
+  const extra=[];
+  if(hasCond("gene",p)) extra.push(loadCond("gene",p));
+  for(const c of protClasses(D.proteins[p])) if(hasCond("function_class",c.id)) extra.push(loadCond("function_class",c.id));
+  if(PROBE_GENES.has(p)&&!(p in PBY)) extra.push(loadProbes(p));
+  const all=await Promise.allSettled(want.map(([kind,id])=>loadScope(kind,id)).concat(extra));
+  const got=all.slice(0,want.length), side=all.slice(want.length);
   /* Say which ones failed rather than let a network error read as "no campaign data". */
   S.usageMissing=want.filter((_,i)=>got[i].status==="rejected").map(([kind,id])=>id);
   if(S.usageMissing.length) console.warn("usage shards failed:",got.filter(g=>g.status==="rejected").map(g=>String(g.reason)));
+  /* Conditions and probes are supporting detail: a card still stands without them, so a failure
+     here is logged and the card simply omits the section, rather than blocking the lookup. */
+  const sideBad=side.filter(g=>g.status==="rejected");
+  if(sideBad.length) console.warn("condition/probe shards failed:",sideBad.map(g=>String(g.reason)));
   /* A shard arriving changes what usageFor() would answer, so nothing cached may outlive it. */
   for(const k of Object.keys(_ucache)) delete _ucache[k];
   S.examples=got.some(g=>g.status==="fulfilled"&&g.value.some(u=>u.is_example));
 }
-const CBY={};D.conds.forEach(u=>{(CBY[u.entry_id]=CBY[u.entry_id]||[]).push(u)});
+/* entry_id -> the condition rows loaded so far, filled as shards arrive (was built once from the
+   whole table when that table shipped inside assay_db.json). */
+const CBY={};
 const CORDER=["buffer","ph","temperature","incubation_min","detergent","reducing_agent","dmso_pct","mgcl2_mm","nacl_mm","atp_um","bsa_pct","volume_ul"];
 const CLABEL={buffer:"Buffer",ph:"pH",temperature:"Temperature",incubation_min:"Incubation",detergent:"Detergent",reducing_agent:"Reducing agent",dmso_pct:"DMSO",mgcl2_mm:"MgCl2",nacl_mm:"NaCl",atp_um:"ATP",bsa_pct:"BSA",volume_ul:"Assay volume"};
 const fmt=(v,d=1)=>Number(v).toFixed(d).replace(/\.0+$/,"").replace(/(\.\d*?)0+$/,"$1");
@@ -906,7 +948,7 @@ function render(){
    only in the README because this is republished third-party data under CC BY-SA 4.0, and the
    person reading the rating is the one who needs to know whose rating it is. */
 function toolCompounds(){
-  const all=D.probes[S.prot]||[];
+  const all=PBY[S.prot]||[];
   if(!all.length) return;
   /* A probe with no mechanism direction (the Portal's Modulator and Other) is shown whatever the
      user picked, rather than being filed under a direction the Portal did not claim. */

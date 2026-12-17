@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"EDNRB"},"parameter":"incubation_min","kind":"numeric","n_using":63,"n_stating":10,"median":120.0,"p25":120.0,"p75":165.0,"min":5.0,"max":240.0,"top":[]}]}

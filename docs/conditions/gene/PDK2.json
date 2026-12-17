@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"PDK2"},"parameter":"incubation_min","kind":"numeric","n_using":46,"n_stating":19,"median":30.0,"p25":30.0,"p75":42.5,"min":2.0,"max":90.0,"top":[]}]}

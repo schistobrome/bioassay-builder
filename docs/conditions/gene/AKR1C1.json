@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"AKR1C1"},"parameter":"incubation_min","kind":"numeric","n_using":28,"n_stating":10,"median":60.0,"p25":22.5,"p75":120.0,"min":10.0,"max":360.0,"top":[]}]}

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"FTO"},"parameter":"incubation_min","kind":"numeric","n_using":23,"n_stating":19,"median":120.0,"p25":60.0,"p75":120.0,"min":15.0,"max":1440.0,"top":[]}]}

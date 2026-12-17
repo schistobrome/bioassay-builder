@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"EPHB4"},"parameter":"incubation_min","kind":"numeric","n_using":238,"n_stating":44,"median":60.0,"p25":40.0,"p75":67.5,"min":5.0,"max":240.0,"top":[]}]}

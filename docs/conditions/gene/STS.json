@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"STS"},"parameter":"incubation_min","kind":"numeric","n_using":56,"n_stating":14,"median":45.0,"p25":15.0,"p75":930.0,"min":10.0,"max":1200.0,"top":[]}]}

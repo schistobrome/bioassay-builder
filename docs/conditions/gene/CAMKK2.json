@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"CAMKK2"},"parameter":"incubation_min","kind":"numeric","n_using":116,"n_stating":23,"median":40.0,"p25":30.0,"p75":50.0,"min":20.0,"max":1440.0,"top":[]}]}

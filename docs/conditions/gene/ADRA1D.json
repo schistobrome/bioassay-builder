@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"ADRA1D"},"parameter":"incubation_min","kind":"numeric","n_using":123,"n_stating":32,"median":60.0,"p25":30.0,"p75":90.0,"min":30.0,"max":120.0,"top":[]}]}

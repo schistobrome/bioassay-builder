@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"FAAH"},"parameter":"incubation_min","kind":"numeric","n_using":113,"n_stating":50,"median":30.0,"p25":10.0,"p75":60.0,"min":1.0,"max":1440.0,"top":[]}]}

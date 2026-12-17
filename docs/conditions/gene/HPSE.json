@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"HPSE"},"parameter":"incubation_min","kind":"numeric","n_using":24,"n_stating":10,"median":120.0,"p25":11.25,"p75":180.0,"min":5.0,"max":1440.0,"top":[]}]}

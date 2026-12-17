@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"ACVR2A"},"parameter":"incubation_min","kind":"numeric","n_using":36,"n_stating":10,"median":120.0,"p25":75.0,"p75":120.0,"min":20.0,"max":120.0,"top":[]}]}

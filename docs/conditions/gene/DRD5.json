@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"DRD5"},"parameter":"incubation_min","kind":"numeric","n_using":106,"n_stating":20,"median":90.0,"p25":60.0,"p75":90.0,"min":60.0,"max":120.0,"top":[]}]}

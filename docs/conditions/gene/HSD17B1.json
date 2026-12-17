@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"HSD17B1"},"parameter":"incubation_min","kind":"numeric","n_using":50,"n_stating":22,"median":10.0,"p25":10.0,"p75":20.0,"min":10.0,"max":180.0,"top":[]}]}

@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"HPGD"},"parameter":"incubation_min","kind":"numeric","n_using":18,"n_stating":12,"median":15.0,"p25":11.5,"p75":120.0,"min":1.0,"max":720.0,"top":[]}]}

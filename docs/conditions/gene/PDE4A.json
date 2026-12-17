@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"PDE1","scope":{"type":"gene","id":"PDE4A"},"parameter":"incubation_min","kind":"numeric","n_using":98,"n_stating":25,"median":30.0,"p25":15.0,"p75":60.0,"min":1.0,"max":90.0,"top":[]}]}

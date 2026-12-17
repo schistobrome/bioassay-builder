@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"LTK"},"parameter":"incubation_min","kind":"numeric","n_using":125,"n_stating":30,"median":50.0,"p25":40.0,"p75":60.0,"min":20.0,"max":1440.0,"top":[]}]}

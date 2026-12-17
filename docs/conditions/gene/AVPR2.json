@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR6","scope":{"type":"gene","id":"AVPR2"},"parameter":"incubation_min","kind":"numeric","n_using":46,"n_stating":10,"median":75.0,"p25":60.0,"p75":120.0,"min":60.0,"max":300.0,"top":[]}]}

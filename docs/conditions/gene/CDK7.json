@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"CDK7"},"parameter":"incubation_min","kind":"numeric","n_using":171,"n_stating":29,"median":60.0,"p25":45.0,"p75":180.0,"min":5.0,"max":1440.0,"top":[]}]}

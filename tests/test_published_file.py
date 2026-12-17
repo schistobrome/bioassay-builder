@@ -47,22 +47,26 @@ def build(folder, built_on):
 _TREES = {}
 
 
-def shard_tree(folder):
-    """{relative path: raw bytes} for every shard under `folder`/usage, read once per folder.
+def shard_tree(folder, sub="usage"):
+    """{relative path: raw bytes} for every shard under `folder`/`sub`, read once per folder.
 
     Raw bytes rather than parsed JSON: there are about 4,800 of these files, parsing them all
     several times dominated the run, and byte equality is the stronger claim anyway since the
     builder writes them deterministically.
+
+    `sub` is "usage", "conditions" or "probes": conditions and probes moved out of assay_db.json in
+    December 2026 for the same reason usage did, and a stale file under any of the three publishes a
+    stale site just as surely as a stale assay_db.json.
     """
-    if folder in _TREES:
-        return _TREES[folder]
-    base, out = os.path.join(folder, "usage"), {}
+    if (folder, sub) in _TREES:
+        return _TREES[(folder, sub)]
+    base, out = os.path.join(folder, sub), {}
     for here, _dirs, files in os.walk(base):
         for name in sorted(files):
             if name.endswith(".json"):
                 path = os.path.join(here, name)
                 out[os.path.relpath(path, base).replace("\\", "/")] = open(path, "rb").read()
-    _TREES[folder] = out
+    _TREES[(folder, sub)] = out
     return out
 
 
@@ -138,6 +142,54 @@ class TestThePublishedDatabase(unittest.TestCase):
                   % (len(missing), ", ".join(missing[:4]) or "-",
                      len(extra), ", ".join(extra[:4]) or "-",
                      len(changed), ", ".join(changed[:4]) or "-"))
+
+    def _compare_tree(self, sub, what):
+        fresh = shard_tree(os.path.dirname(self.first), sub)
+        live = shard_tree(DOCS, sub)
+        self.assertTrue(fresh, "the build wrote no %s shards" % what)
+        missing = sorted(set(fresh) - set(live))
+        extra = sorted(set(live) - set(fresh))
+        changed = sorted(k for k in set(fresh) & set(live) if fresh[k] != live[k])
+        if not (missing or extra or changed):
+            return
+        self.fail("docs/%s/ is not what data/ builds: %d not committed (%s), %d committed but no "
+                  "longer built (%s), %d different (%s).\nRun `py tools\\build_db.py` and commit "
+                  "docs/%s/."
+                  % (sub, len(missing), ", ".join(missing[:4]) or "-",
+                     len(extra), ", ".join(extra[:4]) or "-",
+                     len(changed), ", ".join(changed[:4]) or "-", sub))
+
+    def test_the_committed_condition_shards_match_what_data_builds(self):
+        self._compare_tree("conditions", "condition")
+
+    def test_the_committed_probe_shards_match_what_data_builds(self):
+        self._compare_tree("probes", "probe")
+
+    def test_every_condition_scope_in_the_index_has_a_shard_and_the_other_way_round(self):
+        index = self.live["condition_index"]
+        named = {"%s/%s.json" % (index["folders"][kind], scope)
+                 for kind, scopes in index["scopes"].items() for scope in scopes}
+        live = shard_tree(DOCS, index["dir"])
+        self.assertEqual(named - set(live), set(),
+                         "condition_index names scopes that have no shard file")
+        self.assertEqual(set(live) - named, set(),
+                         "condition shards exist that the index does not name")
+
+    def test_every_probe_gene_in_the_index_has_a_shard_and_the_other_way_round(self):
+        index = self.live["probe_index"]
+        named = {gene + ".json" for gene in index["genes"]}
+        live = shard_tree(DOCS, index["dir"])
+        self.assertEqual(named - set(live), set(),
+                         "probe_index names genes that have no shard file")
+        self.assertEqual(set(live) - named, set(),
+                         "probe shards exist that the index does not name")
+
+    def test_the_two_big_sections_are_no_longer_in_the_first_fetch(self):
+        """They were 1,577 KB of the 2,076 KB first fetch and are read only after a lookup. Shipping
+        them again inside assay_db.json would undo the change without failing anything else."""
+        for gone in ("condition_stats", "probes"):
+            self.assertNotIn(gone, self.live,
+                             "assay_db.json carries %r again; it belongs in its own shards" % gone)
 
     def test_every_scope_in_the_index_has_a_shard_and_the_other_way_round(self):
         """The page reads the index to decide whether a shard exists, so the two must agree exactly:

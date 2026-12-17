@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"CSNK1E"},"parameter":"incubation_min","kind":"numeric","n_using":143,"n_stating":29,"median":85.0,"p25":60.0,"p75":120.0,"min":15.0,"max":1320.0,"top":[]}]}

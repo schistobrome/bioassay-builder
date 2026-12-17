@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"SCD"},"parameter":"incubation_min","kind":"numeric","n_using":19,"n_stating":11,"median":30.0,"p25":30.0,"p75":60.0,"min":20.0,"max":120.0,"top":[]}]}

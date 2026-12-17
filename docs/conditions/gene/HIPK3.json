@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"HIPK3"},"parameter":"incubation_min","kind":"numeric","n_using":96,"n_stating":15,"median":40.0,"p25":40.0,"p75":40.0,"min":10.0,"max":120.0,"top":[]}]}

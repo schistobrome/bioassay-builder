@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"TERT"},"parameter":"incubation_min","kind":"numeric","n_using":55,"n_stating":10,"median":30.0,"p25":30.0,"p75":142.5,"min":15.0,"max":1440.0,"top":[]}]}

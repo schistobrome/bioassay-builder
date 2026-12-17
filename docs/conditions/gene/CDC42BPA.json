@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"K1","scope":{"type":"gene","id":"CDC42BPA"},"parameter":"incubation_min","kind":"numeric","n_using":118,"n_stating":23,"median":40.0,"p25":40.0,"p75":60.0,"min":20.0,"max":120.0,"top":[]}]}

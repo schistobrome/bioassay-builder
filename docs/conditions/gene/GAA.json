@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"GAA"},"parameter":"incubation_min","kind":"numeric","n_using":48,"n_stating":16,"median":20.0,"p25":13.75,"p75":33.75,"min":2.0,"max":1440.0,"top":[]}]}

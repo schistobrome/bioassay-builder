@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"OX1","scope":{"type":"gene","id":"LDHB"},"parameter":"incubation_min","kind":"numeric","n_using":25,"n_stating":12,"median":5.0,"p25":5.0,"p75":10.0,"min":3.0,"max":60.0,"top":[]}]}

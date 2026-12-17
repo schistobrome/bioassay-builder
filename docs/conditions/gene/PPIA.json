@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"ENZ1","scope":{"type":"gene","id":"PPIA"},"parameter":"incubation_min","kind":"numeric","n_using":36,"n_stating":12,"median":52.5,"p25":20.0,"p75":120.0,"min":10.0,"max":960.0,"top":[]}]}

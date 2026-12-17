@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"GPCR1","scope":{"type":"gene","id":"GLP1R"},"parameter":"incubation_min","kind":"numeric","n_using":67,"n_stating":39,"median":30.0,"p25":30.0,"p75":45.0,"min":5.0,"max":1440.0,"top":[]}]}

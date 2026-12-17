@@ -1,0 +1,1 @@
+{"rows":[{"entry_id":"R4","scope":{"type":"gene","id":"TLR9"},"parameter":"incubation_min","kind":"numeric","n_using":44,"n_stating":17,"median":1080.0,"p25":360.0,"p75":1200.0,"min":30.0,"max":1440.0,"top":[]}]}
