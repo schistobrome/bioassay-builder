@@ -34,7 +34,13 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.path.join(ROOT, "docs", "index.html")
+# The page is two files since 2026-12-18. This test needs both: writeHash() and applyHash() are in
+# app.js, while the effect buttons, the plate buttons and the sort select -- whose values are exactly
+# what the fragment carries -- are markup in index.html. Which file a string landed in is not what
+# any check here is about, so they are read as one.
+MARKUP = os.path.join(ROOT, "docs", "index.html")
+SCRIPT = os.path.join(ROOT, "docs", "app.js")
+PAGE = "docs/index.html + docs/app.js"      # for the messages below
 ASSAYS_CSV = os.path.join(ROOT, "data", "assays.csv")
 
 SEPARATORS = ".&=# "          # "." joins set members, "&" pairs, "=" key from value; "#" opens the
@@ -42,19 +48,22 @@ SEPARATORS = ".&=# "          # "." joins set members, "&" pairs, "=" key from v
 
 
 def page_source():
-    with open(PAGE, encoding="utf-8") as handle:
-        return handle.read()
+    out = []
+    for path in (MARKUP, SCRIPT):
+        with open(path, encoding="utf-8") as handle:
+            out.append(handle.read())
+    return "\n".join(out)
 
 
 def write_hash_body(src):
     body = re.search(r"function writeHash\(\)\{(.*?)\n\}", src, re.S)
-    assert body, "writeHash() not found in docs/index.html -- this test needs updating"
+    assert body, "writeHash() not found in %s -- this test needs updating" % PAGE
     return body.group(1)
 
 
 def apply_hash_body(src):
     body = re.search(r"async function applyHash\(raw\)\{(.*?)\n\}\nconst lookupVia", src, re.S)
-    assert body, "applyHash() not found in docs/index.html -- this test needs updating"
+    assert body, "applyHash() not found in %s -- this test needs updating" % PAGE
     return body.group(1)
 
 
@@ -77,13 +86,13 @@ def dom_values(src, attr):
 def object_keys(src, name):
     """The keys of one of the page's small vocabulary objects (CATS, SCOPES, AVAIL)."""
     block = re.search(r"const %s = \{(.*?)\};" % name, src, re.S)
-    assert block, "%s not found in docs/index.html -- this test needs updating" % name
+    assert block, "%s not found in %s -- this test needs updating" % (name, PAGE)
     return set(re.findall(r'(?:^|,|\{)\s*(\w+)\s*:', block.group(1)))
 
 
 def sort_values(src):
     row = re.search(r'<select id="sort">(.*?)</select>', src, re.S)
-    assert row, "the sort select was not found in docs/index.html -- this test needs updating"
+    assert row, "the sort select was not found in %s -- this test needs updating" % PAGE
     return set(re.findall(r'value="([^"]*)"', row.group(1)))
 
 

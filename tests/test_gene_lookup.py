@@ -39,7 +39,7 @@ def result(accession, primary=None):
     return hit
 
 
-# The same rule is implemented in both scripts and in docs/index.html, so run every case against
+# The same rule is implemented in both scripts and in docs/app.js, so run every case against
 # each Python copy rather than trusting that they agree.
 PICKERS = [("m4_recommend", m4_recommend.pick_by_gene),
            ("probe_ligand_sources", probe_ligand_sources.pick_by_gene)]
@@ -120,7 +120,8 @@ class TestTheQueryAsksForWhatThePickerNeeds(unittest.TestCase):
                 self.assertNotIn("&size=1&", text)
 
     def test_the_page_does_the_same(self):
-        with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as handle:
+        # resolveAccession() moved to docs/app.js when the page was split on 2026-12-18.
+        with open(os.path.join(ROOT, "docs", "app.js"), encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn("fields=accession,gene_primary", page)
         self.assertNotIn("&format=json&size=1&fields=accession", page)

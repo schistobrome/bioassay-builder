@@ -2,7 +2,7 @@
 
 Why this file exists
 --------------------
-docs/index.html asks the usage data for one of five effect views. scripts/build_database.py decides
+docs/app.js asks the usage data for one of five effect views. scripts/build_database.py decides
 which views exist. Nothing connected the two, and they drifted: effView() returns "any" when the user
 picks Degradation, EFFL carries wording for it ("all directions pooled"), basis() prints
 "(no degradation-specific data)" and usageFor()'s last two fallback tiers look for it -- while
@@ -37,7 +37,9 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import build_database as bd          # noqa: E402
 
-PAGE = os.path.join(ROOT, "docs", "index.html")
+# effView() and EFFL live in app.js, which is where the page's JavaScript went on 2026-12-18 when
+# docs/index.html was split into markup, app.css and app.js.
+PAGE = os.path.join(ROOT, "docs", "app.js")
 USAGE_CSV = os.path.join(ROOT, "data", "usage_stats.csv")
 SHARD_DIR = os.path.join(ROOT, "docs", "usage")
 REBUILD = ("Run `py scripts\\build_database.py --aggregate-only --merge` and then "
@@ -57,7 +59,7 @@ def views_the_page_requests(src):
     Read out of the page rather than hard-coded here, so that adding a branch to effView() without
     adding the view to the pipeline fails this file instead of passing it."""
     body = re.search(r"function effView\(\)\{(.*?)\n\}", src, re.S)
-    assert body, "effView() not found in docs/index.html -- this test needs updating"
+    assert body, "effView() not found in docs/app.js -- this test needs updating"
     return set(re.findall(r'return[^;]*?"([a-z_]+)"', body.group(1))) | set(
         re.findall(r'\?"([a-z_]+)":"([a-z_]+)"', body.group(1))[0]
         if re.findall(r'\?"([a-z_]+)":"([a-z_]+)"', body.group(1)) else set())
@@ -66,7 +68,7 @@ def views_the_page_requests(src):
 def effl_keys(src):
     """The keys of EFFL, the map of view -> the wording a card shows under "based on"."""
     block = re.search(r"const EFFL=\{(.*?)\};", src, re.S)
-    assert block, "EFFL not found in docs/index.html -- this test needs updating"
+    assert block, "EFFL not found in docs/app.js -- this test needs updating"
     return set(re.findall(r'(?:^|,|\{)\s*([a-z_]+)\s*:', block.group(1)))
 
 
@@ -81,7 +83,7 @@ class TestEffectViewVocabulary(unittest.TestCase):
         defined = set(bd.EFFECT_VIEWS)
         self.assertTrue(asked, "parsed no views out of effView(); the parser needs updating")
         missing = sorted(asked - defined)
-        self.assertEqual(missing, [], "docs/index.html asks for effect view(s) that "
+        self.assertEqual(missing, [], "docs/app.js asks for effect view(s) that "
                                       "build_database.py does not define: %s. A card then shows no "
                                       "usage at all, which looks the same as a protein with no "
                                       "data." % missing)
@@ -98,7 +100,7 @@ class TestEffectViewVocabulary(unittest.TestCase):
 
     def test_every_view_has_wording_on_the_card(self):
         no_wording = sorted(set(bd.EFFECT_VIEWS) - effl_keys(self.src))
-        self.assertEqual(no_wording, [], "EFFL in docs/index.html has no wording for view(s) %s, so "
+        self.assertEqual(no_wording, [], "EFFL in docs/app.js has no wording for view(s) %s, so "
                                          "basis() would print \"undefined\" under the meter"
                                          % no_wording)
 

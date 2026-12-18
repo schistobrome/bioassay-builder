@@ -64,8 +64,8 @@ def is_cell(scope):
 # ------------------------------------------------------------------ the website's instrument keywords
 
 def instrument_rules():
-    """The INSTR list from docs/index.html, so this check always matches what the site does."""
-    with open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8") as handle:
+    """The INSTR list from docs/app.js, so this check always matches what the site does."""
+    with open(os.path.join(ROOT, "docs", "app.js"), encoding="utf-8") as handle:
         page = handle.read()
     block = page[page.index("const INSTR=["):page.index("const instOf")]
     return [(k, re.compile(rx, re.I)) for k, rx in re.findall(r'\["(\w+)",/((?:\\/|[^/])+)/i\]', block)]

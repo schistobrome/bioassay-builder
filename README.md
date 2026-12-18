@@ -284,7 +284,19 @@ optional extras it describes but leaves commented out. CI runs on 3.12.
   file's own date, since `meta.built_on` is otherwise the one field that differs between two builds
   of identical data.
 
-**How the site loads its data.** `docs\assay_db.json` (about 1.9 MB) holds the assay rows, kits,
+**The page is three files.** `docs\index.html` is the markup, `docs\app.css` the styles and
+`docs\app.js` the behaviour. They were one 1,426-line file until 18 December 2026; the split moved
+the bytes and changed nothing else. The order the browser loads them in is load-bearing and matches
+the order the single file had: the stylesheet is linked in the head, and `app.js` is the last thing
+in the body with **no `defer`, no `async` and no `type="module"`** — exactly where the inline script
+sat, so the elements it looks up by id already exist when it runs. `app.js` fetches the database
+itself, so nothing in the markup has to sequence the data load. Pinned by
+[tests/test_page_files.py](tests/test_page_files.py), which also keeps CSS and inline scripts from
+drifting back into the markup. Four tests and `tools\audit_gaps.py` read `app.js` as text to check
+the page's rules against the Python that has to agree with them; if you move a function out of it,
+expect those to tell you.
+
+**How the site loads its data.** `docs\assay_db.json` (about 0.5 MB) holds the assay rows, kits,
 configuration, conditions, HTS suitability, papers and probes, and is fetched when the page opens. The usage table is
 not in it: its 113,000 rows are written one file per scope under `docs\usage\gene\<GENE>.json` and
 `docs\usage\class\<class_id>.json`, and the page fetches only the scopes it reads once a protein has

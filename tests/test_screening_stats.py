@@ -3,7 +3,7 @@
 Until 2 December 2026 the "HTS suitability" meter was `assays.csv`'s `screening_suitability`: a
 five-level curator judgment with no rubric written down anywhere in the repository. It is now
 counted from public screening deposits by scripts/screening_from_pubchem.py, published per entry by
-tools/build_db.py, and rendered by docs/index.html with the evidence beside it.
+tools/build_db.py, and rendered by docs/app.js with the evidence beside it.
 
 What has to hold, and what is pinned here:
 
@@ -34,7 +34,10 @@ import screening_from_pubchem as sfp  # noqa: E402
 LEVELS = ("very_low", "low", "moderate", "high", "very_high")
 PUBLISHED = os.path.join(ROOT, "docs", "assay_db.json")
 TABLE = os.path.join(ROOT, "data", "screening_stats.csv")
-PAGE = os.path.join(ROOT, "docs", "index.html")
+# The page is markup in docs/index.html and JavaScript in docs/app.js since 2026-12-18.
+# Every check below asks whether a string is on the page, so both halves are read: naming
+# one file would let a later edit pass an assertNotIn by moving the string to the other.
+PAGE = (os.path.join(ROOT, "docs", "index.html"), os.path.join(ROOT, "docs", "app.js"))
 
 
 def row(entry="K1", level="high", **over):
@@ -221,7 +224,7 @@ class TestAnEntrysReadoutsAreMappedOneItemAtATime(unittest.TestCase):
         self.assertEqual(a, {"Automated patch clamp", "Manual patch clamp"})
 
     def test_the_pipe_is_a_separator_too(self):
-        """docs/index.html splits on [;|], so this must as well."""
+        """docs/app.js splits on [;|], so this must as well."""
         self.assertEqual(
             self.labels_for("Planar-chip automated patch-clamp electrophysiology|"
                             "Manual whole-cell patch clamp"),
@@ -328,7 +331,7 @@ class TestThePageDoesNotUseTheRatingsAnyMore(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.src = open(PAGE, encoding="utf-8").read()
+        cls.src = "\n".join(open(p, encoding="utf-8").read() for p in PAGE)
 
     def test_no_meter_reads_a_curator_rating(self):
         self.assertNotIn("r.biological_relevance", self.src)
