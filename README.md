@@ -271,6 +271,12 @@ optional extras it describes but leaves commented out. CI runs on 3.12.
 - *You edited `scripts\term_table.csv`:* the next run relabels without downloading. A new technology term also needs a row in `data\readout_labels.csv`; `tools\build_db.py` warns until it has one, and refuses to build once the relabel puts that label into the usage data.
 - *`data\usage_stats.csv` looks wrong after a merge:* copy the newest file from `data\backup\` back over it.
 - *`tools\build_db.py` says "Not built":* it lists each ERROR row. Fix that row in `data\` and rerun.
+- *`'...' is not an http:// or https:// URL`:* only `http://` and `https://` links are published. The
+  page escapes every link it writes, but escaping a `javascript:` URL still leaves a working
+  `javascript:` link, so the scheme is settled at build time instead. In a hand-curated table
+  (`assays.csv`, `kits.csv`, `citations.csv`, `config.json`) this stops the build, because it is a
+  typo to fix. In a generated or crawled input it is a warning and the link is left out, since nobody
+  reviews those row by row. Pinned by [tests/test_url_schemes.py](tests/test_url_schemes.py).
 - *A test says `docs\assay_db.json` or `docs\usage\` is not what `data\` builds:* step 6 has not been run
   since the last edit. Run `py tools\build_db.py` and commit **both** the file and the folder. `docs\`
   is what GitHub Pages serves, so what is committed there is the database visitors get; CI compares

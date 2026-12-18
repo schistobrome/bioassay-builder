@@ -125,7 +125,14 @@ class TestWhatItRefuses(Base):
     def test_a_link_that_is_not_a_url_is_reported_and_the_paper_dropped(self):
         out = self.build([ev("JAK2", "PMC1")], [link("PMC1", url="europepmc.org/articles/PMC1")])
         self.assertEqual(out, {})
-        self.assertTrue(any("is not a URL" in w for w in build_db.WARNINGS))
+        self.assertTrue(any("is not an http:// or https:// URL" in w for w in build_db.WARNINGS))
+
+    def test_a_link_with_a_scheme_the_page_must_not_publish_is_reported_and_dropped(self):
+        """A scheme other than http(s) reaches the page as a working href: docs/index.html escapes
+        the value, which stops the attribute being broken out of but not the scheme being honoured."""
+        out = self.build([ev("JAK2", "PMC1")], [link("PMC1", url="javascript:alert(1)")])
+        self.assertEqual(out, {})
+        self.assertTrue(any("is not an http:// or https:// URL" in w for w in build_db.WARNINGS))
 
     def test_an_entry_that_no_longer_exists_is_reported_not_shown(self):
         out = self.build([ev("JAK2", "PMC1", entries="K1; GONE")], [link("PMC1")])

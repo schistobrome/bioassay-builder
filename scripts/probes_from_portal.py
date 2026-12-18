@@ -110,8 +110,18 @@ def one_reference(text):
     The cell is hand-entered and five rows carry a typo in the host: `www.doi/org/10...`,
     `www.di.org/10...`, `www.doi.org10.1038/...`, and one that drops the `10.` from the DOI
     (`www.doi.org/1158/1535-7163.MCT-09-0477`). Matching the DOI wherever it sits in the string
-    absorbs the first three; the fourth needs the prefix put back."""
-    if text.lower().startswith("http://") or text.lower().startswith("https://"):
+    absorbs the first three; the fourth needs the prefix put back.
+
+    Starting with http is not enough on its own: 14 distinct cells hold a space inside the link, which
+    makes them text that merely begins like a URL. `https://dx.doi.org/ 10.1039/d0ob00506a` has a
+    space after the slash, and `https://pubmed.ncbi.nlm.nih.gov/Peer Reviewed at SGC` has prose where
+    a PMID goes. Requiring the whole string to be a URL sends both down the rest of this function
+    instead: the DOI search below recovers the first, and the second is reported as unrecognised,
+    which is what it is. Two cells pair junk with a real DOI
+    (`.../peer reviewed at SGC, https://dx.doi.org/10.6019/CHEMBL4630906`); because the junk used to
+    pass through and the build publishes the first link only, the working reference was the one being
+    hidden."""
+    if re.match(r"https?://\S+\Z", text, flags=re.I):
         return text
     if re.match(r"^\d{6,9}$", text):
         return "https://pubmed.ncbi.nlm.nih.gov/%s/" % text

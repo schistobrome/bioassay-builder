@@ -44,6 +44,24 @@ USAGE_SHARD_DIRS = {"gene": "gene", "function_class": "class"}
 # Scope ids become file names. Everything in the data is plain, but a new id with a slash, a colon or
 # a leading dot must not be able to write outside the folder, so anything else is refused.
 SAFE_SCOPE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}\Z")
+# What may be published as a link. docs/index.html escapes every href it writes, and esc() is applied
+# at every one, but escaping a `javascript:` URL produces a working `javascript:` link: esc() stops
+# the attribute being broken out of, not the scheme being honoured. So the scheme is settled here
+# instead, which is where third-party input stops being trusted -- data/probes.csv is generated
+# wholesale by scripts/probes_from_portal.py from the Chemical Probes Portal export and is not
+# reviewed row by row.
+# Relative and protocol-relative links are refused along with everything else. Every URL in the data
+# points at another site, so a relative one is a mistake, and `//evil.test/x` would silently inherit
+# the page's own scheme. Checked across every URL-bearing column in data/ and crawl/ before this went
+# in: no value anywhere uses another scheme, so no mailto: or relative link is being turned away. If
+# one is ever wanted, it needs a decision here, not a quiet exception.
+# The \S+ also rejects a URL containing a space, which is how the 28 broken Portal references were
+# found -- those have the right scheme and are still not links anyone can follow.
+# Case-insensitive because a scheme is (RFC 3986) and a browser honours HTTPS://, so refusing one
+# would be refusing a working link. Nothing in the data spells a scheme that way today; this matches
+# what one_reference() in scripts/probes_from_portal.py already does. It widens nothing dangerous:
+# JAVASCRIPT: does not begin with http or https however it is spelled.
+WEB_URL = re.compile(r"https?://\S+\Z", re.I)
 ASSAY_EFFECTS = {"", "both", "inhibition", "activation"}
 SCOPES = {"cell-free", "cell-based"}
 # Curated from the NIH Assay Guidance Manual (review chunk 07); the website holds the wording for each code.
@@ -66,6 +84,26 @@ ERRORS, WARNINGS = [], []
 
 def err(msg): ERRORS.append(msg)
 def warn(msg): WARNINGS.append(msg)
+
+
+def check_url(value, where, what, how=err):
+    """Check one value that would be published as a link. True if it is safe to publish.
+
+    Blank is safe: most of these columns are optional and an empty one is published as null, which
+    the page renders as no link at all rather than an empty one.
+
+    `how` is err for the hand-curated tables -- assays.csv, kits.csv, citations.csv, config.json --
+    because a bad URL there is a typo somebody should fix, and stopping the build is how it gets
+    noticed. It is warn for the generated and crawled inputs, which nobody reviews row by row: those
+    follow the rule the rest of this file follows and report what they cannot use rather than
+    publishing it, so one odd row does not block a rebuild of everything else.
+    """
+    value = (value or "").strip()
+    if not value or WEB_URL.match(value):
+        return True
+    how("%s: %s '%s' is not an http:// or https:// URL, so it is not published as a link"
+        % (where, what, value[:120]))
+    return False
 
 
 def check_readout_labels(rows, usage_counts, term_tech):
@@ -183,15 +221,18 @@ def mined_papers(entry_ids):
         return {}
     links = {r["pmcid"]: r for r in read("paper_links.csv", link_path) if r["pmcid"]}
     for pm, r in sorted(links.items()):
-        if not re.match(r"^https?://\S+$", r.get("url") or ""):
-            warn("crawl/paper_links.csv %s: '%s' is not a URL" % (pm, r.get("url")))
+        if not (r.get("url") or "").strip():
+            warn("crawl/paper_links.csv %s: no url" % pm)
+        else:
+            check_url(r["url"], "crawl/paper_links.csv %s" % pm, "url", warn)
     by_gene, unlinked, unknown = {}, set(), {}
     for r in read("evidence.csv", ev_path):
         gene, pm = (r.get("gene") or "").strip().upper(), (r.get("pmcid") or "").strip()
         if not gene or not pm or r.get("confidence") not in PAPER_MIN_CONFIDENCE:
             continue
         link = links.get(pm)
-        if not link or not re.match(r"^https?://\S+$", link.get("url") or ""):
+        if not link or not WEB_URL.match((link.get("url") or "").strip()):
+            # Already reported against paper_links.csv above; here it only decides what is published.
             unlinked.add(pm)
             continue
         row = by_gene.setdefault(gene, {}).setdefault(pm, {
@@ -304,7 +345,7 @@ def probes():
     """
     if not os.path.exists(PROBES):
         return {}
-    by_gene, dropped = {}, 0
+    by_gene, dropped, bad_refs = {}, 0, []
     for r in read("probes.csv", PROBES):
         # The page keys a protein as its gene symbol or, failing that, its accession
         # (`const key=(P.gene||acc).toUpperCase()`), so key probes the same way. 10 of the Portal's
@@ -315,9 +356,9 @@ def probes():
             dropped += 1
             continue
         where = "probes.csv %s/%s" % (r.get("probe_id") or "?", gene)
-        if not re.match(r"^https?://\S+$", r.get("url") or ""):
-            warn("%s: '%s' is not a URL, so the compound could not be linked and was left out"
-                 % (where, r.get("url")))
+        if not WEB_URL.match((r.get("url") or "").strip()):
+            warn("%s: '%s' is not an http:// or https:// URL, so the compound could not be linked "
+                 "and was left out" % (where, (r.get("url") or "")[:120]))
             continue
         effect = (r.get("effect") or "").strip().lower()
         if effect not in PROBE_EFFECTS:
@@ -342,6 +383,16 @@ def probes():
                 ratings[key] = None
             else:
                 ratings[key] = value
+        # The Portal lists several references per compound; the page has room for one, so the first
+        # is kept. Three of the 1,699 rows carry a URL with a `;jsessionid=...` tail, which lst()
+        # splits off here as it does everywhere else -- the link still resolves without it.
+        ref = (lst(r.get("reference_url", "")) or [None])[0]
+        # Reported as one line after the loop, not 28 separate warnings: these are all the same two
+        # faults in the Portal's own export, and a build that cries 28 times trains people to skip
+        # the warnings that matter.
+        if ref and not WEB_URL.match(ref):
+            bad_refs.append("%s/%s" % (r.get("probe_id") or "?", gene))
+            ref = None
         by_gene.setdefault(gene, []).append({
             "id": r.get("probe_id") or None, "name": r.get("probe_name") or None, "url": r["url"],
             "target": r.get("target_name") or None, "mechanism": r.get("mechanism") or None,
@@ -359,13 +410,19 @@ def probes():
             "pains": r.get("pains") == "yes" or None,
             "toxicophore": r.get("toxicophore") == "yes" or None,
             "chembl_id": r.get("chembl_id") or None,
-            "reference_url": lst(r.get("reference_url", ""))[:1] and lst(r["reference_url"])[0] or None,
+            "reference_url": ref,
         })
     if dropped:
         # Expected: the Portal's 264 unsuitable compounds carry no target at all. Stated so the
         # number is never a surprise, but not a warning, because there is nothing to fix.
         print("Note: %d probe row(s) name no target, so they cannot be shown per protein. These are "
               "the Portal's compounds flagged unsuitable, which carry no target." % dropped)
+    if bad_refs:
+        warn("probes.csv: %d reference_url value(s) are not usable links, so those compounds are "
+             "published without a reference: %s. The Portal writes prose where a PMID goes "
+             "('.../Peer Reviewed at SGC') or leaves a space after the slash ('https://dx.doi.org/ "
+             "10.1039/...'). Fixing them belongs in scripts/probes_from_portal.py, not here."
+             % (len(bad_refs), ", ".join(bad_refs[:4])))
     out = {}
     for gene, found in by_gene.items():
         # The gene becomes a file name under docs/probes/, so it gets the same gate the usage and
@@ -599,9 +656,12 @@ def main():
             if a[col] not in LEVELS: err("assays.csv %s: %s must be one of %s, got '%s'" % (e, col, sorted(LEVELS), a[col]))
         # A source may be a DOI, a PMCID (the page links those to the Europe PMC full text, which is
         # the copy the paper crawl reads) or a plain URL. Anything else is probably a typo.
+        # An error rather than a warning, because srcLink() in the page uses a source that is neither
+        # a DOI nor a PMCID as the href verbatim -- a warning here would still publish it.
         for d in lst(a.get("sources_doi", "")):
-            if not re.match(r"^(10\.\d{4,9}/\S+|PMC\d+|https?://\S+)$", d):
-                warn("assays.csv %s: '%s' is not a DOI, a PMCID or a URL" % (e, d))
+            if not re.match(r"(10\.\d{4,9}/\S+|PMC\d+)\Z", d) and not WEB_URL.match(d):
+                err("assays.csv %s: '%s' is not a DOI, a PMCID or an http(s) URL" % (e, d[:120]))
+        check_url(a.get("learn_more_url"), "assays.csv %s" % e, "learn_more_url")
         if not a["status"]: warn("assays.csv %s: no review status" % e)
         if a.get("effect", "").lower() not in ASSAY_EFFECTS: err("assays.csv %s: effect must be blank, both, inhibition or activation, got '%s'" % (e, a["effect"]))
         if a.get("qc_metric", "") not in QC_METRICS: err("assays.csv %s: qc_metric must be blank or one of %s, got '%s'" % (e, sorted(QC_METRICS - {""}), a["qc_metric"]))
@@ -614,6 +674,17 @@ def main():
         for e in lst(k["applies_to_entries"]):
             if e not in entry_ids: err("kits.csv %s: unknown entry '%s'" % (k["kit_id"], e))
         if not k["url"] and k["status"] != "unverified": warn("kits.csv %s: no url" % k["kit_id"])
+        check_url(k["url"], "kits.csv %s" % k["kit_id"], "url")
+
+    # citations.csv is published whole as the `citations` block, so its url column is published too,
+    # even though the page links a source through srcLink(doi) rather than through this column today.
+    for c in cites:
+        check_url(c.get("url"), "citations.csv %s" % (c.get("doi") or "?"), "url")
+    # data/config.json is published whole as the `config` block, and the attribution list is the one
+    # part of it the page turns into links -- three per entry, in the probe section's credit line.
+    for i, src in enumerate(config.get("attribution") or []):
+        for key in ("url", "licence_url", "citation_url"):
+            check_url(src.get(key), "config.json attribution[%d] (%s)" % (i, src.get("name") or "?"), key)
 
     cite_by_doi = {c["doi"].lower(): c for c in cites if c["doi"]}
     w = config["prevalence"]["weights"]

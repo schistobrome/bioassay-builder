@@ -194,6 +194,37 @@ class TestTheReferenceColumn(unittest.TestCase):
         self.assertEqual(link, "")
         self.assertEqual(bad, "see the supplementary information")
 
+    def test_a_space_inside_the_link_means_it_is_text_that_merely_starts_like_a_url(self):
+        """14 distinct cells carry one. Beginning with http is not the same as being a URL, and these
+        published as dead links until the scheme check in tools/build_db.py turned them up: 28 of the
+        686 probe shards were shipping one."""
+        for text, want in (
+                # The DOI is sitting right there, so it is recovered rather than lost.
+                ("https://dx.doi.org/ 10.1039/d0ob00506a", "https://doi.org/10.1039/d0ob00506a"),
+                ("https://dx.doi.org/ 10.1038/nature05415", "https://doi.org/10.1038/nature05415"),
+                # Prose where a PMID goes. Nothing to recover, so it is reported, not published.
+                ("https://pubmed.ncbi.nlm.nih.gov/Peer Reviewed at SGC", ""),
+                ("https://pubmed.ncbi.nlm.nih.gov/not yet published", "")):
+            with self.subTest(text=text):
+                self.assertEqual(conv.one_reference(text), want)
+
+    def test_junk_paired_with_a_real_doi_no_longer_hides_it(self):
+        """Two cells pair prose with a working DOI. The build publishes the first reference only, so
+        while the prose passed through it was the good link that never reached the page."""
+        link, bad = conv.reference_url(
+            "https://pubmed.ncbi.nlm.nih.gov/peer reviewed at SGC, "
+            "https://dx.doi.org/10.6019/CHEMBL4630906")
+        self.assertEqual(link, "https://dx.doi.org/10.6019/CHEMBL4630906")
+        self.assertEqual(bad, "https://pubmed.ncbi.nlm.nih.gov/peer reviewed at SGC")
+
+    def test_a_url_the_portal_got_right_is_still_passed_through_untouched(self):
+        """The guard above must not start rewriting the 803 cells that were already links."""
+        for text in ("https://pubmed.ncbi.nlm.nih.gov/28892380/",
+                     "http://dx.doi.org/10.1038/nature05415",
+                     "https://www.science.org/doi/10.1126/sciadv.abi6696"):
+            with self.subTest(text=text):
+                self.assertEqual(conv.one_reference(text), text)
+
 
 class TestTheEffectMapping(unittest.TestCase):
     """The Portal's mechanisms have to reach the three directions the page already offers, and
@@ -316,7 +347,7 @@ class TestWhatItRefuses(PublishBase):
         showing it."""
         out = self.publish([pr(url=""), pr(probe_id="p2", probe_name="Fine")])
         self.assertEqual([p["name"] for p in out["EGFR"]], ["Fine"])
-        self.assertTrue(any("is not a URL" in w for w in build_db.WARNINGS))
+        self.assertTrue(any("is not an http:// or https:// URL" in w for w in build_db.WARNINGS))
 
     def test_a_rating_above_the_scale_is_reported_and_shown_as_unrated(self):
         out = self.publish([pr(rating_cell="7")])
