@@ -310,6 +310,22 @@ such: only the pipeline understands `--modality`, and only the pipeline reads `n
 case-sensitively. Note that the exclude pass walks the table and deletes as it goes, so **the order
 of the rows in `function_classes.csv` changes the answer** — the published order has to match it.
 
+**The evidence behind a page, said once.** Under the protein's name the page prints one line: how
+many public screening campaigns the database holds for that protein and that direction, how many of
+those stated enough for the app to identify the assay, and how many experimental conditions were
+reported for the protein itself rather than for its function class. Every caution on a card is
+computed from those numbers already — the line says them out loud so a reader can judge the page
+before reading any card. The second number is the one that matters, because every occurrence
+percentage on the page is a share of it; below `MINC` (5) the line says so and the cards fall back to
+the function class. The two campaign counts are properties of the protein, not of an assay entry:
+every entry-level row in a gene shard carries the same pair, which
+[tests/test_evidence_line.py](tests/test_evidence_line.py) checks over all 4,794 published gene
+shards. Conditions are counted as distinct parameters, not as rows — BRD4 has 28 condition rows
+across 9 parameters, so counting rows would overstate the bench detail threefold. Three states are
+kept apart on purpose: no shard in the index (the database holds no campaign for this protein), a
+shard whose fetch was rejected (the line stays silent, because the banner above it already says what
+happened and a zero would read as a fact), and numbers.
+
 **How the site loads its data.** `docs\assay_db.json` (about 0.5 MB) holds the assay rows, kits,
 configuration, conditions, HTS suitability, papers and probes, and is fetched when the page opens. The usage table is
 not in it: its 113,000 rows are written one file per scope under `docs\usage\gene\<GENE>.json` and

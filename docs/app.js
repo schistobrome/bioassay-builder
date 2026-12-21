@@ -268,6 +268,56 @@ function condFor(r){
   }
   return CORDER.filter(k=>out[k]).map(k=>({k,...out[k]}));
 }
+/* The evidence behind the whole page, for the protein on screen rather than for one assay. Every
+   caution on a card is computed from these numbers already; this says them out loud once, so a reader
+   can judge the page before reading any card.
+
+   total and classifiable are properties of the protein and the direction, not of the entry: every
+   entry-level row in a gene shard carries the same pair (EGFR/inhibition is 2,087 and 1,937 on all 13
+   of them). Reading the largest is therefore reading the protein's own record, and the max rather
+   than the first is so a future shard with a short row cannot quietly lower it.
+
+   Three states have to stay distinct, because saying "no campaigns" when the truth is "we could not
+   fetch them" is the kind of wrong that reads as fact:
+     noShard   the index names no gene shard -- the database holds no campaign for this protein
+     failed    a shard exists and the fetch for it was rejected; the loaderr banner says so, and this
+               line stays quiet rather than reporting zero
+     numbers   a shard loaded */
+function proteinEvidence(){
+  if(S.usageMissing.includes(S.prot)) return {failed:true};
+  if(!hasScope("gene",S.prot)) return {noShard:true};
+  const eff=effView();
+  let total=0,classifiable=0,rows=0;
+  for(const id of Object.keys(UBY)) for(const u of UBY[id]){
+    if(u.scope.type!=="gene"||u.scope.id!==S.prot) continue;
+    if(u.readout||u.plate||(u.effect||"any")!==eff) continue;
+    rows++;
+    total=Math.max(total,u.campaigns.total||0);
+    classifiable=Math.max(classifiable,u.campaigns.classifiable||0);
+  }
+  /* Conditions are counted as parameters, not as campaigns. The per-campaign n is on each card
+     already ("n=69"), and adding those up would count one campaign once per parameter it states. */
+  const params=new Set();
+  for(const id of Object.keys(CBY)) for(const u of CBY[id])
+    if(u.scope.type==="gene"&&u.scope.id===S.prot) params.add(u.parameter);
+  return {rows,total,classifiable,conditions:params.size};
+}
+/* One line, in the words a reader uses: how many studies are behind the page, how many of them the
+   app could read an assay out of, and how much of the bench detail they stated. "classifiable" is the
+   pipeline's word for the second number and is not used here. */
+function evidenceLine(){
+  const e=proteinEvidence(), n=x=>x.toLocaleString("en-US"), g=esc(S.prot);
+  if(e.failed) return "";
+  if(e.noShard) return `<div class="meta">No public screening campaign for ${g} is in this database, so every occurrence number on this page comes from its function class.</div>`;
+  /* Degradation reads the "any" view, which pools every direction, so a zero there means no campaign
+     at all rather than none in the chosen direction. Saying "records degradation" would be wrong
+     twice over: no campaign record says "degradation", and none was being looked for. */
+  if(!e.total) return `<div class="meta">${effView()==="any"?`No public screening campaign for ${g} is in this database`:`No public campaign for ${g} is labeled ${esc(S.effect)}`}, so the occurrence numbers come from its function class.</div>`;
+  const few=e.classifiable<MINC;
+  return `<div class="meta">Behind this page: ${n(e.total)} public campaign${e.total===1?"":"s"} for ${g}, ${n(e.classifiable)} with an assay the app could identify`
+    +(e.conditions?`, and ${n(e.conditions)} experimental condition${e.conditions===1?"":"s"} reported for ${g} itself`:`, and no experimental condition reported for ${g} itself`)
+    +`.${few?` Fewer than ${MINC} is too small to rank on, so most cards fall back to the function class.`:""}</div>`;
+}
 /* Which effect view of the usage rows to read: the chosen direction, with or without unspecified campaigns
    ("Include unspecified results" switch). See EFFECT_VIEWS in scripts/build_database.py. */
 function effView(){
@@ -527,7 +577,8 @@ function render(){
     /* own class: .exbanner is shared with the example-data and small-sample notices, and this one
        reports a failure rather than a property of the data */
     +(S.usageMissing.length?`<div class="exbanner loaderr">Usage numbers for ${esc(S.usageMissing.join(", "))} could not be loaded, so occurrence percentages are missing rather than zero. Look the protein up again to retry.</div>`:"")+`<div><h2>${esc(S.prot)} <span class="meta">${P.acc}</span><a href="https://www.uniprot.org/uniprotkb/${P.acc}/entry" target="_blank" rel="noopener">UniProt ↗</a></h2><div>${esc(P.name)}, ${P.len} residues</div>
-   <div class="meta">Construct ${S.start}-${S.end}${full?" (full length)":""} · ${S.effect} · UniProt: ${P.kw} keywords, ${P.go} GO functions, ${P.pdb} PDB entries${P.live?" · fetched live from UniProt":" · built-in example copy"}</div></div>
+   <div class="meta">Construct ${S.start}-${S.end}${full?" (full length)":""} · ${S.effect} · UniProt: ${P.kw} keywords, ${P.go} GO functions, ${P.pdb} PDB entries${P.live?" · fetched live from UniProt":" · built-in example copy"}</div>
+   ${evidenceLine()}</div>
    <div class="cls">${classes.map(c=>`<div class="${stat[c.id].st}"><b>${esc(c.label)}</b> <span style="color:var(--muted)">${esc(stat[c.id].note)}</span></div>`).join("")}</div>`;
   const chosen=[],dropped=[],notapp=[];
   for(const r of D.playbook){
@@ -900,6 +951,7 @@ const DEFS=[
 ["Inhibition, activation and unspecified results","Each campaign is labeled inhibition, activation, mixed (both) or unspecified (its text names no direction, as in many binding or plain activity assays). Function occurrence is recomputed for the direction you choose: inhibition counts campaigns labeled inhibition or mixed; activation counts campaigns labeled activation or mixed. Tick 'Include unspecified results' to add the unspecified campaigns to either direction. This is useful for inhibition, because binding and unlabeled assays are usually run to find inhibitors or binders. Direction labels come from keywords in the assay text and are not perfect. Degradation is a modality rather than a direction: choosing it adds the targeted-protein-degradation assays (cellular degradation, ternary complex, rescue counterscreen), and because no campaign is labeled degradation, its usage shares pool all directions."],
 ["PPI assays on enzymes","Protein-protein interaction assays are offered when UniProt annotates an interaction domain (SH2, SH3, WD repeats, Kelch and others). Many enzymes carry such a domain without it being the screening interface, so when the protein also matches an enzyme class (kinase, protease, phosphatase and so on) and your construct includes the catalytic domain, PPI assays are left out. Set the construct to the interaction domain alone (for example MDM2 1-120 or KEAP1 321-609) and they come back. E3 ligases are not counted as enzymes here, because they are usually screened at their substrate-binding interface."],
 ["Order of assays","Within each stage (primary, confirmation, counterscreen) the most relevant assays come first. Relevance is how often campaigns for this protein used the assay's function (function occurrence; a class-wide fallback counts half), and nothing else. Until 2 December 2026 it was 60% that and 40% the curator's biological-relevance rating; that rating is no longer shown on a card, and ordering a page by a number the reader cannot see is not defensible, so the term was dropped and the order now rests only on measured usage. Assays for the protein's own functions still come before the generic checks that apply to any protein (thermal shift, SPR, ITC and so on), which is what separates this order from 'function occurrence' on its own. You can also switch to ordering by development priority."],
+["Behind this page","The line under the protein's name counts the evidence the whole page rests on, for the protein and the direction you chose, before you read any card. The first number is every public screening campaign recorded for this protein: one independent study, counted once even when ChEMBL, PubChem and BindingDB all hold a copy. The second is how many of those stated enough in their text for the app to tell which assay was run - usually fewer, because public assay descriptions are often a sentence long. Every occurrence percentage on the page is a share of that second number, so it is the one that says how much the page knows. The third counts the experimental conditions (buffer, pH, temperature and so on) that campaigns stated for this protein itself rather than for its function class. When the second number is below "+MINC+", or when no campaign records this protein or this direction, the line says so and the cards fall back to the function class."],
 ["Class-wide fallback (⚠)","If the protein has fewer than "+MINC+" classified campaigns for the chosen direction, the app shows the numbers for its whole function class instead, marked 'class-wide' with a ⚠ sign. Hover over or tab to the sign to see how many campaigns the protein itself has. The sign also appears when even the class has fewer than "+MINC+" campaigns (treat as anecdotal), and when only data pooled over all directions exist."],
 ["Plate formats","Order of trust: (1) a reviewed list in the database; (2) the formats that at least "+Math.round(PLATE_SHARE*100)+"% of public campaigns stated in their assay text, when at least "+MINP+" campaigns state one (the shares are listed under Show details, and are of campaigns that state a format, since many texts do not); (3) an estimate from the measured HTS suitability: high or very high = 96, 384 and 1536; moderate = 96 and 384; low or very low = 96. Tier 3 used to read the curator's suitability rating; it now reads the measured level, and when an assay has no measured level the card says the plate format is not known instead of guessing 96-well. Not knowing never dims an assay. Compound and source plates are ignored. Assays are dimmed, never hidden, when none of your selected formats fit."],
 ["Reported conditions","Under Show details, 'Reported by campaigns' lists values that public assay texts state: buffer, pH, temperature, incubation time, detergent, reducing agent, DMSO, MgCl2, NaCl, ATP, BSA and assay volume. For each assay type the app shows the median and the middle half of the stated values (numbers) or the shares of each choice (buffers, detergents and so on). A value is the first one stated in a campaign's text, so a campaign that also mentions a detection buffer may be misread. n is the number of campaigns that state the value; protein-specific values need at least 10, class-wide values at least 5. These are descriptive statistics, not a recommendation."],
