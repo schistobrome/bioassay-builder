@@ -310,6 +310,20 @@ such: only the pipeline understands `--modality`, and only the pipeline reads `n
 case-sensitively. Note that the exclude pass walks the table and deletes as it goes, so **the order
 of the rows in `function_classes.csv` changes the answer** — the published order has to match it.
 
+**Fifteen cards can never show an occurrence share.** The percentages are produced by matching an
+entry's `evidence_labels` against the function a campaign record names, so an entry with no label has
+no usage row for any protein — measured across all 174,175 rows of `data\usage_stats.csv`: every one
+of the 109 entries with a row carries labels, and not one of the 19 without a row carries any. Eleven
+of the fifteen are counterscreens or selectivity panels, which follows, since a counterscreen is
+defined by what it rules out; the other four characterise how a compound works rather than what it
+acts on (ATP competition, a mutant panel, an X-ray structure, mechanism of inhibition). Those cards
+now say so. They used to read "no campaign data yet", which looks like a hole in the database when no
+campaign anyone could add would fill it. Four entries — T1, T2, U3 and U4 — do carry labels and still
+match nothing, and they keep the "yet", because for them it is a gap in the data worth noticing.
+[tests/test_uncountable_cards.py](tests/test_uncountable_cards.py) pins the rule the page relies on,
+the fifteen by name, and the order of the two branches — all fifteen have no usage row either, so
+testing "no row" first would make the new branch dead code and silently restore the old wording.
+
 **The evidence behind a page, said once.** Under the protein's name the page prints one line: how
 many public screening campaigns the database holds for that protein and that direction, how many of
 those stated enough for the app to identify the assay, and how many experimental conditions were
