@@ -296,6 +296,20 @@ drifting back into the markup. Four tests and `tools\audit_gaps.py` read `app.js
 the page's rules against the Python that has to agree with them; if you move a function out of it,
 expect those to tell you.
 
+**One rule, written twice.** `classifyProtein()` in `docs\app.js` and `classify()` in
+`scripts\m4_recommend.py` decide which function classes a protein belongs to, and that decides which
+assays are recommended and which usage shards are fetched. They are the same rule in two languages,
+so the two drifting apart would mean the page recommending one thing while every number behind it was
+computed for another. [tests/test_page_classifier.py](tests/test_page_classifier.py) runs both over
+55 fixture proteins — reaching 38 of the 39 classes — and checks they agree on the classes, on the
+construct spans each one rests on, and on the reason shown to the reader. The two sides are fed the
+table by different routes on purpose: the pipeline splits the cells of `data\function_classes.csv`
+itself, while the page reads the pre-split lists `tools\build_db.py` published, so a failure there
+catches a build mistake as well as a rule change. Two differences are deliberate and are pinned as
+such: only the pipeline understands `--modality`, and only the pipeline reads `needs_domain`
+case-sensitively. Note that the exclude pass walks the table and deletes as it goes, so **the order
+of the rows in `function_classes.csv` changes the answer** — the published order has to match it.
+
 **How the site loads its data.** `docs\assay_db.json` (about 0.5 MB) holds the assay rows, kits,
 configuration, conditions, HTS suitability, papers and probes, and is fetched when the page opens. The usage table is
 not in it: its 113,000 rows are written one file per scope under `docs\usage\gene\<GENE>.json` and
