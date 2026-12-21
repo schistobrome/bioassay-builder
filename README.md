@@ -296,6 +296,24 @@ drifting back into the markup. Four tests and `tools\audit_gaps.py` read `app.js
 the page's rules against the Python that has to agree with them; if you move a function out of it,
 expect those to tell you.
 
+**The page talks to nobody but this site.** The three typefaces — IBM Plex Sans, IBM Plex Mono and
+Fraunces — are served from `docs\fonts\` rather than from `fonts.googleapis.com`. Until 21 December
+2026 that stylesheet link was the only third-party request the page made, so every visitor's IP
+address reached Google before the first paint, and a block or an outage would have changed how the
+page looks. The `@font-face` blocks at the top of `docs\app.css` are Google's own declarations with
+the URL rewritten, so the family, weight, display strategy and unicode-range the browser is told
+about are unchanged. Nine files, 273 KB: IBM Plex Mono has one per weight, while Sans and Fraunces
+are variable fonts whose single file per subset serves every weight declared against it. Four of
+Google's seven subsets were dropped after mapping every character in the 6,412 published files
+against their ranges — nothing falls in cyrillic, cyrillic-ext or vietnamese, and symbols2 covers
+box-drawing characters only. Greek is kept and is needed (α, β, γ, Δ, κ, θ, µ appear 138 times).
+`docs\fonts\OFL.txt` carries both copyright notices and the licence, as the SIL Open Font Licence
+requires. [tests/test_fonts.py](tests/test_fonts.py) resolves every `src`, refuses any off-site
+`<link>` or `@import`, and **re-checks that the kept subsets still cover the published data**, so
+later data bringing in a new script fails a test rather than rendering in a system font on somebody's
+screen. Five characters are in no Google subset at all — ↗, ⚠, ≥, ≤ and ∼ — and fell back to a system
+font before this change as they do now.
+
 **One rule, written twice.** `classifyProtein()` in `docs\app.js` and `classify()` in
 `scripts\m4_recommend.py` decide which function classes a protein belongs to, and that decides which
 assays are recommended and which usage shards are fetched. They are the same rule in two languages,
