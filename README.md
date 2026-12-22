@@ -259,10 +259,27 @@ optional extras it describes but leaves commented out. CI runs on 3.12.
 | 5. Aggregate and merge | `py scripts\build_database.py --aggregate-only --merge --replace-m2` | everything in `build_cache\`, `data\assays.csv` | `build_output\*.csv`, `data\usage_stats.csv`, `data\condition_stats.csv` (a backup goes to `data\backup\`) |
 | 5b. Chemical probes (optional) | `py scripts\probes_from_portal.py` | `data\public\chemical_probes_portal\ChemicalProbesPortal-*.csv`, `build_cache\m1_data\` | `data\probes.csv` |
 | 5c. HTS suitability | `py scripts\screening_from_pubchem.py` | `build_cache\m1_data\pubchem_raw\`, `build_cache\m2_data\`, `data\assays.csv`, `data\readout_labels.csv`, `data\usage_stats.csv` | `data\screening_stats.csv` |
+| 5d. Label provenance | `py tools\label_paths.py` | `build_cache\m2_data\`, `data\usage_stats.csv` | `data\label_paths.csv` |
 | 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` and `docs\usage\` |
 | 7. Checks (optional) | `py scripts\equipment_scan.py`, `py tools\audit_gaps.py`, `py -m unittest discover -s tests` | `build_cache\`, `build_output\`, `data\` | `build_output\equipment_*.csv`, `build_output\audit\` |
 
 `scripts\build_pipeline.py` is an older name for step 2 and translates old options.
+
+**Run step 5d after every relabel.** The occurrence percentages are shares of campaigns "whose
+function the app could identify", and a label reaches a campaign by one of four routes. Two of them
+never read the assay: when no synonym matches the text, `scripts\m2_label.py` takes the label from
+the domains UniProt annotates on the protein, or from its EC number. That is how **71,910 of the
+204,199 labeled campaigns** got every function label they carry — about a third of the denominator
+behind every percentage on the site. `py tools\label_paths.py` counts the campaigns per route into
+`data\label_paths.csv`, `tools\build_db.py` publishes them as `meta.label_paths`, and the page
+states the share in its header line and explains the routes under Definitions. The table is stamped
+with the `method_version` the labels carry, read off `data\usage_stats.csv`; **the build fails if
+that stamp disagrees with the rows**, so provenance for a previous relabel cannot ship. The file is
+measured from `build_cache\m2_data\`, so a clone cannot regenerate it — it is committed instead, and
+a build without it publishes nothing rather than guessing. `--check` prints the counts and writes
+nothing, exiting 2 when the committed file is out of date. One result worth knowing: the fourth
+route, a sentence-meaning model, has labeled nothing, because the two optional packages in
+`requirements.txt` have never been installed for a build.
 
 **Before you commit, run one command.** `py tools\publish_check.py` does step 6 and step 7 together
 and tells you what to commit. It builds `data\` into a temporary folder and compares it with `docs\`

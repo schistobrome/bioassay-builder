@@ -27,7 +27,23 @@ PROBE_EFFECTS = {"", "inhibition", "activation", "degradation"}
 # Publishing them whole would add more text than the rest of the section; the link has the full text.
 PROBE_TEXT_MAX = 180
 PROBE_RATING_MAX = 4.0
-CATEGORIES = {"biochemical_hts", "cell_functional", "biophysical_binding", "orthogonal_confirmation", "mechanistic_counterscreen"}
+# data/label_paths.csv, written by tools/label_paths.py: how the campaign labels behind the
+# occurrence numbers were produced, counted per route. Optional for the same reason
+# screening_stats.csv is -- it is measured from build_cache/m2_data, which is not committed, so a
+# clone cannot regenerate it. When it is absent the page simply does not explain the routes.
+LABEL_PATHS = os.path.join(DATA, "label_paths.csv")
+# The routes each axis can take. This mirrors PATHS in tools/label_paths.py, declared again rather
+# than imported because this file deliberately imports nothing from the pipeline (see the
+# method_versions comment in main()). tests/test_label_paths.py pins the two lists together, so a
+# route added to the writer and not here is caught by the suite rather than published as a silent
+# omission.
+LABEL_PATH_ROUTES = {"function": ["rule", "semantic", "implied by domain", "implied by EC number"],
+                     "technology": ["rule", "semantic", "abstract"]}
+# The routes that do not read the assay's own description. Published under their own total, because
+# "a campaign whose function the app could identify" means something weaker when the label came
+# from the protein's annotation than when it came from the assay text, and the page says so.
+LABEL_PATHS_INFERRED = {"implied by domain", "implied by EC number"}
+CATEGORIES ={"biochemical_hts", "cell_functional", "biophysical_binding", "orthogonal_confirmation", "mechanistic_counterscreen"}
 ROLES = {"primary", "confirmation", "counterscreen"}
 LEVELS = {"very_low", "low", "moderate", "high", "very_high"}
 STAGES = {"primary_screen", "confirmation", "counterscreen", "any"}
@@ -319,6 +335,122 @@ def screening_block(rows, entry_ids):
               "label they match has fewer records than config.screening.min_records."
               % (len(missing), len(entry_ids), ", ".join(missing)))
     return out
+
+
+def label_paths_block(method_versions, retrieved_on):
+    """How the campaign labels behind every occurrence number were produced, from data/label_paths.csv.
+
+    The page states shares of "campaigns whose function the app could identify". Four routes can
+    identify one, and two of them never read the assay: `implied by domain` and `implied by EC
+    number` fire when no synonym matched the text and take the label from what UniProt says the
+    protein is. That is inference, and a reader weighing a percentage is entitled to know how much
+    of the denominator rests on it. Nothing in the published file said so until this block: the
+    route is recorded per record in build_cache/m2_data, and the aggregation into
+    data/usage_stats.csv counts campaigns and drops it.
+
+    The stamp is checked, not trusted. A row's method_version must match what the usage rows carry,
+    or the file is describing labels other than the ones being published -- which is what happens
+    when somebody relabels and does not re-run tools/label_paths.py. That is an error rather than a
+    warning: provenance for the wrong labels is worse than no provenance, because it reads as fact.
+
+    retrieved_on is checked the same way and catches the case method_version cannot: a re-aggregation
+    that keeps the rules version and changes the campaigns underneath. The version says which rules
+    ran, the date says which run.
+    """
+    if not os.path.exists(LABEL_PATHS):
+        return None
+    rows = read("label_paths.csv")
+    if not rows:
+        err("label_paths.csv has no rows; run python tools/label_paths.py or delete the file")
+        return None
+    axes, totals, dates, versions = {}, set(), set(), set()
+    seen = set()
+    faults = len(ERRORS)        # this table's own errors, not the ones the other tables raised
+    for r in rows:
+        axis, path = (r.get("axis") or "").strip(), (r.get("path") or "").strip()
+        where = "label_paths.csv %s/%s" % (axis or "(blank axis)", path or "(blank path)")
+        if axis not in LABEL_PATH_ROUTES:
+            err("%s: axis must be one of %s" % (where, sorted(LABEL_PATH_ROUTES)))
+            continue
+        if path not in LABEL_PATH_ROUTES[axis]:
+            err("%s: not a route %s labels can take; the routes are %s"
+                % (where, axis, LABEL_PATH_ROUTES[axis]))
+            continue
+        if (axis, path) in seen:
+            err("%s: two rows for the same route" % where)
+            continue
+        seen.add((axis, path))
+        got = {}
+        for col in ("n_campaigns", "n_campaigns_only", "n_labels", "n_campaigns_labeled",
+                    "n_campaigns_inferred_only", "n_campaigns_total"):
+            value = num(r.get(col, ""), where)
+            if value is None or value < 0:
+                err("%s: %s must be a whole number that is not negative, got '%s'"
+                    % (where, col, r.get(col)))
+                got = None
+                break
+            got[col] = value
+        if got is None:
+            continue
+        # Each count is a subset of the next one out: a campaign whose labels all came this way is
+        # one that had a label from this route, which is one that carried a label at all, which is
+        # one of the campaigns. A file that breaks that is miscounted, and publishing it would put
+        # a share above 100% on the page.
+        order = [("n_campaigns_only", "n_campaigns"), ("n_campaigns", "n_campaigns_labeled"),
+                 ("n_campaigns_inferred_only", "n_campaigns_labeled"),
+                 ("n_campaigns_labeled", "n_campaigns_total")]
+        if any(got[a] > got[b] for a, b in order):
+            err("%s: the counts do not nest (%s)" % (where, ", ".join(
+                "%s %d" % (c, got[c]) for c in ("n_campaigns_only", "n_campaigns",
+                                                "n_campaigns_inferred_only", "n_campaigns_labeled",
+                                                "n_campaigns_total"))))
+            continue
+        if not (r.get("retrieved_on") or "").strip():
+            err("%s: no retrieved_on" % where)
+        dates.add((r.get("retrieved_on") or "").strip())
+        versions.update(v for v in re.split(r"\|", r.get("method_version") or "") if v.strip())
+        totals.add(got["n_campaigns_total"])
+        axis_block = axes.setdefault(axis, {"labeled": got["n_campaigns_labeled"],
+                                            "inferred_only": got["n_campaigns_inferred_only"],
+                                            "routes": []})
+        for key, col in (("labeled", "n_campaigns_labeled"),
+                         ("inferred_only", "n_campaigns_inferred_only")):
+            if axis_block[key] != got[col]:
+                err("%s: %s disagrees with the other %s rows (%d and %d)"
+                    % (where, col, axis, axis_block[key], got[col]))
+        axis_block["routes"].append({"path": path, "campaigns": got["n_campaigns"],
+                                     "only": got["n_campaigns_only"], "labels": got["n_labels"]})
+    missing = sorted((a, p) for a in LABEL_PATH_ROUTES for p in LABEL_PATH_ROUTES[a]
+                     if (a, p) not in seen)
+    if missing:
+        err("label_paths.csv does not count every route: %s is/are missing. Run python "
+            "tools/label_paths.py, which always writes them all, zeros included."
+            % ", ".join("%s/%s" % m for m in missing))
+    if len(totals) > 1:
+        err("label_paths.csv disagrees with itself about how many campaigns there are: %s"
+            % ", ".join(str(t) for t in sorted(totals)))
+    for what, got, want in (("labels stamped", versions, set(method_versions)),
+                            ("campaigns retrieved", {d for d in dates if d}, set(retrieved_on))):
+        if got and sorted(got) != sorted(want):
+            err("label_paths.csv was measured from %s %s, but the usage rows carry %s. It "
+                "describes other labels than the ones being published: re-run python "
+                "tools/label_paths.py after the relabel."
+                % (what, ", ".join(sorted(got)) or "nothing", ", ".join(sorted(want)) or "nothing"))
+    if len(ERRORS) > faults:
+        return None             # the build stops on those; do not publish a block built from them
+    for axis in axes:
+        axes[axis]["routes"].sort(key=lambda r: LABEL_PATH_ROUTES[axis].index(r["path"]))
+        # inferred_only is counted by the writer, not added up from the routes here, because a
+        # campaign labeled by both inferred routes at once belongs in it and appears in neither
+        # route's `only`. Adding them up is still the floor it cannot fall below, so the two
+        # disagreeing means one of them is wrong.
+        floor = sum(r["only"] for r in axes[axis]["routes"] if r["path"] in LABEL_PATHS_INFERRED)
+        if axes[axis]["inferred_only"] < floor:
+            err("label_paths.csv %s: n_campaigns_inferred_only is %d, under the %d campaigns the "
+                "routes themselves account for. Re-run python tools/label_paths.py."
+                % (axis, axes[axis]["inferred_only"], floor))
+    return {"method_versions": sorted(versions), "retrieved_on": sorted(dates)[0] if dates else None,
+            "campaigns": sorted(totals)[0] if totals else None, "axes": axes}
 
 
 def tidy(text, limit=PROBE_TEXT_MAX):
@@ -734,6 +866,8 @@ def main():
     papers = mined_papers(entry_ids)
     probe_rows = probes()
     screen = screening_block(screening, entry_ids)
+    versions = sorted({s[3] for s in sources if s[3]})
+    paths = label_paths_block(versions, sorted({s[2] for s in sources if s[2]}))
     out = {
         # 0.3: readout_labels added (was hard-coded as TECH in docs/index.html)
         # 0.4: papers added (gene -> the crawl's papers for it, with links)
@@ -743,6 +877,8 @@ def main():
         #      docs/usage/, fetched after a lookup instead of shipped with the page
         # 0.7: screening_stats added (measured HTS suitability, from public screening deposits) and
         #      the two curator ratings dropped from the assays block
+        # 0.8: meta.label_paths added (how the campaign labels behind every occurrence number were
+        #      produced, from data/label_paths.csv), and the page reads it
         # method_versions is read off the rows rather than imported from scripts/m2_label.py on
         # purpose. RULES_VERSION there is the version of the rules as they stand now; what belongs
         # in the published file is the version that actually produced these labels. Importing the
@@ -750,8 +886,12 @@ def main():
         # happened -- the same shape of fault as the page asking for an effect view no build wrote.
         # Reading the data can only report what is in it. No schema bump: this adds provenance
         # about the file, not a block the page reads. Pinned by tests/test_rules_version.py.
-        "meta": {"schema_version": "0.7", "built_on": args.built_on,
-                 "method_versions": sorted({s[3] for s in sources if s[3]}),
+        # label_paths is the same discipline one level down: method_versions says which rules ran,
+        # label_paths says which of those rules actually fired, counted per route. It is null in a
+        # clone without data/label_paths.csv, and the page then explains nothing rather than
+        # guessing. Pinned by tests/test_label_paths.py.
+        "meta": {"schema_version": "0.8", "built_on": args.built_on,
+                 "method_versions": versions, "label_paths": paths,
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
                             "condition_stats": len(conds), "screening_stats": len(screen),

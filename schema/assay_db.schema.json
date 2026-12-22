@@ -40,6 +40,81 @@
     "counts": {
      "type": "object"
     },
+    "label_paths": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "How the campaign labels behind the occurrence numbers were produced, from data/label_paths.csv (written by tools/label_paths.py). Per axis: 'labeled' campaigns carrying a label, 'inferred_only' campaigns whose every label came from the protein's UniProt domains or EC number rather than from the assay text, and one entry per route. Null when data/label_paths.csv is absent, which is the case in a clone: it is measured from build_cache/m2_data and cannot be regenerated from a checkout. The method_versions and retrieved_on here must match what the usage rows carry, or tools/build_db.py refuses to build.",
+     "properties": {
+      "method_versions": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "retrieved_on": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "campaigns": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "description": "campaigns in the label cache, labeled or not"
+      },
+      "axes": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "required": [
+         "labeled",
+         "inferred_only",
+         "routes"
+        ],
+        "properties": {
+         "labeled": {
+          "type": "integer"
+         },
+         "inferred_only": {
+          "type": "integer"
+         },
+         "routes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "path",
+            "campaigns",
+            "only",
+            "labels"
+           ],
+           "properties": {
+            "path": {
+             "type": "string"
+            },
+            "campaigns": {
+             "type": "integer",
+             "description": "campaigns with at least one label from this route"
+            },
+            "only": {
+             "type": "integer",
+             "description": "campaigns whose every label on this axis came from this route"
+            },
+            "labels": {
+             "type": "integer"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
     "includes_example_data": {
      "type": "boolean",
      "description": "true only for demo builds; the app must show an EXAMPLE banner"

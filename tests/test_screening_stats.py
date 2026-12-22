@@ -303,7 +303,14 @@ class TestThePublishedFile(unittest.TestCase):
                 self.assertNotIn("biological_relevance", a)
 
     def test_the_schema_version_was_raised(self):
-        self.assertEqual(self.db["meta"]["schema_version"], "0.7")
+        """At least 0.7, the version this block was added at.
+
+        Not equality. The point of the test is that publishing screening_stats raised the version,
+        and a later block raising it again does not undo that; pinning equality made this test fail
+        for meta.label_paths, which is nothing to do with screening suitability. The version a block
+        arrives at stays recorded in the changelog comment in tools/build_db.py.
+        """
+        self.assertGreaterEqual(self.db["meta"]["schema_version"], "0.7")
 
 
 class TestTheCuratorRatingsAreStillRequiredInTheTable(unittest.TestCase):

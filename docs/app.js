@@ -68,7 +68,59 @@ const _lc=D.meta.last_curated;
    null branch says so rather than showing a placeholder date. 32 rows were signed on 2026-12-10
    with the 2026-11-11 review date they were actually given, so the date branch is the live one. */
 const _nDraft=D.playbook.filter(r=>/draft/i.test(r.status)).length;   /* the one review disclosure; cards only mark drafts */
-document.querySelector(".dbdate").textContent=(_lc?"Curated assay database last reviewed "+_lc:"Curated assay database: no review date recorded yet")+(D.meta.built_on?" · data built "+D.meta.built_on:"")+(_nDraft?" · "+_nDraft+" of "+D.playbook.length+" entries not yet reviewed":"");
+/* meta.label_paths: how the campaign labels behind every occurrence number were produced, counted
+   per route by tools/label_paths.py. Null in a clone without data/label_paths.csv, which is measured
+   from the label cache and cannot be regenerated from a checkout -- every function below returns
+   nothing in that case rather than guessing.
+
+   Why it is in the header rather than on a card. Two of the four routes never read the assay: when
+   no synonym matches the text, the label is taken from the domains UniProt annotates on the protein,
+   or from its EC number. That says what the protein is, not what the campaign measured, and today it
+   is how 71,910 of the 204,199 labeled campaigns got every function label they carry. The share is a
+   property of the whole database, not of one protein or one card, so it is stated once where the
+   build date is, and explained in the definitions. Putting it on a card would attach a global figure
+   to a particular number and read as a statement about that number. */
+const _lp=D.meta.label_paths;
+function _lpAxis(axis){
+  const a=_lp&&_lp.axes&&_lp.axes[axis];
+  if(!a||!a.labeled) return null;
+  const by=n=>(a.routes.find(r=>r.path===n)||{campaigns:0,only:0,labels:0});
+  /* Campaigns whose labels came from the assay text alone, from inference alone, or from both. The
+     mixed count is the remainder rather than a figure of its own: "only" counts are exclusive, so
+     what is left over is exactly the campaigns that used more than one kind of route. */
+  const textOnly=by("rule").only+by("abstract").only+by("semantic").only;
+  return {labeled:a.labeled,inferredOnly:a.inferred_only,textOnly:textOnly,
+          mixed:a.labeled-textOnly-a.inferred_only,by:by,
+          pct:x=>Math.round(1000*x/a.labeled)/10};
+}
+function _lpNote(){
+  const f=_lpAxis("function");
+  if(!f||!f.inferredOnly) return "";
+  return " · "+Math.round(100*f.inferredOnly/f.labeled)+"% of campaign functions inferred from the protein, not the assay text";
+}
+/* The sentence the "Function occurrence" definition needs so it does not leave a reader thinking
+   every label was read off an assay description. Empty, and the definition reads correctly without
+   it, when no provenance was published. */
+function _lpClause(){
+  const f=_lpAxis("function");
+  if(!f||!f.inferredOnly) return "";
+  return " A label usually comes from the campaign's own assay text; on "+f.pct(f.inferredOnly)+"% of the campaigns counted, every function label was inferred from the protein instead - see \"How a campaign gets a function label\".";
+}
+/* The definition itself, written from the published counts so it cannot drift from them after a
+   relabel. Only shown when meta.label_paths is there to write it from. */
+function _lpDef(){
+  const f=_lpAxis("function"), t=_lpAxis("technology"), n=x=>x.toLocaleString("en-US");
+  const dom=f.by("implied by domain"), ec=f.by("implied by EC number"), sem=f.by("semantic");
+  return "Every occurrence percentage is a share of the campaigns whose function the app could label, so what counts as a label decides what the percentages mean. "
+    +n(f.labeled)+" of the "+n(_lp.campaigns)+" campaigns in the database carry a function label, and it reached them by one of four routes. "
+    +n(f.textOnly)+" ("+f.pct(f.textOnly)+"%) were labeled from their own assay text, where a term in the pipeline's synonym list matched what the assay says it measures. On "+n(f.inferredOnly)+" ("+f.pct(f.inferredOnly)+"%) the text matched nothing and the label was taken from the protein instead: "
+    +n(dom.only)+" from the domains UniProt annotates on it and "+n(ec.only)+" from its EC number. That route states what the protein is rather than what the campaign measured, so those campaigns are weaker evidence than the count alone suggests. It is applied only where the campaign is cell-free, states a direction and names no binding measurement. "
+    +n(f.mixed)+" campaigns carry labels of both kinds. "
+    +(sem.labels?"":"The fourth route, a sentence-meaning model, has labeled nothing: it needs two optional Python packages that have never been installed for a build, so every label published so far came from the synonym list or from the protein. ")
+    +(t?"Readout shares are labeled the same way but without inference - all "+n(t.labeled)+" come from text, the assay's own in "+n(t.by("rule").campaigns)+" and a paper abstract in "+n(t.by("abstract").campaigns)+". ":"")
+    +"These counts are measured from the label files by tools/label_paths.py and published with the label version they describe ("+(_lp.method_versions||[]).join(", ")+"), so they cannot describe labels other than the ones behind the numbers on this page.";
+}
+document.querySelector(".dbdate").textContent=(_lc?"Curated assay database last reviewed "+_lc:"Curated assay database: no review date recorded yet")+(D.meta.built_on?" · data built "+D.meta.built_on:"")+(_nDraft?" · "+_nDraft+" of "+D.playbook.length+" entries not yet reviewed":"")+_lpNote();
 const LV = {very_low:1,low:2,moderate:3,high:4,very_high:5};
 const LVL = {very_low:"very low",low:"low",moderate:"moderate",high:"high",very_high:"very high"};
 const CATS = {biochemical_hts:"Biochemical HTS",cell_functional:"Cell-based functional",biophysical_binding:"Biophysical binding",orthogonal_confirmation:"Orthogonal confirmation",mechanistic_counterscreen:"Selectivity / counterscreen"};
@@ -975,7 +1027,8 @@ const DEFS=[
 ["Priority P1 to P4","P1 develop first; P2 develop next as follow-up or orthogonal; P3 mechanism or selectivity follow-up; P4 specialized. This reading of the reviewer's scale is not yet confirmed. Assays with two values (P1/P2) are sorted by the lower number."],
 ["Construct coverage thresholds","Each annotated domain of a function is checked on its own, and the best-covered one counts: a protein-protein interaction or reader assay needs one intact interface, not all of them. Back-to-back repeats that fold together (for example the six Kelch repeats of KEAP1) count as one domain. Best domain at least "+Math.round(FULLCOV*100)+"% inside your construct: assays apply. Between 0% and "+Math.round(FULLCOV*100)+"%: assays are shown with a warning. 0% for every domain: assays for that function are dropped. If UniProt annotates no domain, coverage cannot be checked and assays are shown."],
 ["How function classes are found","From UniProt: EC numbers, keywords, GO function terms and domain names. Any one match is enough. A few classes cancel others (for example a GPCR is not treated as a receptor ectodomain)."],
-["Function occurrence","How often public screening campaigns for this protein (or its function class) studied the biological function this assay measures. A campaign is one independent study: one PubChem deposit, one paper or one patent, counted once even when ChEMBL, PubChem and BindingDB all hold a copy. The number is: campaigns whose text matches the assay's function (for example 'ion channel activity' or 'kinase activity'), divided by all campaigns whose function could be determined from their text. A cell-based assay is only counted from cell-based campaigns, and a cell-free assay from cell-free ones. It is NOT yet specific to the detection format: assays that measure the same function in the same setting (for example patch clamp, thallium flux and membrane-potential dye) show the same occurrence. The format split is the 'Most used' line on each card and the readout shares under Show details. Shares do not add to 100% because one campaign can study several functions. The bar is a weighted score: "+Math.round(D.cfg.prevalence.weights.campaigns*100)+"% campaign share + "+Math.round(D.cfg.prevalence.weights.literature*100)+"% literature share (campaign share alone when literature counts are missing, which is the case today). Levels: "+D.cfg.prevalence.levels.map(([k,f])=>k.replace("_"," ")+" from "+Math.round(f*100)+"%").join(", ")+". Public assay text often does not name the function or technology, so the denominator is smaller than the number of campaigns found. Fewer than "+D.cfg.prevalence.min_campaigns_for_confidence+" classifiable campaigns is flagged \"few\"."],
+["Function occurrence","How often public screening campaigns for this protein (or its function class) studied the biological function this assay measures. A campaign is one independent study: one PubChem deposit, one paper or one patent, counted once even when ChEMBL, PubChem and BindingDB all hold a copy. The number is: campaigns labeled with the assay's function (for example 'ion channel activity' or 'kinase activity'), divided by all campaigns the app could label at all."+_lpClause()+" A cell-based assay is only counted from cell-based campaigns, and a cell-free assay from cell-free ones. It is NOT yet specific to the detection format: assays that measure the same function in the same setting (for example patch clamp, thallium flux and membrane-potential dye) show the same occurrence. The format split is the 'Most used' line on each card and the readout shares under Show details. Shares do not add to 100% because one campaign can study several functions. The bar is a weighted score: "+Math.round(D.cfg.prevalence.weights.campaigns*100)+"% campaign share + "+Math.round(D.cfg.prevalence.weights.literature*100)+"% literature share (campaign share alone when literature counts are missing, which is the case today). Levels: "+D.cfg.prevalence.levels.map(([k,f])=>k.replace("_"," ")+" from "+Math.round(f*100)+"%").join(", ")+". Public assay text often does not name the function or technology, so the denominator is smaller than the number of campaigns found. Fewer than "+D.cfg.prevalence.min_campaigns_for_confidence+" classifiable campaigns is flagged \"few\"."],
+...(_lpAxis("function")?[["How a campaign gets a function label",_lpDef()]]:[]),
 ["Inhibition, activation and unspecified results","Each campaign is labeled inhibition, activation, mixed (both) or unspecified (its text names no direction, as in many binding or plain activity assays). Function occurrence is recomputed for the direction you choose: inhibition counts campaigns labeled inhibition or mixed; activation counts campaigns labeled activation or mixed. Tick 'Include unspecified results' to add the unspecified campaigns to either direction. This is useful for inhibition, because binding and unlabeled assays are usually run to find inhibitors or binders. Direction labels come from keywords in the assay text and are not perfect. Degradation is a modality rather than a direction: choosing it adds the targeted-protein-degradation assays (cellular degradation, ternary complex, rescue counterscreen), and because no campaign is labeled degradation, its usage shares pool all directions."],
 ["PPI assays on enzymes","Protein-protein interaction assays are offered when UniProt annotates an interaction domain (SH2, SH3, WD repeats, Kelch and others). Many enzymes carry such a domain without it being the screening interface, so when the protein also matches an enzyme class (kinase, protease, phosphatase and so on) and your construct includes the catalytic domain, PPI assays are left out. Set the construct to the interaction domain alone (for example MDM2 1-120 or KEAP1 321-609) and they come back. E3 ligases are not counted as enzymes here, because they are usually screened at their substrate-binding interface."],
 ["Order of assays","Within each stage (primary, confirmation, counterscreen) the most relevant assays come first. Relevance is how often campaigns for this protein used the assay's function (function occurrence; a class-wide fallback counts half), and nothing else. Until 2 December 2026 it was 60% that and 40% the curator's biological-relevance rating; that rating is no longer shown on a card, and ordering a page by a number the reader cannot see is not defensible, so the term was dropped and the order now rests only on measured usage. Assays for the protein's own functions still come before the generic checks that apply to any protein (thermal shift, SPR, ITC and so on), which is what separates this order from 'function occurrence' on its own. You can also switch to ordering by development priority."],
