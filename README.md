@@ -264,6 +264,19 @@ optional extras it describes but leaves commented out. CI runs on 3.12.
 
 `scripts\build_pipeline.py` is an older name for step 2 and translates old options.
 
+**Before you commit, run one command.** `py tools\publish_check.py` does step 6 and step 7 together
+and tells you what to commit. It builds `data\` into a temporary folder and compares it with `docs\`
+byte for byte; if they already match it writes nothing, since a rebuild would only restamp
+`meta.built_on` and leave a diff to explain. If they differ it rebuilds `docs\` properly, runs the
+tests, then lists what is waiting in the working tree, split into the data tables, the published
+database and everything else — because **`data\` and `docs\` have to go in the same commit**. Add
+`--check` to change nothing and only be told whether `docs\` is stale (exit 2 if it is), `--no-tests`
+to skip the slow part, or `--git PATH` if `git` is not on your PATH. A build warning counts as a
+failure here even though `build_db.py` carries on, because the suite asserts the committed tables
+build with none. It never commits anything and never touches `data\`. Give it time: about 40 seconds
+for the comparison and about two minutes with the tests — the build takes 8 seconds and reading the
+6,408 files back takes most of the rest, which on-access virus scanning accounts for.
+
 **If something fails**
 - *Network errors or "STOPPED: the connection kept failing":* rerun the same command later. Downloads are cached in small pieces, so nothing is lost.
 - *Proteins "parked":* they were too big for the first pass. Rerun with `--heavy-minutes 90`. `py scripts\build_database.py --status` lists them, and so does `build_output\parked_proteins.csv`.
