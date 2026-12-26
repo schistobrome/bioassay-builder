@@ -1692,12 +1692,32 @@ def aggregate(args, assays, classes_rows, stamp):
     write_csv(os.path.join(OUTDIR, "function_gaps.csv"), gap_rows,
               ["class_id", "n_proteins", "n_campaigns", "no_function_label", "no_technology_label"])
 
-    # readout suggestions: technologies seen often for a class that no playbook entry for that class lists
+    # readout suggestions: technologies seen often for a class that no playbook entry for that class lists.
+    #
+    # Coverage is judged with data/readout_labels.csv, the single source for "which words name this
+    # technology in a curated readouts field". The rule here used to be its own: split the technology name
+    # on /(), normalise, and look for a contiguous substring of the WHOLE readouts field. Measured against
+    # the label table over 2,792 rows it disagreed on 279, every one of them this rule reporting a gap the
+    # table showed as covered -- the largest being gpcr / Radioligand binding at 4,303 campaigns, reported
+    # against GPCR6, whose name is "Ligand binding on membranes (radioligand or fluorescent ligand)". It
+    # also could not see readouts added by chunks 21 and 22 in the very words the patterns match.
+    #
+    # Each item is tested separately, splitting on [;|], because an anchored pattern means something
+    # different against a joined field than against one item -- the defect TODO 2.8a records in
+    # screening_from_pubchem.py, whose lesson was that any further consumer must split the same way.
+    label_pat = {}
+    for row in read_csv(os.path.join(DATA, "readout_labels.csv")):
+        try:
+            label_pat[row["label"]] = re.compile(row["pattern"], re.I)
+        except re.error as err:
+            log("  readout_labels.csv: unusable pattern for %r (%s)" % (row["label"], err))
     readouts_by_class = collections.defaultdict(list)
     for a in assays:
+        items = split(a.get("readouts", ""))
         for c in split(a.get("classes")):
-            readouts_by_class[c].append((a["entry_id"], norm(a.get("readouts", ""))))
+            readouts_by_class[c].append((a["entry_id"], items))
     suggestions = []
+    unjudged = set()
     for cls, camps in class_merged.items():
         pair = collections.Counter()
         for c in camps:
@@ -1707,14 +1727,24 @@ def aggregate(args, assays, classes_rows, stamp):
         for (f, t), n in pair.most_common():
             if n < args.suggest_min:
                 continue
-            parts = [norm(p) for p in re.split(r"[/(),]", t) if len(norm(p)) > 2] + [norm(t)]
+            pat = label_pat.get(t)
             # generic entries (thermal shift, SPR, ITC ...) apply to every class, so they count as covering it too
             listed = readouts_by_class.get(cls, []) + readouts_by_class.get("generic", [])
-            covered = sorted({e for e, text in listed if any(p in text for p in parts)})
+            covered = sorted({e for e, items in listed if any(pat.search(i) for i in items)}) if pat else []
+            if not pat:
+                # Say so instead of reporting a gap by default: build_db.py already warns about a technology
+                # term with no label row, and a silent "not in the playbook" here would contradict it.
+                unjudged.add(t)
+                verdict = "cannot judge: no data/readout_labels.csv row for this technology"
+            else:
+                verdict = "covered" if covered else "NOT in any playbook readout list for this class"
             suggestions.append({"class_id": cls, "function_label": f, "technology": t, "n_campaigns": n,
                                 "n_proteins_in_class": len(gene_count[cls]),
                                 "playbook_entries_listing_it": "; ".join(covered),
-                                "suggestion": "covered" if covered else "NOT in any playbook readout list for this class"})
+                                "suggestion": verdict})
+    if unjudged:
+        log("  %d technology term(s) have no data/readout_labels.csv row, so their coverage is unknown: %s"
+            % (len(unjudged), ", ".join(sorted(unjudged))))
     write_csv(os.path.join(OUTDIR, "readout_suggestions.csv"), suggestions,
               ["class_id", "function_label", "technology", "n_campaigns", "n_proteins_in_class",
                "playbook_entries_listing_it", "suggestion"])

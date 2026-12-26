@@ -45,6 +45,16 @@ ASSAYS = [
     {"entry_id": "G1", "classes": "generic", "scope": "cell-free", "evidence_labels": "", "readouts": "DSF"},
 ]
 
+# The readout gap rule judges coverage with data/readout_labels.csv, so the fixture needs one too. These
+# are the real patterns for the labels these tests use, copied from that file: without them every
+# technology comes back "cannot judge" and the test asserts nothing about coverage.
+LABELS = [
+    {"label": "Thermal shift (DSF)", "pattern": r"(?<!cellular )thermal[ -]shift|\bdsf\b", "notes": ""},
+    {"label": "Radiometric", "pattern": r"radiometric|radiolabel|\[(3h|32p|33p|35s)\]|scintillation|tritiat|rubidium",
+     "notes": ""},
+    {"label": "TR-FRET / HTRF", "pattern": r"tr-?fret|htrf", "notes": ""},
+]
+
 
 class FakeCache(unittest.TestCase):
     """Points build_database.py at an empty temporary folder for each test."""
@@ -62,6 +72,8 @@ class FakeCache(unittest.TestCase):
         bd.DATA = os.path.join(self.tmp, "data")
         for d in (bd.SUMMARY, bd.OUTDIR, bd.DATA):
             os.makedirs(d, exist_ok=True)
+        bd.write_csv(os.path.join(bd.DATA, "readout_labels.csv"), LABELS,
+                     ["label", "pattern", "notes"])
 
     def tearDown(self):
         for k, v in self.saved.items():
@@ -73,9 +85,9 @@ class FakeCache(unittest.TestCase):
                    {"acc": acc, "gene": gene, "scope": gene, "classes": list(classes),
                     "n_campaigns": len(campaigns), "campaigns": campaigns})
 
-    def run_aggregate(self, **flags):
+    def run_aggregate(self, assays=None, **flags):
         args = argparse.Namespace(min_readout=2, suggest_min=1, no_bindingdb=False, **flags)
-        return bd.aggregate(args, ASSAYS, [], "2026-01-01")
+        return bd.aggregate(args, ASSAYS if assays is None else assays, [], "2026-01-01")
 
     def usage(self):
         return read_csv(os.path.join(bd.OUTDIR, "usage_stats.generated.csv"))
@@ -192,12 +204,48 @@ class TestAggregate(FakeCache):
                and r["effect"] == "inhibition" and not r["readout"]]
         self.assertEqual(cls[0]["n_campaigns_using"], "2")
 
+    def suggestions(self):
+        return {r["technology"]: r
+                for r in read_csv(os.path.join(bd.OUTDIR, "readout_suggestions.csv"))}
+
     def test_generic_entries_cover_readout_suggestions(self):
         self.summary("P1", "KIN1", [camp("doc:D1", t=["Thermal shift (DSF)"]), camp("doc:D2", t=["Radiometric"])])
         self.run_aggregate()
-        sug = {r["technology"]: r for r in read_csv(os.path.join(bd.OUTDIR, "readout_suggestions.csv"))}
+        sug = self.suggestions()
         self.assertEqual(sug["Thermal shift (DSF)"]["suggestion"], "covered")           # G1 (generic) lists DSF
+        self.assertEqual(sug["Thermal shift (DSF)"]["playbook_entries_listing_it"], "G1")
         self.assertEqual(sug["Radiometric"]["suggestion"], "NOT in any playbook readout list for this class")
+
+    def test_coverage_is_judged_by_the_label_patterns_not_by_the_words(self):
+        """The entry says "Radiolabeled substrate uptake"; the technology is called "Radiometric".
+
+        The rule used to look for a contiguous substring of the technology's own name, so an entry
+        that plainly runs the assay in different words was not credited with it. That is how
+        gpcr / Radioligand binding came to be reported as a gap against GPCR6, whose name is
+        "Ligand binding on membranes (radioligand or fluorescent ligand)", on 4,303 campaigns.
+        data/readout_labels.csv is what maps the prose to the label; the page's readShare and
+        screening_from_pubchem.py already use it, and now so does this.
+        """
+        one = [{"entry_id": "T9", "classes": "protein_kinase", "scope": "cell-free",
+                "evidence_labels": "Kinase activity", "readouts": "Radiolabeled substrate uptake"}]
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric"])])
+        self.run_aggregate(assays=one)
+        row = self.suggestions()["Radiometric"]
+        self.assertEqual(row["suggestion"], "covered")
+        self.assertEqual(row["playbook_entries_listing_it"], "T9")
+
+    def test_a_technology_with_no_label_row_is_not_called_a_gap(self):
+        """Saying "not in the playbook" would be a claim the data cannot support.
+
+        build_db.py already warns when a technology term has no row in data/readout_labels.csv, so
+        reporting a gap here would contradict it. The row says it cannot be judged instead.
+        """
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Haunted resonance imaging"])])
+        self.run_aggregate()
+        row = self.suggestions()["Haunted resonance imaging"]
+        self.assertEqual(row["suggestion"],
+                         "cannot judge: no data/readout_labels.csv row for this technology")
+        self.assertEqual(row["playbook_entries_listing_it"], "")
 
     def test_class_rows_count_a_shared_campaign_once(self):
         self.summary("P1", "KIN1", [camp("pc:100"), camp("doc:D1")])

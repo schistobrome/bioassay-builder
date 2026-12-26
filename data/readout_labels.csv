@@ -21,7 +21,7 @@ ELISA / immunosorbent,elisa|immunosorbent,
 Luciferase reporter,luciferase|reporter,
 Automated patch clamp,^(?!.*\b(manual|conventional)\b).*patch[- ]clamp|qpatch|patchxpress|syncropatch|ionworks|ionflux|patchliner,unqualified 'patch clamp' stays here; manual phrasing is excluded so it cannot outrank Manual patch clamp. Narrowed when T001 was accepted (chunk 13)
 Gel-based (PAGE / EMSA),gel-based|\bpage\b|\bemsa\b,
-Enzyme fragment complementation,fragment complementation|pathhunter|hibit,
+Enzyme fragment complementation,fragment complementation|pathhunter|\bhibit\b,
 Membrane potential dye,membrane potential|voltage-sensitive,
 High-content imaging,high-content|imaging|immunofluorescence,
 Western blot,western,
@@ -47,7 +47,7 @@ Fluorescence recovery after photobleaching (FRAP),fluorescence recovery after ph
 Fluorescent substrate uptake in transfected cells (ASP+ / MPP+ / neurotransmitter dye),asp\+|mpp\+|neurotransmitter transporter uptake,words an assay's curated readouts would use for T092
 Plasma clotting time (aPTT / PT coagulometer),clotting time|\baptt\b|prothrombin time|thromboelasto,words an assay's curated readouts would use for T094
 Genetically encoded fluorescent biosensor,genetically encoded (fluorescent )?(biosensor|calcium|camp)|gcamp,words an assay's curated readouts would use for T011
-HiBiT degradation assay (DC50 / Dmax),hibit (lytic |live[- ]cell )?degradation|hibit assay,words an assay's curated readouts would use for T073
+HiBiT degradation assay (DC50 / Dmax),\bhibit (lytic |live[- ]cell )?degradation|\bhibit assay,words an assay's curated readouts would use for T073
 Scintillation proximity assay (SPA / FlashPlate),scintillation proximity|\bspa\b|flashplate,words an assay's curated readouts would use for T067
 Z'-LYTE coupled-protease FRET peptide kinase assay,z'?[- ]?lyte,words an assay's curated readouts would use for T089
 Plasmid DNA relaxation assay,plasmid (dna )?relaxation|supercoiled (plasmid|dna) relaxation,words an assay's curated readouts would use for T074
