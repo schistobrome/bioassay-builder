@@ -294,6 +294,23 @@ build with none. It never commits anything and never touches `data\`. Give it ti
 for the comparison and about two minutes with the tests — the build takes 8 seconds and reading the
 6,408 files back takes most of the rest, which on-access virus scanning accounts for.
 
+**The page is tested by being run, not by being read.**
+[tests/test_page_runs.py](tests/test_page_runs.py) serves `docs\` over a local HTTP server, opens it
+in headless Chrome, drives it, and asserts on what came out. Everything else that touches
+`docs\app.js` reads it as a string, which cannot tell whether the page still works: a test that greps
+for `_lpNote()` passes against a file where the only remaining `_lpNote()` is the declaration
+`function _lpNote(){`, and it passes just as well when the code is there and throws on line one.
+Views are set through share links, because every choice the page can hold is already in the URL
+fragment; the two things a link cannot reach — opening a card's details and adding to a plan — are
+clicked by a driver script added to a copy of the page at `/__pagetest__.html`, which the suite pins
+as `index.html` plus that script and nothing else. UniProt is made unreachable with Chrome's host
+resolver, so lookups fall into the offline path the page already has and resolve the three proteins in
+`docs\demo_proteins.json` — no outbound traffic, no flake, and that path gets exercised too. You need
+a Chrome or Chromium on the PATH (or `$CHROME` set); without one the 43 tests skip, except in CI,
+where `PAGE_TESTS_REQUIRE_BROWSER=1` makes a missing browser a failure rather than a quiet gap. They
+add about 20 seconds. **A change to `docs\app.js` should be checked against these before anything
+else**, because the source-reading tests will happily stay green through a page that no longer loads.
+
 **If something fails**
 - *Network errors or "STOPPED: the connection kept failing":* rerun the same command later. Downloads are cached in small pieces, so nothing is lost.
 - *Proteins "parked":* they were too big for the first pass. Rerun with `--heavy-minutes 90`. `py scripts\build_database.py --status` lists them, and so does `build_output\parked_proteins.csv`.

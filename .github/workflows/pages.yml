@@ -27,7 +27,19 @@ jobs:
       - name: Tables build
         run: python tools/build_db.py --out /tmp/check/assay_db.json
 
+      # tests/test_page_runs.py opens docs/index.html in this browser and drives it. The runner
+      # image ships Chrome, so there is nothing to install; this step only records which build ran,
+      # and fails here with an obvious message rather than inside the suite if it ever goes away.
+      - name: Browser
+        run: google-chrome --version
+
       # tests/test_published_file.py rebuilds and compares docs/assay_db.json and every shard under
       # docs/usage/ with what data/ builds, so a CSV edited without rebuilding fails here.
+      #
+      # PAGE_TESTS_REQUIRE_BROWSER turns tests/test_page_runs.py's "no browser, so skip" into a
+      # failure. Those tests are the only ones that run the page's JavaScript instead of reading it,
+      # and skipping is the right answer on a contributor's machine with no browser but the wrong
+      # answer here, where it would mean the page silently stopped being tested at all.
       - name: Tests
         run: python -m pytest tests -q
+        env: {PAGE_TESTS_REQUIRE_BROWSER: "1"}
