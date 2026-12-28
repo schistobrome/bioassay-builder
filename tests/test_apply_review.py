@@ -199,5 +199,64 @@ class ApplyReviewTest(unittest.TestCase):
         self.assertEqual(before, self.raw("assays.csv"))
 
 
+class WhatTheToolDoesWithNothingToRead(unittest.TestCase):
+    """A chunk folder that is not there, and one that holds no proposal file.
+
+    Both used to print "0 change(s) to make, 0 conflict/error(s), 0 row(s) without a decision.
+    Nothing to write." and exit 0 -- the same thing a real chunk whose rows are all `reject` prints.
+    So a mistyped folder, or a path given relative to the repository from a different working
+    directory, looked exactly like a chunk that had been applied with nothing to do. The answer to
+    "did it apply?" was yes when nothing had been read at all.
+    """
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.data = os.path.join(self.tmp.name, "data")
+        os.makedirs(self.data)
+        write(os.path.join(self.data, "assays.csv"), ASSAYS)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_a_folder_that_does_not_exist_is_an_error(self):
+        missing = os.path.join(self.tmp.name, "no_such_chunk")
+        with self.assertRaises(SystemExit) as caught:
+            with contextlib.redirect_stdout(io.StringIO()):
+                ar.main([missing, "--data", self.data])
+        self.assertIn("No such chunk folder", str(caught.exception))
+
+    def test_it_says_paths_are_relative_to_where_you_run_it(self):
+        """The mistake that found this: `review\\30_gap_queue` from another directory."""
+        with self.assertRaises(SystemExit) as caught:
+            with contextlib.redirect_stdout(io.StringIO()):
+                ar.main([os.path.join(self.tmp.name, "nope"), "--data", self.data])
+        self.assertIn("relative to where you run this", str(caught.exception))
+
+    def test_a_findings_only_chunk_says_so_and_exits_zero(self):
+        """Chunks 28, 29 and 30 are findings; the ledger records that their dry run applies
+        nothing. That must stay a clean exit, and must not read as a chunk with decisions in it."""
+        chunk = os.path.join(self.tmp.name, "findings_only")
+        os.makedirs(chunk)
+        with open(os.path.join(chunk, "REVIEW.md"), "w", encoding="utf-8") as handle:
+            handle.write("# findings\n")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            code = ar.main([chunk, "--data", self.data])
+        self.assertEqual(0, code)
+        text = out.getvalue()
+        self.assertIn("nothing to apply", text)
+        self.assertNotIn("change(s) to make", text)
+
+    def test_a_chunk_with_one_proposal_still_reports_it(self):
+        """The guard must not swallow a real chunk: one undecided row is still one row."""
+        chunk = os.path.join(self.tmp.name, "real")
+        os.makedirs(chunk)
+        write(os.path.join(chunk, "entry_proposals.csv"),
+              ["entry_id,field,current_value,proposed_value,evidence,confidence,decision,your_note",
+               "X1,rationale,old text,new text,e,high,,"], bom=False)
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            ar.main([chunk, "--data", self.data])
+        self.assertIn("1 row(s) without a decision", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

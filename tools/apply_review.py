@@ -175,6 +175,24 @@ def main(argv=None):
     ap.add_argument("--data", default=os.path.join(ROOT, "data"), help=argparse.SUPPRESS)  # tests point this elsewhere
     args = ap.parse_args(argv)
 
+    # A folder that is not there, or holds none of the files below, used to read as a clean dry run:
+    # "0 change(s) to make, 0 conflict/error(s), 0 row(s) without a decision. Nothing to write."
+    # That is what a mistyped chunk name looks like, and it is indistinguishable from a chunk whose
+    # rows are all `reject` -- so the answer to "did it apply?" was yes when nothing had been read.
+    if not os.path.isdir(args.chunk):
+        raise SystemExit("No such chunk folder: %s\n"
+                         "Paths are relative to where you run this, not to the repository."
+                         % args.chunk)
+    present = [f for f, _, _ in OPERATIONS if os.path.exists(os.path.join(args.chunk, f))]
+    if not present:
+        # Not an error: chunks 28, 29 and 30 are findings, and the ledger records that their dry run
+        # reports nothing. Say which case it is, and exit 0, so a real chunk that applied nothing and
+        # a chunk with nothing to apply do not read the same.
+        print("%s holds none of the files this script reads, so there is nothing to apply."
+              % args.chunk)
+        print("   (those files are: %s)" % ", ".join(f for f, _, _ in OPERATIONS))
+        return 0
+
     tables = {}
     for name, (fname, key) in TABLES.items():
         # most tables live in data/; term_table.csv lives beside the script that reads it. A test
