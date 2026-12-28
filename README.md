@@ -290,7 +290,9 @@ database and everything else — because **`data\` and `docs\` have to go in the
 `--check` to change nothing and only be told whether `docs\` is stale (exit 2 if it is), `--no-tests`
 to skip the slow part, or `--git PATH` if `git` is not on your PATH. A build warning counts as a
 failure here even though `build_db.py` carries on, because the suite asserts the committed tables
-build with none. It never commits anything and never touches `data\`. Give it time: about 40 seconds
+build with none. It also checks that `data\screening_stats.csv` was measured from the tables as they
+now stand — see below — since that is the one table in `data\` no build regenerates. It never commits
+anything and never touches `data\`. Give it time: about 40 seconds
 for the comparison and about two minutes with the tests — the build takes 8 seconds and reading the
 6,408 files back takes most of the rest, which on-access virus scanning accounts for.
 
@@ -448,6 +450,19 @@ An assay with fewer than `screening.min_records` matching records gets no level,
 there is not enough screening data. That is deliberate: falling back to the curator rating would
 undo the point of the change. It affects 12 of 113 entries, either because their readouts match no
 row in `data/readout_labels.csv` or because every readout they name is too thinly deposited.
+
+**The levels go stale quietly, so every row records what produced it.** Nothing re-runs step 5c: the
+script is run by hand, while the three tables it reads from `data\` are edited by work that has no
+reason to think about it. On 26 December 2026 the first regeneration since 11 December carried
+fifteen days of drift with it — twenty-nine entries changed and E6's published level moved
+`moderate` → `low`, having been one run away from it since 14 December. Each row now carries
+`inputs_digest`, a hash of what the run read out of `data\`;
+[tests/test_screening_freshness.py](tests/test_screening_freshness.py) recomputes it and fails when
+it no longer matches, and `publish_check` reports it before a commit. The digest covers the inputs
+*as consumed* — an entry's technology labels rather than its row — so an edit that cannot change a
+level, such as a note or a status, does not raise a false alarm. It does **not** cover
+`build_cache\`, which is not committed: a cache refresh still needs the script re-run by hand, and
+nothing will say so.
 
 **Known limit.** The deposits are mostly from the NIH MLSCN and MLPCN screening networks of roughly
 2004 to 2012, so a readout that became routine later is under-counted — mobility shift (Caliper) has

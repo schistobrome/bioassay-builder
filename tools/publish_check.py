@@ -9,11 +9,16 @@ What this does, in order:
 
   1. Builds data\\ into a temporary folder and compares it with what docs\\ holds. The comparison is
      byte for byte, over assay_db.json and every shard under usage\\, conditions\\ and probes\\.
-  2. If they already match, writes nothing. A rebuild stamps meta.built_on with today's date, so
+  2. Checks that data\\screening_stats.csv was measured from the tables as they now stand. It is
+     the one table in data\\ that no build regenerates -- it is written by hand by
+     scripts\\screening_from_pubchem.py from a build cache that is not committed -- so rebuilding
+     docs\\ cannot notice that it has gone stale, and until 2026-12-26 nothing did. See
+     tests\\test_screening_freshness.py for the case that prompted it.
+  3. If docs\\ already matches, writes nothing. A rebuild stamps meta.built_on with today's date, so
      rebuilding unchanged data would change one field and leave a diff to explain. If they differ,
      rebuilds docs\\ properly, with today's date, because the data really did change.
-  3. Runs the test suite.
-  4. Reports what in the working tree is waiting to be committed, split into the data tables, the
+  4. Runs the test suite.
+  5. Reports what in the working tree is waiting to be committed, split into the data tables, the
      published database and everything else -- because the first two have to go in the same commit.
 
     py tools\\publish_check.py              rebuild if needed, test, report
@@ -21,9 +26,10 @@ What this does, in order:
     py tools\\publish_check.py --no-tests   skip the suite, which is the slow part
     py tools\\publish_check.py --git PATH   where git is, if it is not on PATH
 
-Exit codes: 0 everything is in order, 1 the build warned or the tests failed, 2 --check found docs\\
-stale. A warning counts as a failure here because tests\\test_published_file.py asserts the committed
-tables build with none; build_db.py itself only reports them and carries on.
+Exit codes: 0 everything is in order, 1 the build warned, the tests failed or the screening levels
+are stale, 2 --check found docs\\ stale. A warning counts as a failure here because
+tests\\test_published_file.py asserts the committed tables build with none; build_db.py itself only
+reports them and carries on.
 
 It is not quick, and that is worth knowing before you think it has hung: about 40 seconds for the
 comparison and about two minutes with the tests. Building takes 8 seconds; reading the 6,408 files
@@ -46,9 +52,12 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 BUILDER = os.path.join(ROOT, "tools", "build_db.py")
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
 # What build_db.py writes, and nothing else: docs\ also holds the page itself (index.html, app.css,
 # app.js), the demo proteins and the fonts, none of which come from data\.
 BUILT = ("assay_db.json", "usage", "conditions", "probes")
+
+import screening_from_pubchem as sfp   # noqa: E402  (needs the sys.path line above)
 
 
 def say(text=""):
@@ -128,6 +137,35 @@ def describe(diff, limit=12):
             say("      %s" % rel.replace(os.sep, "/"))
         if len(rels) > limit:
             say("      ... and %d more" % (len(rels) - limit))
+
+
+def screening_is_fresh():
+    """Was data\\screening_stats.csv measured from the tables as they now stand?
+
+    Returns (ok, message). Reads data\\ and writes nothing. About a second, nearly all of it
+    streaming usage_stats.csv for the readout weights the levels are built on.
+
+    This table is the exception to everything else here. docs\\ is checked by rebuilding it, because
+    build_db.py can rebuild it from data\\ in eight seconds. screening_stats.csv cannot be rebuilt
+    that way: it is measured from build_cache\\, which is not committed, so the only thing a
+    checkout can compare is the digest the file records of what it read. If that no longer matches,
+    the published HTS-suitability levels were computed from older tables and the script has to be
+    run by hand.
+    """
+    if not os.path.exists(sfp.table_path()):
+        # Optional by design: build_db.py publishes no levels without it and the page says "not
+        # enough screening data" per entry, so a checkout without it has nothing to be stale.
+        return True, ("data\\screening_stats.csv is not in this checkout, so there are no measured "
+                      "levels to go stale.")
+    recorded = sfp.recorded_digest()
+    if recorded is None:
+        return False, ("data\\screening_stats.csv records no inputs_digest, so there is no way to "
+                       "tell which tables produced it.")
+    current = sfp.digest_from_data()
+    if recorded == current:
+        return True, "yes. The levels were measured from these tables (inputs %s)." % recorded
+    return False, ("no. The levels were measured from tables that have since changed "
+                   "(the file says %s, data\\ now hashes to %s)." % (recorded, current))
 
 
 def find_git(given):
@@ -230,6 +268,17 @@ def main():
     finally:
         shutil.rmtree(temp, ignore_errors=True)
 
+    # Before the rebuild, not after: rebuilding docs\ from a stale screening table republishes the
+    # stale levels, and the rebuild cannot tell, because it has nothing to compare them against.
+    say()
+    say("2. Were the HTS-suitability levels measured from these tables?")
+    fresh, how = screening_is_fresh()
+    say("   %s" % how)
+    if not fresh:
+        say("   data\\screening_stats.csv is the one table no build regenerates. Re-run it with:")
+        say("      py scripts\\screening_from_pubchem.py")
+        say("   That needs build_cache\\, so it only works in a checkout that has the caches.")
+
     if stale and args.check:
         say()
         say("   --check changes nothing. Run without it to rebuild, or: py tools\\build_db.py")
@@ -237,7 +286,7 @@ def main():
 
     if stale:
         say()
-        say("2. Rebuilding docs\\ from data\\")
+        say("3. Rebuilding docs\\ from data\\")
         proc = run([sys.executable, BUILDER], capture_output=True, text=True)
         if proc.returncode != 0:
             say(proc.stdout.strip()[-4000:])
@@ -248,15 +297,15 @@ def main():
             say("   %s" % line)
     else:
         say()
-        say("2. Nothing to rebuild.")
+        say("3. Nothing to rebuild.")
 
     if args.no_tests:
         say()
-        say("3. Tests skipped (--no-tests).")
+        say("4. Tests skipped (--no-tests).")
         failed = False
     else:
         say()
-        say("3. Tests")
+        say("4. Tests")
         proc = run([sys.executable, "-m", "pytest", "tests", "-q"], capture_output=True, text=True)
         tail = [l for l in proc.stdout.splitlines() if l.strip()][-1:] or ["(no output)"]
         failed = proc.returncode != 0
@@ -270,9 +319,14 @@ def main():
     report_working_tree(find_git(args.git))
 
     say()
-    if failed or warnings:
-        say("Not ready: %s. Nothing here commits anything; fix and run again."
-            % ("the tests failed" if failed else "the build reported warnings"))
+    if failed or warnings or not fresh:
+        # Stale screening levels count here even though the suite would also catch them, because
+        # --no-tests skips the suite and this is the mode someone uses when they are in a hurry,
+        # which is exactly when a stale table gets committed.
+        reason = ("the tests failed" if failed
+                  else "the build reported warnings" if warnings
+                  else "the HTS-suitability levels are out of date")
+        say("Not ready: %s. Nothing here commits anything; fix and run again." % reason)
         return 1
     say("Ready to commit.")
     return 0

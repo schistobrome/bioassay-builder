@@ -79,6 +79,27 @@ An entry's readouts are mapped to technology labels through data/readout_labels.
 keyword mapping the page uses for readout shares and instrument gating, so an entry cannot be
 credited here with a readout it is not credited with there.
 
+EVERY ROW RECORDS WHICH TABLES PRODUCED IT
+------------------------------------------
+Nothing re-runs this file. It is run by hand, and its three inputs in data/ are edited by other
+work that has no reason to think about it: a review chunk edits an entry's `readouts`, a pipeline
+run rewrites `usage_stats.csv`, a pattern in `readout_labels.csv` is narrowed. The output then
+describes tables that have moved on, and because the numbers still look reasonable nobody notices.
+
+That is not hypothetical. On 2026-12-26 a one-word fix to a `readout_labels.csv` pattern was
+committed together with the first regeneration since 2026-12-11, and the regeneration carried
+fifteen days of unrelated drift with it: twenty-nine entries changed and E6's published level moved
+moderate -> low. E6 had been one run of this script away from `low` since 2026-12-14. Nothing said
+so.
+
+So every row carries `inputs_digest`: a short hash of exactly what this file read out of data/ and
+nothing else. tests/test_screening_freshness.py recomputes it and fails when it no longer matches,
+and tools/publish_check.py reports it before a commit. The digest covers the inputs *as consumed*,
+not the files -- an entry's technology labels rather than its row, the weight pairs rather than the
+49 MB table -- so an edit that cannot change this output does not raise a false alarm, and the
+guard stays worth believing. The build caches under build_cache/ are not covered: they are not
+committed, so no checkout can compare them.
+
 KNOWN LIMITS, which belong in the glossary and not only here
 ------------------------------------------------------------
 * The evidence base is PubChem's screening deposits, which are mostly the NIH MLSCN and MLPCN era.
@@ -92,6 +113,7 @@ import argparse
 import collections
 import csv
 import glob
+import hashlib
 import json
 import os
 import re
@@ -120,7 +142,12 @@ MIN_RECORDS = 20
 
 COLUMNS = ["stat_id", "entry_id", "level", "score", "basis_readout", "n_readouts", "n_records",
            "n_screening", "screening_share", "n_primary", "n_uhts", "n_plate_1536",
-           "readout_labels", "source", "retrieved_on", "method_version", "notes"]
+           "readout_labels", "source", "retrieved_on", "method_version", "inputs_digest", "notes"]
+
+# How much of the digest to keep. Sixteen hex characters is 64 bits: this is a staleness stamp
+# compared against a value computed from the same tables a moment earlier, not a guard against
+# anyone forging one, and the whole hash repeated on 117 rows is 7 KB of a 48 KB file.
+DIGEST_CHARS = 16
 
 # Readout weights come from this view of the usage rows: the function-class scope (one row per
 # class rather than per gene, so a well-studied protein does not dominate) and the inhibition view
@@ -231,6 +258,17 @@ def readout_weights(path):
     return w
 
 
+def load_patterns(path=None):
+    """The label -> pattern mapping, compiled. A bad pattern is reported and skipped, not fatal."""
+    out = []
+    for r in read_rows(path or os.path.join(DATA, "readout_labels.csv")):
+        try:
+            out.append((r["label"], re.compile(r["pattern"], re.I)))
+        except re.error as exc:
+            print("readout_labels.csv: skipping %s, bad pattern (%s)" % (r["label"], exc))
+    return out
+
+
 def entry_readout_labels(assays, patterns):
     """An entry's readouts, mapped to the technology labels the campaign data uses.
 
@@ -252,6 +290,69 @@ def entry_readout_labels(assays, patterns):
     return out
 
 
+# ------------------------------------------------------------ what produced the file
+def input_digest(reads, weights, levels, min_records):
+    """A short hash of everything in data/ that can change what this file writes.
+
+    The three things hashed are what the run consumed, not the files it read:
+
+      * each entry's technology labels, which is assays.csv's `readouts` seen through
+        readout_labels.csv's patterns. Both tables reach the output only through this, so hashing it
+        covers both -- and an edit to either that leaves every entry's labels alone, such as
+        anchoring a pattern that was already matching the same items, correctly does not move the
+        digest. Entries with no label are left out: they get no row, so they cannot change one.
+      * the (entry, readout) weight pairs from usage_stats.csv, which is the 1,051 pairs this file
+        reads rather than the 113,000 rows it streams past.
+      * the level thresholds and the record floor from config.json, which decide where a score lands.
+
+    Not hashed: build_cache/m1_data and m2_data, which supply the record counts. They are not
+    committed, so no checkout -- and no CI run -- can compare them against anything.
+
+    Order is fixed by sorting, so two runs over the same tables agree.
+    """
+    h = hashlib.sha256()
+    for entry in sorted(k for k, v in reads.items() if v):
+        h.update(("%s\t%s\n" % (entry, "; ".join(sorted(reads[entry])))).encode("utf-8"))
+    h.update(b"-- weights --\n")
+    for (entry, readout), n in sorted(weights.items()):
+        h.update(("%s\t%s\t%d\n" % (entry, readout, n)).encode("utf-8"))
+    h.update(("-- levels --\n%s\n%d\n"
+              % (json.dumps(levels, sort_keys=True), min_records)).encode("utf-8"))
+    return h.hexdigest()[:DIGEST_CHARS]
+
+
+def digest_from_data():
+    """Recompute the digest from the committed tables, exactly as a run of this file would.
+
+    About 0.8 seconds, nearly all of it streaming usage_stats.csv. Used by
+    tests/test_screening_freshness.py and tools/publish_check.py; a run writes the same value from
+    the inputs it already has in hand rather than reading them twice.
+    """
+    levels, min_records = levels_from_config()
+    reads = entry_readout_labels(read_rows(os.path.join(DATA, "assays.csv")), load_patterns())
+    weights = readout_weights(os.path.join(DATA, "usage_stats.csv"))
+    return input_digest(reads, weights, levels, min_records)
+
+
+def table_path():
+    return os.path.join(DATA, "screening_stats.csv")
+
+
+def recorded_digest(path=None):
+    """The digest the committed table records, or None if it records none or disagrees with itself.
+
+    One value for the whole file: every row comes from one run, so more than one distinct value
+    means the file was assembled from two, which is itself a reason to regenerate it.
+
+    A missing file raises, rather than reading as None: the table is optional to tools/build_db.py,
+    which publishes no levels without it, and a caller has to tell "no table here" apart from "a
+    table that does not say what produced it". tools/publish_check.py checks os.path.exists first.
+    """
+    rows = read_rows(path or table_path())
+    got = {(r.get("inputs_digest") or "").strip() for r in rows} - {""}
+    return got.pop() if len(got) == 1 else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default=os.path.join(DATA, "screening_stats.csv"))
@@ -261,12 +362,7 @@ def main(argv=None):
 
     levels, min_records = levels_from_config()
     assays = read_rows(os.path.join(DATA, "assays.csv"))
-    patterns = []
-    for r in read_rows(os.path.join(DATA, "readout_labels.csv")):
-        try:
-            patterns.append((r["label"], re.compile(r["pattern"], re.I)))
-        except re.error as exc:
-            print("readout_labels.csv: skipping %s, bad pattern (%s)" % (r["label"], exc))
+    patterns = load_patterns()
 
     records = load_records()
     print("cached PubChem assay records: %d" % len(records))
@@ -297,6 +393,10 @@ def main(argv=None):
 
     rows, thin = [], []
     version = "scr-" + args.retrieved_on.replace("-", "")
+    # Which tables this run read, so a later checkout can tell whether they have moved since. Built
+    # from the inputs already in hand above, not by reading them again.
+    digest = input_digest(reads, weights, levels, min_records)
+    print("inputs digest: %s" % digest)
     for a in assays:
         want_t = reads[a["entry_id"]]
         if not want_t:
@@ -329,7 +429,7 @@ def main(argv=None):
             round(tot["screening"] / tot["records"], 4) if tot["records"] else "",
             tot["primary"], tot["uhts"], tot["p1536"], "; ".join(sorted(want_t)),
             "screening_from_pubchem.py (PubChem BioAssay records, labeled by m2)",
-            args.retrieved_on, version, note])))
+            args.retrieved_on, version, digest, note])))
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", newline="", encoding="utf-8") as h:

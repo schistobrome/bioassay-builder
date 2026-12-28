@@ -26,6 +26,12 @@ where it is from its own path, so the copy operates entirely inside the fake tre
 main(), the three exit codes, the rebuild decision and the warning gate in milliseconds, where the
 same runs against the real database take forty seconds each -- and what they would prove about the
 real database, tests\\test_published_file.py already proves directly.
+
+The fake project also carries a copy of scripts\\screening_from_pubchem.py, because the tool imports
+it for the screening-freshness step added on 2026-12-26. It is the real module, not a stand-in: the
+fake tree has no data\\ folder, so the step takes its "no table in this checkout" path and the runs
+below stay about the three exit codes. Leaving it out made every run here exit 1 with an empty
+stdout, which is how the dependency was noticed.
 """
 import hashlib
 import json
@@ -39,6 +45,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
 TOOL = os.path.join(ROOT, "tools", "publish_check.py")
+# The tool imports this for its screening-freshness step, resolving it from its own path, so a fake
+# project needs it beside the copy or the tool cannot start.
+SCREENING = os.path.join(ROOT, "scripts", "screening_from_pubchem.py")
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import publish_check  # noqa: E402
@@ -77,7 +86,9 @@ def make_fake_project(mode="ok", docs_mode="ok"):
     what the committed docs\\ should look like, so the two can be made to disagree."""
     root = tempfile.mkdtemp(prefix="pc_fake_")
     os.makedirs(os.path.join(root, "tools"))
+    os.makedirs(os.path.join(root, "scripts"))
     shutil.copy2(TOOL, os.path.join(root, "tools", "publish_check.py"))
+    shutil.copy2(SCREENING, os.path.join(root, "scripts", "screening_from_pubchem.py"))
     with open(os.path.join(root, "tools", "build_db.py"), "w", encoding="utf-8") as handle:
         handle.write(FAKE_BUILDER)
     with open(os.path.join(root, "tools", "mode.txt"), "w", encoding="utf-8") as handle:
@@ -189,6 +200,28 @@ class TestItRunsEndToEnd(unittest.TestCase):
         root = self.project()
         proc = run_tool(root)
         self.assertIn("git was not found", proc.stdout)
+
+    def test_the_screening_step_runs_and_a_checkout_without_the_table_still_passes(self):
+        """The fake tree has no data\\ folder. A missing screening table is not staleness -- the
+        page publishes no levels without it -- so the step must say so and the run must still reach
+        "Ready to commit." Pinned here because the alternative, treating absence as stale, would
+        make this tool unusable in any checkout without the build caches."""
+        root = self.project()
+        proc = run_tool(root)
+        self.assertIn("Were the HTS-suitability levels measured from these tables?", proc.stdout)
+        self.assertIn("not in this checkout", proc.stdout)
+        self.assertIn("Ready to commit.", proc.stdout)
+        self.assertEqual(0, proc.returncode, proc.stdout)
+
+    def test_the_steps_are_numbered_in_the_order_they_run(self):
+        """Inserting the screening step renumbered the two after it. A stale number is the kind of
+        thing nobody checks and everybody reads."""
+        root = self.project()
+        proc = run_tool(root)
+        order = [line.split(".")[0] for line in proc.stdout.splitlines()
+                 if line[:2] in ("1.", "2.", "3.", "4.", "5.")]
+        self.assertEqual(order, sorted(order), proc.stdout)
+        self.assertIn("4. Tests skipped (--no-tests).", proc.stdout)
 
 
 class TestTheComparison(unittest.TestCase):
