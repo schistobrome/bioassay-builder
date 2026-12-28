@@ -729,5 +729,145 @@ class TestTheProvenanceLineIsComputed(PageCase):
         self.assertIn("{:,}".format(meta["campaigns"]), said)
 
 
+def browse_section(dom):
+    """The browse list's own markup, so a test cannot accidentally assert on the rest of the page."""
+    start = dom.find('<section id="browse"')
+    if start < 0:
+        raise AssertionError("there is no browse section in the page")
+    end = dom.find("</section>", start)
+    return dom[start:end if end > 0 else len(dom)]
+
+
+def browse_body(dom):
+    """Just the listed rows, without the heading and the banner.
+
+    The banner is where the view explains what it is NOT showing ("no occurrence percentages"), so a
+    test for an absent word has to look at the rows alone or it finds the explanation.
+    """
+    section = browse_section(dom)
+    start = section.find('<div id="browsebody"')
+    if start < 0:
+        raise AssertionError("the browse section has no body")
+    return section[start:]
+
+
+def browse_rows(dom):
+    """The entry ids listed in the browse view, in render order."""
+    return re.findall(r'<details class="brow" id="b-([A-Za-z0-9]+)"', browse_section(dom))
+
+
+class TestTheWholePlaybookView(PageCase):
+    """Browsing the playbook with no protein chosen.
+
+    The risk this view carries is presentational and is named in the plan item itself: a list of 128
+    entries with no usage numbers must not look like a result that came back empty. So the tests
+    below check what it does NOT show as carefully as what it does -- no cards, no meters, no
+    percentages -- and that it cannot be on screen at the same time as a real recommendation.
+    """
+
+    @classmethod
+    def entries(cls):
+        return json.loads(read(os.path.join(DOCS, "assay_db.json")))["assays"]
+
+    def test_the_welcome_panel_offers_it_and_the_click_opens_it(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen",
+                                 probe="#browse .brow;.welcome #browseopen"))
+        self.assertTrue(answers(dom, "probe")[".welcome #browseopen"],
+                        "the button is not on the welcome panel")
+        self.assertTrue(answers(dom, "probe")["#browse .brow"], "no rows were rendered")
+        self.assertFalse(hidden(dom, "browse"))
+        self.assertTrue(hidden(dom, "welcome"), "the welcome panel is still showing underneath")
+        self.assertTrue(hidden(dom, "results"))
+
+    def test_it_lists_every_entry_in_the_database_exactly_once(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen"))
+        listed = browse_rows(dom)
+        want = sorted(a["entry_id"] for a in self.entries())
+        self.assertEqual(want, sorted(listed))
+        self.assertEqual(len(listed), len(set(listed)), "an entry is listed twice")
+
+    def test_it_says_it_is_not_a_recommendation(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen"))
+        said = text_of(browse_section(dom))
+        self.assertIn("not a recommendation", said)
+        self.assertIn("Look up a target", said)
+        self.assertIn("%d assay types" % len(self.entries()), said)
+
+    def test_it_shows_no_cards_no_meters_and_no_percentages(self):
+        """Everything a card says about fit answers "for this protein", and there is no protein.
+
+        Asserted on the rows, not the whole section: the banner's job is to say that occurrence
+        percentages are missing, so it contains the word this test is looking for the absence of.
+        """
+        body = browse_body(self.finished(dump(HARNESS, drive="#browseopen")))
+        self.assertNotIn('class="card', body)
+        self.assertNotIn('class="meter', body)
+        self.assertNotIn("occurrence", body.lower())
+        self.assertNotIn("not typical for your plate format", body)
+        self.assertNotRegex(text_of(body), r"\d%",
+                            "a percentage reached a view that has no protein to compute one from")
+
+    def test_the_groups_are_the_three_stages_and_add_up(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen"))
+        section = browse_section(dom)
+        counts = [int(n) for n in re.findall(r"<h3>[^<(]+\((\d+)\)</h3>", section)]
+        self.assertEqual(3, len(counts), "expected one group per stage")
+        self.assertEqual(len(self.entries()), sum(counts),
+                         "the group counts do not add up to the database")
+
+    def test_hts_suitability_is_shown_only_where_it_was_measured(self):
+        """It is counted per assay type from public deposits, so it is honest with no protein --
+        but only for the entries that have enough records to carry a level."""
+        db = json.loads(read(os.path.join(DOCS, "assay_db.json")))
+        measured = len(db["screening_stats"])
+        section = browse_section(self.finished(dump(HARNESS, drive="#browseopen")))
+        self.assertEqual(len(db["assays"]) - measured,
+                         len(re.findall(r"<span>HTS not measured</span>", section)))
+        self.assertIn("%d of %d entries" % (measured, len(db["assays"])), text_of(section))
+
+    def test_a_link_opens_it_directly_and_the_address_says_so(self):
+        dom = self.finished(dump(HARNESS, fragment="#b=1"))
+        self.assertFalse(hidden(dom, "browse"))
+        self.assertTrue(browse_rows(dom))
+        self.assertIn("b=1", field(dom, "hash"))
+
+    def test_choosing_a_protein_closes_it(self):
+        """A link that names both must show the recommendations, not the catalogue beside them."""
+        dom = self.finished(dump(HARNESS, fragment="#b=1&p=BRD4&a=O60885&e=inhibition"))
+        self.assertTrue(hidden(dom, "browse"),
+                        "the catalogue is on screen next to a real result")
+        self.assertFalse(hidden(dom, "results"))
+        self.assertTrue(cards(dom), "no cards were rendered for BRD4")
+        self.assertNotIn("b=1", field(dom, "hash"),
+                         "the address still says browse, so copying this link would open the wrong view")
+
+    def test_the_back_button_returns_to_the_welcome_panel(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen;#browseclose"))
+        self.assertTrue(hidden(dom, "browse"))
+        self.assertFalse(hidden(dom, "welcome"))
+        self.assertEqual("", field(dom, "hash"))
+
+    def test_a_row_expands_to_the_entry_s_own_facts(self):
+        dom = self.finished(dump(HARNESS, drive="#browseopen;#b-K1 > summary",
+                                 read_props="#b-K1@open"))
+        self.assertEqual("true", answers(dom, "read")["#b-K1@open"])
+        body = re.search(r'<details class="brow" id="b-K1".*?</details>',
+                         browse_section(dom), re.S)
+        self.assertIsNotNone(body)
+        said = text_of(body.group(0))
+        for label in ("Measures", "Why use it", "Readouts", "Applies to"):
+            with self.subTest(field=label):
+                self.assertIn(label, said)
+        k1 = [a for a in self.entries() if a["entry_id"] == "K1"][0]
+        self.assertIn(k1["readouts"][0][:30], said)
+
+    def test_nothing_renders_as_undefined(self):
+        section = browse_section(self.finished(dump(HARNESS, drive="#browseopen")))
+        said = text_of(section)
+        for bad in ("undefined", "NaN", "[object Object]"):
+            with self.subTest(token=bad):
+                self.assertNotIn(bad, said)
+
+
 if __name__ == "__main__":
     unittest.main()

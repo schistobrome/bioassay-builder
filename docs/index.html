@@ -118,7 +118,20 @@
         <h2>Start with your target</h2>
         <p style="margin:0;color:var(--muted)">Recommendations appear once you have told the app three things.</p>
         <ol><li>Which protein</li><li>Which part of it your construct covers</li><li>Whether you want inhibition, activation or degradation</li></ol>
+        <p style="margin:0"><button class="btn small" id="browseopen">Browse the whole playbook</button> <span class="note">Every assay type in the database, with no protein chosen and no usage numbers.</span></p>
       </div>
+      <!-- The whole playbook, listed. Deliberately not cards: a card carries the occurrence meter, the
+           HTS meter, the dimming and the plate-format warning, all of which answer "for this protein",
+           and 128 of them with those numbers blank would read as a result that came back empty. This
+           is a table of what exists, and it says so. -->
+      <section id="browse" hidden aria-label="The whole playbook">
+        <div class="browsehead">
+          <h2>The whole playbook <span class="meta" id="browsecount"></span></h2>
+          <button class="btn small" id="browseclose">Back to the start</button>
+        </div>
+        <div class="exbanner" id="browsenote"></div>
+        <div id="browsebody"></div>
+      </section>
       <div id="results" hidden>
         <div class="summary" id="summary"></div>
         <div class="flow" id="flow"></div>

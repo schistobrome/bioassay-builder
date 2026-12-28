@@ -132,6 +132,7 @@ const $ = id => document.getElementById(id);
 const INST_DEFAULT=["plate","htrf","cell"];   /* must match the checkboxes ticked in the HTML */
 const S = {inst:new Set(INST_DEFAULT),prot:null,start:1,end:1,stage:0,effect:null,unspec:false,sort:'relevance',scope:new Set(Object.keys(SCOPES)),avail:new Set(Object.keys(AVAIL)),cats:new Set(Object.keys(CATS)),plates:new Set(),plan:new Set(),open:new Set(),papersOpen:false,probesOpen:false,
   usageMissing:[],   /* scopes whose usage shard would not load: said on screen, not read as 0% */
+  browse:false,      /* the whole-playbook list is open instead of the welcome panel */
   examples:false};   /* the loaded rows include demo placeholders (a --include-examples build) */
 const split = s => (s||"").split(/[;|]/).map(x=>x.trim()).filter(Boolean);
 const isCell = r => /cell/i.test(r.scope||"") && !/free/i.test(r.scope||"");
@@ -642,7 +643,13 @@ function safetyNote(shownIds){
 function render(){
   writeHash();   /* every state change reaches here, so this is the one place the address bar is kept in step */
   const ready=S.stage>=3;
-  $("welcome").hidden=ready; $("results").hidden=!ready; $("p2").hidden=!ready; $("p3").hidden=!ready;
+  /* The browse list stands in for the welcome panel, never for a result: choosing a protein closes
+     it, so the page cannot show the catalogue and the recommendations at the same time and leave a
+     reader wondering which one answers their question. */
+  const browsing=S.browse&&!ready;
+  $("browse").hidden=!browsing;
+  $("welcome").hidden=ready||browsing; $("results").hidden=!ready; $("p2").hidden=!ready; $("p3").hidden=!ready;
+  if(browsing&&!$("browsebody").children.length) renderBrowse();
   if(!ready) return;
   const P=D.proteins[S.prot], classes=protClasses(P);
   const stat={}; classes.forEach(c=>stat[c.id]=classStatus(c));
@@ -829,6 +836,58 @@ function minedPapers(shownIds){
   /* :not(.probes) because the probes block above is also a details.papers and comes first. */
   const el=$("summary").querySelector("details.papers:not(.probes)");
   if(el) el.ontoggle=()=>{S.papersOpen=el.open};      /* survives the next render */
+}
+/* ---- the whole playbook, with no protein chosen ----
+   Everything here is a property of the entry itself. Nothing is filtered, nothing is ordered by
+   relevance and nothing is dimmed, because all three need a protein, and a list that looked like
+   the real answer with its numbers missing would be worse than no list. The one measured figure
+   shown is HTS suitability, which is counted per entry from public screening deposits and does not
+   depend on the target (see screening_block in tools/build_db.py).
+
+   Roles come from the entry's own `role` field rather than mainRole(), which re-files G7 under
+   Confirmation for a lab with no LC-MS: that is advice for a lab, and this view is a catalogue. */
+const declaredRole = r => (split(String(r.role||"").replace(/ or /g,";"))[0]||"primary").toLowerCase();
+/* Every kit that lists the entry, including the ones scoped to particular targets. kitsFor() is the
+   protein-aware version and cannot run here -- it builds a RegExp from S.prot, which is null. */
+const allKitsFor = r => D.kits.filter(kt=>split(kt.applies_to_entries).includes(r.entry_id));
+const classLabel = id => {const c=D.function_classes.find(x=>x.class_id===id);return c?c.label:id};
+function renderBrowse(){
+  const rows=D.playbook;
+  $("browsecount").textContent=`${rows.length} assay types`;
+  const withLevel=rows.filter(r=>D.screening[r.entry_id]).length;
+  $("browsenote").innerHTML=`This is everything in the database, not a recommendation: no protein is `
+    +`chosen, so there are no occurrence percentages, no plate-format warnings and nothing is ruled `
+    +`in or out. Look up a target to get those. HTS suitability is shown where it has been measured `
+    +`(${withLevel} of ${rows.length} entries), because it is counted per assay type and does not `
+    +`depend on the protein.`;
+  let html="";
+  for(const [k,n,d] of ROLES){
+    const g=rows.filter(r=>declaredRole(r)===k);
+    html+=`<div class="bgroup"><h3>${n} (${g.length})</h3><p>${d}</p></div>`;
+    for(const r of g.slice().sort((a,b)=>pnum(a)-pnum(b)||a.entry_id.localeCompare(b.entry_id))){
+      const kits=allKitsFor(r), pf=platesOf(r), s=D.screening[r.entry_id];
+      const cl=split(r.classes), scoped=kits.filter(kt=>!/^(pan-class|many)/i.test(kt.target_scope||""));
+      const reads=split(r.readouts);
+      html+=`<details class="brow" id="b-${r.entry_id}">
+        <summary><span class="bname">${esc(r.assay_name)}</span><span class="bid">[${r.entry_id}]</span>
+          <span class="btags"><span>${CATS[r.assay_category]||esc(r.assay_category)}</span>
+          <span>${isCell(r)?"cell-based":"cell-free"}</span>
+          <span>${esc(r.development_priority)}</span>
+          <span>${pf.list.length?`${pf.list.join(" · ")}-well${pf.src==="curated"?"":" (est.)"}`:"plate format not known"}</span>
+          ${s?`<span>HTS ${LVL[s.level]||esc(s.level)}</span>`:`<span>HTS not measured</span>`}
+          ${kits.length?`<span>${kits.length} vendor option${kits.length>1?"s":""}</span>`:`<span>no kit recorded</span>`}</span>
+        </summary>
+        <div class="bbody"><dl>
+          <dt>Measures</dt><dd>${esc(r.measures)}</dd>
+          <dt>Why use it</dt><dd>${esc(r.rationale)}</dd>
+          <dt>Readouts</dt><dd>${reads.length?reads.map(esc).join(" · "):"none recorded"}</dd>
+          <dt>Applies to</dt><dd>${cl.length?cl.map(c=>esc(classLabel(c))).join(" · "):"no class recorded"}</dd>
+          ${s?`<dt>HTS suitability</dt><dd>${LVL[s.level]||esc(s.level)} — ${s.n_screening.toLocaleString("en-US")} of ${s.n_records.toLocaleString("en-US")} public assay records were primary screens</dd>`:""}
+          ${kits.length?`<dt>Vendor options</dt><dd>${kits.length} listed${scoped.length?`, ${scoped.length} scoped to particular targets`:""}. Look a target up to see which apply to it.</dd>`:""}
+        </dl></div></details>`;
+    }
+  }
+  $("browsebody").innerHTML=html;
 }
 function renderPlan(){
   const rows=D.playbook.filter(r=>S.plan.has(r.entry_id));
@@ -1085,6 +1144,9 @@ function writeHash(){
     if(P&&P.acc)q.push(["a",P.acc]);
     if(P&&!(S.start===1&&S.end===P.len))q.push(["r",S.start+"-"+S.end]);
   }
+  /* Only when it is actually on screen: once a protein is chosen the list is closed, and a link
+     that still said b=1 would open on the catalogue instead of the view it was copied from. */
+  if(S.browse&&S.stage<3)q.push(["b","1"]);
   if(S.effect)q.push(["e",S.effect]);
   if(S.unspec)q.push(["u","1"]);
   if(!sameSet(S.inst,new Set(INST_DEFAULT)))q.push(["i",packSet(S.inst)]);
@@ -1143,7 +1205,7 @@ function syncControls(){
 function resetChoices(){
   refill(S.inst,INST_DEFAULT);refill(S.scope,Object.keys(SCOPES));refill(S.avail,Object.keys(AVAIL));
   refill(S.cats,Object.keys(CATS));refill(S.plates,[]);refill(S.plan,[]);refill(S.open,[]);
-  S.sort="relevance";S.unspec=false;S.effect=null;
+  S.sort="relevance";S.unspec=false;S.effect=null;S.browse=false;
 }
 let opening=false;        /* applyHash awaits the network; a second link must not interleave with it */
 async function applyHash(raw){
@@ -1156,6 +1218,7 @@ async function applyHash(raw){
        and which ones it needs depends on S.effect (see its own comment), so restoring the direction
        afterwards would fetch for one view and then draw another. */
     if(h.e&&EFFECT_KEYS.has(h.e))S.effect=h.e;
+    if(h.b!=null)S.browse=h.b==="1";
     if(h.u!=null)S.unspec=h.u==="1";
     readSet(h.i,S.inst,INST_KEYS);
     readSet(h.sc,S.scope,new Set(Object.keys(SCOPES)));
@@ -1216,6 +1279,11 @@ function copyText(t){
   try{Promise.resolve(navigator.clipboard.writeText(t)).catch(()=>{});}catch(_){}
   return ok;
 }
+/* The list is built once and kept: 128 rows of markup, and rebuilding it on every render would
+   throw away which rows the reader had expanded. render() calls renderBrowse() only when the
+   container is still empty. */
+$("browseopen").onclick=()=>{S.browse=true;render();$("browse").scrollIntoView({block:"start"});};
+$("browseclose").onclick=()=>{S.browse=false;render();};
 $("copylink").onclick=()=>{
   writeHash();
   const note=$("copylinknote");
