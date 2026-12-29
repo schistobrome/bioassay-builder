@@ -300,6 +300,129 @@ class TestAggregate(FakeCache):
         self.assertEqual(plates["plate:384"]["n_campaigns_classifiable"], "3")
 
 
+# ------------------------------------------------------------------- how much of a gap a visitor would miss
+
+# A second class, so a protein can hold two. Its entry names the radiometric assay in its own words,
+# which the Radiometric pattern matches on "scintillation".
+TWO_CLASS_ASSAYS = ASSAYS + [
+    {"entry_id": "X1", "classes": "transporter", "scope": "cell-free", "evidence_labels": "Kinase activity",
+     "readouts": "scintillation counting"},
+]
+
+
+class TestWhatAVisitorWouldActuallyMiss(FakeCache):
+    """readout_suggestions.csv says whether a class lists a technology. That is true and not the whole
+    question, because nobody looks at a class: they look at a protein, and they see the entries of every
+    class it holds. A technology this class omits may still be on screen through another class, or the
+    campaign that used it may carry a second readout that is listed. Each row carries that split so the
+    queue can be read for what is actually invisible."""
+
+    def all_rows(self):
+        return read_csv(os.path.join(bd.OUTDIR, "readout_suggestions.csv"))
+
+    def rows(self):
+        """Keyed by class and technology, which is unique in every test here but one: a campaign with two
+        function labels produces two rows that differ only in the function, and that test reads the list."""
+        return {(r["class_id"], r["technology"]): r for r in self.all_rows()}
+
+    def test_another_class_of_the_same_protein_showing_it_is_not_something_a_visitor_misses(self):
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric"])],
+                     classes=("protein_kinase", "transporter"))
+        self.run_aggregate(assays=TWO_CLASS_ASSAYS)
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        self.assertEqual(row["suggestion"], "NOT in any playbook readout list for this class")
+        self.assertEqual(row["shown_via_another_class"], "1")
+        self.assertEqual(row["this_label_alone"], "0")
+        self.assertEqual(row["classes_showing_it_instead"], "transporter (1)")
+
+    def test_a_campaign_that_also_used_a_listed_readout_is_riding_with_it(self):
+        """The campaign is on screen under the readout the class does list, so the technology missing
+        from the playbook costs the visitor nothing on this campaign."""
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric", "TR-FRET / HTRF"])])
+        self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        self.assertEqual(row["riding_with_a_covered_label"], "1")
+        self.assertEqual(row["this_label_alone"], "0")
+        self.assertEqual(row["covered_labels_it_rides_with"], "TR-FRET / HTRF (1)")
+
+    def test_the_residue_is_the_campaigns_nothing_else_shows(self):
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric"])])
+        res = self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        self.assertEqual(row["this_label_alone"], "1")
+        self.assertEqual(row["shown_via_another_class"], "0")
+        self.assertEqual(row["riding_with_a_covered_label"], "0")
+        self.assertEqual(row["classes_showing_it_instead"], "")
+        self.assertEqual(row["covered_labels_it_rides_with"], "")
+        self.assertEqual((res["suggestions_unseen"], res["unseen_campaigns"]), (1, 1))
+
+    def test_the_three_add_up_to_the_protein_campaigns_counted(self):
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric"]),
+                                    camp("doc:D2", t=["Radiometric", "TR-FRET / HTRF"])],
+                     classes=("protein_kinase", "transporter"))
+        self.summary("P2", "KIN2", [camp("doc:D3", t=["Radiometric"])])
+        self.run_aggregate(assays=TWO_CLASS_ASSAYS)
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        parts = [int(row[k]) for k in ("shown_via_another_class", "riding_with_a_covered_label",
+                                       "this_label_alone")]
+        self.assertEqual([2, 0, 1], parts)        # KIN1's two ride on transporter; KIN2 has no second class
+        self.assertEqual(int(row["protein_campaigns"]), sum(parts))
+
+    def test_a_campaign_shared_by_two_proteins_is_two_protein_campaigns(self):
+        """n_campaigns beside it counts that campaign once, because the class saw one campaign. The split
+        is in protein-campaigns because it is the protein a visitor arrives with, and the same campaign is
+        missing from the page twice. The two columns are different units and the header says so."""
+        self.summary("P1", "KIN1", [camp("pc:100", t=["Radiometric"])])
+        self.summary("P2", "KIN2", [camp("pc:100", t=["Radiometric"])])
+        self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        self.assertEqual(row["n_campaigns"], "1")
+        self.assertEqual(row["protein_campaigns"], "2")
+        self.assertEqual(row["this_label_alone"], "2")
+
+    def test_two_function_labels_make_two_rows_but_not_two_campaigns(self):
+        """Each row is a real queue item and counts the campaign, so the rows cannot simply be summed.
+        The headline figure is counted per class and technology, which is why it is not 2 here."""
+        self.summary("P1", "KIN1", [camp("doc:D1", f=["Kinase activity", "Hydrolase activity"],
+                                         t=["Radiometric"])])
+        res = self.run_aggregate()
+        both = [r for r in self.all_rows() if r["technology"] == "Radiometric"]
+        self.assertEqual(2, len(both))
+        self.assertEqual({"Kinase activity", "Hydrolase activity"},
+                         {r["function_label"] for r in both})
+        self.assertEqual(["1", "1"], sorted(r["this_label_alone"] for r in both))
+        self.assertEqual((2, 1), (res["suggestions_unseen"], res["unseen_campaigns"]))
+
+    def test_a_covered_row_is_left_blank_rather_than_counted_as_nothing_missing(self):
+        """Zeros would read as a measurement. There is nothing to miss, which is a different statement."""
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Thermal shift (DSF)"])])
+        self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Thermal shift (DSF)")]
+        self.assertEqual(row["suggestion"], "covered")
+        for col in ("protein_campaigns", "shown_via_another_class", "riding_with_a_covered_label",
+                    "this_label_alone", "classes_showing_it_instead", "covered_labels_it_rides_with"):
+            self.assertEqual("", row[col], col)
+
+    def test_a_technology_with_no_label_row_is_left_blank_too(self):
+        """Its coverage is unknown, so whether anything shows it is unknown as well."""
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Haunted resonance imaging"])])
+        res = self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Haunted resonance imaging")]
+        self.assertTrue(row["suggestion"].startswith("cannot judge"))
+        self.assertEqual("", row["this_label_alone"])
+        self.assertEqual((0, 0), (res["suggestions_unseen"], res["unseen_campaigns"]))
+
+    def test_an_unjudgeable_second_readout_does_not_count_as_covering_the_campaign(self):
+        """It might be listed somewhere, but nothing in the data says so. Counting it as cover would
+        shrink the queue on a guess; counting it as absent overstates the residue instead, which is the
+        direction that cannot hide work."""
+        self.summary("P1", "KIN1", [camp("doc:D1", t=["Radiometric", "Haunted resonance imaging"])])
+        self.run_aggregate()
+        row = self.rows()[("protein_kinase", "Radiometric")]
+        self.assertEqual(row["this_label_alone"], "1")
+        self.assertEqual(row["riding_with_a_covered_label"], "0")
+
+
 class TestBindingDBAliases(unittest.TestCase):
 
     def test_one_to_one_text_match(self):

@@ -187,6 +187,12 @@ def main(argv=None):
         for c in split(g["classes"]):
             genes_by_class[c].append(g)
     not_covered = collections.Counter(s["class_id"] for s in suggestions if s["suggestion"] != "covered")
+    # The same rows counted the way a visitor meets them. A technology this class does not list is still
+    # on screen if another class the protein holds lists it, or if the campaign carries a second readout
+    # that is listed; readout_suggestions.csv measures that split per row. Counting only the residue
+    # keeps the per-class queue from pointing at work with nothing to show for it.
+    unseen = collections.Counter(s["class_id"] for s in suggestions
+                                 if s["suggestion"] != "covered" and int(s.get("this_label_alone") or 0))
     proteome = proteome_classes(args.uniprot_tsv, class_rows) if args.uniprot_tsv else {}
     with_data = {g["accession"] for g in genes if int(g["n_campaigns"] or 0) > 0}
     proteome_by_class = collections.defaultdict(set)
@@ -224,6 +230,7 @@ def main(argv=None):
             "pct_no_function_label": round(int(gaps.get(c, {}).get("no_function_label") or 0) / n_c, 3) if n_c else "",
             "pct_no_technology_label": round(int(gaps.get(c, {}).get("no_technology_label") or 0) / n_c, 3) if n_c else "",
             "readout_suggestions_not_in_playbook": not_covered.get(c, 0),
+            "readout_suggestions_a_visitor_would_miss": unseen.get(c, 0),
         })
     write(os.path.join(AUDIT, "gaps_by_class.csv"), class_out, list(class_out[0].keys()))
 

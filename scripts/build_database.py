@@ -1716,6 +1716,85 @@ def aggregate(args, assays, classes_rows, stamp):
         items = split(a.get("readouts", ""))
         for c in split(a.get("classes")):
             readouts_by_class[c].append((a["entry_id"], items))
+
+    cover_memo = {}
+
+    def covering_entries(cls, tech):
+        """Entries of this class, plus the generic ones, whose readouts name this technology.
+
+        Empty for a technology with no label row: that is "we cannot tell", not "nothing covers it",
+        and the caller has to keep the two apart."""
+        key = (cls, tech)
+        if key not in cover_memo:
+            pat = label_pat.get(tech)
+            listed = readouts_by_class.get(cls, []) + readouts_by_class.get("generic", [])
+            cover_memo[key] = (sorted({e for e, items in listed if any(pat.search(i) for i in items)})
+                               if pat else [])
+        return cover_memo[key]
+
+    # How much of each gap a visitor would actually miss.
+    #
+    # "NOT in any playbook readout list for this class" is true and still overstates the gap, because a
+    # visitor does not look at a class: they look at a protein, and they see the entries of every class
+    # that protein holds, each with all of its readouts. Measured over the 76 pairs above 100 campaigns
+    # (review chunk 30), of 40,113 protein-campaigns 56% were already on screen through another class the
+    # protein holds and 24% rode with a readout the class does list, leaving 20% that nothing shows. A
+    # queue that counts all three alike sends curation work at rows where there is nothing to see.
+    #
+    # So each row carries the split as well as the verdict. Counted per protein-campaign, which is not
+    # the same unit as n_campaigns beside it: a campaign run against three proteins of the class is one
+    # campaign and three protein-campaigns, and it is the protein that a visitor arrives with. The three
+    # columns add up to protein_campaigns.
+    #
+    #   shown_via_another_class       another class this protein holds lists this technology
+    #   riding_with_a_covered_label   no class shows this technology, but the same campaign carries
+    #                                 another one that is listed, so the campaign itself is represented
+    #   this_label_alone              neither: this is the residue, and the only honest queue
+    #
+    # A technology with no readout_labels.csv row counts as covering nothing, so a campaign riding with
+    # one of those is filed under this_label_alone. That overstates the residue rather than hiding it,
+    # which is the safe direction for a work queue; the unjudged list below names them.
+    VISIBILITY = ("shown_via_another_class", "riding_with_a_covered_label", "this_label_alone")
+    split_counts = collections.defaultdict(collections.Counter)     # (class, function, technology) -> the three
+    rides_with = collections.defaultdict(collections.Counter)       # ... -> covered technology -> n
+    shown_by = collections.defaultdict(collections.Counter)         # ... -> the other class -> n
+    # The same counts keyed without the function label. A campaign labelled with two functions produces
+    # two rows and is counted in both, which is right per row and wrong as a total, so the headline
+    # figure is summed from here instead of across the rows.
+    pair_counts = collections.defaultdict(collections.Counter)      # (class, technology) -> the three
+    for s in summaries:
+        classes = [c for c in s["classes"] if c != "generic"]
+        if not classes:
+            continue
+        for c in s["campaigns"]:
+            techs, funcs = c["t"], c["f"]
+            if not techs or not funcs:
+                continue
+            shows = {t: [cl for cl in classes if covering_entries(cl, t)] for t in techs}
+            for t in techs:
+                riders = [o for o in techs if o != t and shows[o]]
+                for cls in classes:
+                    if cls in shows[t]:
+                        continue                # this class lists it: there is no gap row to explain
+                    if shows[t]:
+                        where = "shown_via_another_class"
+                    elif riders:
+                        where = "riding_with_a_covered_label"
+                    else:
+                        where = "this_label_alone"
+                    pair_counts[(cls, t)][where] += 1
+                    for f in funcs:
+                        key = (cls, f, t)
+                        split_counts[key][where] += 1
+                        if where == "shown_via_another_class":
+                            shown_by[key].update(shows[t])
+                        elif where == "riding_with_a_covered_label":
+                            rides_with[key].update(riders)
+
+    def top_names(counter, n=3):
+        return "; ".join("%s (%d)" % (name, k) for name, k in (counter or {}).most_common(n)) \
+            if counter else ""
+
     suggestions = []
     unjudged = set()
     for cls, camps in class_merged.items():
@@ -1729,8 +1808,7 @@ def aggregate(args, assays, classes_rows, stamp):
                 continue
             pat = label_pat.get(t)
             # generic entries (thermal shift, SPR, ITC ...) apply to every class, so they count as covering it too
-            listed = readouts_by_class.get(cls, []) + readouts_by_class.get("generic", [])
-            covered = sorted({e for e, items in listed if any(pat.search(i) for i in items)}) if pat else []
+            covered = covering_entries(cls, t)
             if not pat:
                 # Say so instead of reporting a gap by default: build_db.py already warns about a technology
                 # term with no label row, and a silent "not in the playbook" here would contradict it.
@@ -1738,20 +1816,36 @@ def aggregate(args, assays, classes_rows, stamp):
                 verdict = "cannot judge: no data/readout_labels.csv row for this technology"
             else:
                 verdict = "covered" if covered else "NOT in any playbook readout list for this class"
-            suggestions.append({"class_id": cls, "function_label": f, "technology": t, "n_campaigns": n,
-                                "n_proteins_in_class": len(gene_count[cls]),
-                                "playbook_entries_listing_it": "; ".join(covered),
-                                "suggestion": verdict})
+            row = {"class_id": cls, "function_label": f, "technology": t, "n_campaigns": n,
+                   "n_proteins_in_class": len(gene_count[cls]),
+                   "playbook_entries_listing_it": "; ".join(covered),
+                   "suggestion": verdict}
+            # The split answers "would a visitor miss it", which only has an answer once coverage is
+            # settled. A covered row has nothing to miss and an unjudged one cannot be measured, so both
+            # are left blank rather than filled with zeros that would read as a measurement.
+            counts = split_counts.get((cls, f, t), collections.Counter())
+            blank = verdict == "covered" or not pat
+            row["protein_campaigns"] = "" if blank else sum(counts[k] for k in VISIBILITY)
+            for k in VISIBILITY:
+                row[k] = "" if blank else counts[k]
+            row["classes_showing_it_instead"] = "" if blank else top_names(shown_by.get((cls, f, t)))
+            row["covered_labels_it_rides_with"] = "" if blank else top_names(rides_with.get((cls, f, t)))
+            suggestions.append(row)
     if unjudged:
         log("  %d technology term(s) have no data/readout_labels.csv row, so their coverage is unknown: %s"
             % (len(unjudged), ", ".join(sorted(unjudged))))
     write_csv(os.path.join(OUTDIR, "readout_suggestions.csv"), suggestions,
               ["class_id", "function_label", "technology", "n_campaigns", "n_proteins_in_class",
-               "playbook_entries_listing_it", "suggestion"])
+               "playbook_entries_listing_it", "suggestion", "protein_campaigns"] + list(VISIBILITY)
+              + ["classes_showing_it_instead", "covered_labels_it_rides_with"])
+    unseen = [s for s in suggestions if s["suggestion"] != "covered" and (s["this_label_alone"] or 0)]
+    unseen_pairs = {(s["class_id"], s["technology"]) for s in unseen}
     no_labels = [a["entry_id"] for a in assays if not (a.get("evidence_labels") or a.get("evidence_function"))]
     return {"proteins": len(summaries), "upgraded": n_upgraded, "panels": len(panels), "panel_min": panel_min,
             "reclassed": n_reclassed, "with_bindingdb": n_bdb, "with_plates": n_plates, "with_conditions": n_conds, "condition_rows": len(cond_rows), "rows": len(unique),
             "suggestions": sum(1 for s in suggestions if s["suggestion"] != "covered"),
+            "suggestions_unseen": len(unseen),
+            "unseen_campaigns": sum(pair_counts[p]["this_label_alone"] for p in unseen_pairs),
             "entries_without_evidence_labels": no_labels}
 
 
@@ -2158,6 +2252,11 @@ def main(argv=None):
                " (run scripts/conditions.py first to add them)"))
         log("  effect counts: build_output/effect_by_gene.csv and effect_by_class.csv; gaps: function_gaps.csv")
         log("  readout suggestions not yet in the playbook: %d (build_output/readout_suggestions.csv)" % res["suggestions"])
+        # The second number is the one worth acting on: the rest are already on screen through another
+        # class the protein holds, or ride with a readout the class does list. See the comment on the
+        # visibility split in aggregate().
+        log("    of those, %d would be missed by a visitor (%d protein-campaigns nothing else shows)"
+            % (res["suggestions_unseen"], res["unseen_campaigns"]))
         if res["entries_without_evidence_labels"]:
             log("  playbook entries with no evidence_labels (cannot get usage rows yet): %d" % len(res["entries_without_evidence_labels"]))
     if args.merge:

@@ -281,6 +281,27 @@ nothing, exiting 2 when the committed file is out of date. One result worth know
 route, a sentence-meaning model, has labeled nothing, because the two optional packages in
 `requirements.txt` have never been installed for a build.
 
+**The readout gap queue counts what a visitor would miss, not what a class omits.** Step 5 writes
+`build_output\readout_suggestions.csv`: technologies campaigns demonstrably used for a function class
+that no playbook entry for that class lists. There are **1,187** of those, and most of them are not
+work. Nobody looks at a class: they look at a protein, and the page shows them the entries of every
+class that protein holds. So each row also carries the split, counted in protein-campaigns:
+`shown_via_another_class` (another class the protein holds lists this technology),
+`riding_with_a_covered_label` (no class lists it, but the same campaign used a second readout that is
+listed, so the campaign is already on the page under that one), and `this_label_alone` — the residue.
+Across the whole file that residue is **723 rows and 8,475 protein-campaigns**, and the build log
+prints both numbers. The last two columns name the classes and the readouts doing the covering, so a
+row can be checked rather than believed. `tools\audit_gaps.py` carries the same pair per class as
+`readout_suggestions_not_in_playbook` and `readout_suggestions_a_visitor_would_miss`.
+
+Three cautions. The split is in **protein-campaigns** and `n_campaigns` beside it is in campaigns: one
+campaign run against forty kinases is one campaign and forty protein-campaigns, and it is the protein
+a visitor arrives with. The rows **cannot be summed** — a campaign labelled with two functions makes
+two rows and is counted in both, which is why the log's figure is counted per class and technology
+instead. And a technology with no `data\readout_labels.csv` row counts as covering nothing, so a
+campaign riding with one of those is filed under `this_label_alone`: that overstates the residue
+rather than hiding it, which is the safe direction for a work queue.
+
 **Before you commit, run one command.** `py tools\publish_check.py` does step 6 and step 7 together
 and tells you what to commit. It builds `data\` into a temporary folder and compares it with `docs\`
 byte for byte; if they already match it writes nothing, since a rebuild would only restamp
