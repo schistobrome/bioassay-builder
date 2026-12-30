@@ -32,6 +32,10 @@ PROBE_RATING_MAX = 4.0
 # screening_stats.csv is -- it is measured from build_cache/m2_data, which is not committed, so a
 # clone cannot regenerate it. When it is absent the page simply does not explain the routes.
 LABEL_PATHS = os.path.join(DATA, "label_paths.csv")
+# data/class_readouts.csv, written by tools/class_readouts.py: per function class and technology, how
+# many campaigns used a method. Optional for the same reason as the two above -- it is measured from
+# build_cache/summary, which is not committed. When it is absent the page shows no gap line.
+CLASS_READOUTS = os.path.join(DATA, "class_readouts.csv")
 # The routes each axis can take. This mirrors PATHS in tools/label_paths.py, declared again rather
 # than imported because this file deliberately imports nothing from the pipeline (see the
 # method_versions comment in main()). tests/test_label_paths.py pins the two lists together, so a
@@ -453,6 +457,94 @@ def label_paths_block(method_versions, retrieved_on):
             "campaigns": sorted(totals)[0] if totals else None, "axes": axes}
 
 
+def class_readouts_block(class_ids, label_names, method_versions, retrieved_on):
+    """Methods campaigns used that the playbook may not describe, from data/class_readouts.csv.
+
+    The file holds counts and no verdict: for one function class and one technology, how many
+    campaigns used it, and how many of those named no other method. Whether the playbook covers it is
+    decided in the page, by matching data/readout_labels.csv patterns against the readouts of the
+    entries actually on screen for the protein the reader looked up. That is deliberate. Coverage
+    depends on the reader -- a protein in two classes is shown both classes' entries -- and a stored
+    verdict would go stale the moment a readout is added to assays.csv, in a file a clone cannot
+    re-measure. Counts do not go stale that way.
+
+    Which is why the technology must have a readout_labels.csv row: without a pattern the page cannot
+    test coverage, so the row could only ever be published as a gap on no evidence. tools/class_readouts.py
+    leaves those out; this refuses them, because the two tables can be edited apart.
+
+    The stamp is checked the same way label_paths.csv's is, and for the same reason: a relabel that
+    nobody re-measured would otherwise ship counts describing labels other than the ones published.
+    """
+    if not os.path.exists(CLASS_READOUTS):
+        return None
+    rows = read("class_readouts.csv")
+    if not rows:
+        err("class_readouts.csv has no rows; run python tools/class_readouts.py or delete the file")
+        return None
+    faults = len(ERRORS)
+    out, seen, dates, versions = {}, set(), set(), set()
+    for r in rows:
+        cls, tech = (r.get("class_id") or "").strip(), (r.get("technology") or "").strip()
+        where = "class_readouts.csv %s/%s" % (cls or "(blank class_id)", tech or "(blank technology)")
+        if cls not in class_ids:
+            err("%s: not a class in data/function_classes.csv" % where)
+            continue
+        if tech not in label_names:
+            err("%s: no data/readout_labels.csv row for this technology, so the page cannot tell "
+                "whether an assay already names it. Add a pattern for it, or re-run python "
+                "tools/class_readouts.py, which leaves such technologies out." % where)
+            continue
+        if (cls, tech) in seen:
+            err("%s: two rows for the same class and technology" % where)
+            continue
+        seen.add((cls, tech))
+        got = {}
+        for col in ("n_campaigns", "n_campaigns_sole_label", "n_proteins", "n_campaigns_in_class"):
+            value = num(r.get(col, ""), where)
+            if value is None or value < 0:
+                err("%s: %s must be a whole number that is not negative, got '%s'"
+                    % (where, col, r.get(col)))
+                got = None
+                break
+            got[col] = value
+        if got is None:
+            continue
+        # Each count is inside the next: campaigns that named this method alone are campaigns that
+        # named it, which are campaigns of the class. A file that breaks that is miscounted, and the
+        # page would show a gap bigger than the evidence behind it.
+        for inner, outer in (("n_campaigns_sole_label", "n_campaigns"),
+                             ("n_campaigns", "n_campaigns_in_class")):
+            if got[inner] > got[outer]:
+                err("%s: %s is %d, more than %s at %d"
+                    % (where, inner, got[inner], outer, got[outer]))
+                got = None
+                break
+        if got is None:
+            continue
+        if not got["n_proteins"] or not got["n_campaigns_sole_label"]:
+            err("%s: a row with no proteins or no sole-label campaigns says nothing and would "
+                "still be shown" % where)
+            continue
+        dates.add((r.get("retrieved_on") or "").strip())
+        versions.update(v for v in re.split(r"\|", r.get("method_version") or "") if v.strip())
+        out.setdefault(cls, []).append({"technology": tech, "campaigns": got["n_campaigns"],
+                                        "sole": got["n_campaigns_sole_label"],
+                                        "proteins": got["n_proteins"],
+                                        "class_campaigns": got["n_campaigns_in_class"]})
+    for what, got, want in (("labels stamped", versions, set(method_versions)),
+                            ("campaigns retrieved", {d for d in dates if d}, set(retrieved_on))):
+        if got and sorted(got) != sorted(want):
+            err("class_readouts.csv was measured from %s %s, but the usage rows carry %s. It counts "
+                "other labels than the ones being published: re-run python tools/class_readouts.py "
+                "after the relabel."
+                % (what, ", ".join(sorted(got)) or "nothing", ", ".join(sorted(want)) or "nothing"))
+    if len(ERRORS) > faults:
+        return None
+    for cls in out:                        # most-used first: the page shows the first few
+        out[cls].sort(key=lambda g: (-g["sole"], g["technology"]))
+    return out
+
+
 def tidy(text, limit=PROBE_TEXT_MAX):
     """Collapse the Portal's free text onto one line and cut it to a length a card can hold.
     35 potency_assay and 88 potency_assay_cells values contain a newline."""
@@ -868,6 +960,8 @@ def main():
     screen = screening_block(screening, entry_ids)
     versions = sorted({s[3] for s in sources if s[3]})
     paths = label_paths_block(versions, sorted({s[2] for s in sources if s[2]}))
+    gaps = class_readouts_block({c["class_id"] for c in classes}, {l[0] for l in readout_labels},
+                              versions, sorted({s[2] for s in sources if s[2]}))
     out = {
         # 0.3: readout_labels added (was hard-coded as TECH in docs/index.html)
         # 0.4: papers added (gene -> the crawl's papers for it, with links)
@@ -879,6 +973,8 @@ def main():
         #      the two curator ratings dropped from the assays block
         # 0.8: meta.label_paths added (how the campaign labels behind every occurrence number were
         #      produced, from data/label_paths.csv), and the page reads it
+        # 0.9: class_readouts added (per class, methods campaigns used, with campaign counts). The
+        #      page decides which of them no entry on screen lists; the file carries no verdict
         # method_versions is read off the rows rather than imported from scripts/m2_label.py on
         # purpose. RULES_VERSION there is the version of the rules as they stand now; what belongs
         # in the published file is the version that actually produced these labels. Importing the
@@ -890,7 +986,7 @@ def main():
         # label_paths says which of those rules actually fired, counted per route. It is null in a
         # clone without data/label_paths.csv, and the page then explains nothing rather than
         # guessing. Pinned by tests/test_label_paths.py.
-        "meta": {"schema_version": "0.8", "built_on": args.built_on,
+        "meta": {"schema_version": "0.9", "built_on": args.built_on,
                  "method_versions": versions, "label_paths": paths,
                  "last_curated": max([a.get("reviewed_on", "") for a in assays if a.get("reviewed_on")] or [None]),
                  "counts": {"assays": len(assays), "kits": len(kits), "usage_stats": len(stats),
@@ -952,6 +1048,10 @@ def main():
         # [label, pattern]: which words in an assay's curated readouts name each usage readout label.
         # The page compiles each pattern with new RegExp(pattern, "i").
         "readout_labels": readout_labels,
+        # class_id -> methods campaigns used for that class, with campaign counts and no verdict.
+        # The page works out which of them none of the entries on screen names, using the patterns
+        # above; see class_readouts_block(). null in a clone without data/class_readouts.csv.
+        "class_readouts": gaps,
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     for m in WARNINGS: print("WARNING:", m)

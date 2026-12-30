@@ -260,6 +260,7 @@ optional extras it describes but leaves commented out. CI runs on 3.12.
 | 5b. Chemical probes (optional) | `py scripts\probes_from_portal.py` | `data\public\chemical_probes_portal\ChemicalProbesPortal-*.csv`, `build_cache\m1_data\` | `data\probes.csv` |
 | 5c. HTS suitability | `py scripts\screening_from_pubchem.py` | `build_cache\m1_data\pubchem_raw\`, `build_cache\m2_data\`, `data\assays.csv`, `data\readout_labels.csv`, `data\usage_stats.csv` | `data\screening_stats.csv` |
 | 5d. Label provenance | `py tools\label_paths.py` | `build_cache\m2_data\`, `data\usage_stats.csv` | `data\label_paths.csv` |
+| 5e. Methods per class | `py tools\class_readouts.py` | `build_cache\summary\`, `data\function_classes.csv`, `data\readout_labels.csv`, `data\usage_stats.csv` | `data\class_readouts.csv` |
 | 6. Website data | `py tools\build_db.py` | `data\*.csv`, `data\config.json`, `crawl\` | `docs\assay_db.json` and `docs\usage\` |
 | 7. Checks (optional) | `py scripts\equipment_scan.py`, `py tools\audit_gaps.py`, `py -m unittest discover -s tests` | `build_cache\`, `build_output\`, `data\` | `build_output\equipment_*.csv`, `build_output\audit\` |
 
@@ -280,6 +281,30 @@ a build without it publishes nothing rather than guessing. `--check` prints the 
 nothing, exiting 2 when the committed file is out of date. One result worth knowing: the fourth
 route, a sentence-meaning model, has labeled nothing, because the two optional packages in
 `requirements.txt` have never been installed for a build.
+
+**The site says which methods it does not describe.** 128 entries do not cover everything public
+campaigns did, and an assay that is not in the playbook is indistinguishable, to a reader, from one
+nobody uses. Step 5e writes `data\class_readouts.csv`: per function class and technology, how many
+campaigns used it. The site shows, under the protein's header, the methods none of the entries on
+screen names.
+
+**That file carries counts and no verdict, which is the point.** Whether the playbook covers a method
+is decided at build and render time, by matching `data\readout_labels.csv` patterns against the
+readouts of the entries actually offered for the protein. Coverage depends on who is looking — a
+protein in two classes is shown both classes' entries, so a method either of them names is already
+there — and a stored verdict would be wrong the moment somebody adds a readout to `data\assays.csv`,
+in a file no clone can re-measure. Add a readout and the method stops being listed on the next build,
+with nothing else to do. TR-FRET is the worked example: BRD4 does not see it listed, because E4 and
+E9 name it, and HDAC1 does, because none of its twelve offered entries do.
+
+**The number quoted is `n_campaigns_sole_label`.** A campaign's text commonly yields three technology
+labels at once ("scintillation proximity" gives Radiometric, SPA and Radioligand binding together),
+and if the playbook lists any one of them the campaign is already on the page. The sole-label count
+takes only campaigns that named a single method, which no readout can be showing — so the figure
+cannot be inflated by coverage decided elsewhere. `n_campaigns` sits beside it for the curator.
+Rows need 10 sole-label campaigns to be written at all; that keeps 382 rows over 37 classes.
+
+**The curator's version of the same question** is `build_output\readout_suggestions.csv`, below.
 
 **The readout gap queue counts what a visitor would miss, not what a class omits.** Step 5 writes
 `build_output\readout_suggestions.csv`: technologies campaigns demonstrably used for a function class

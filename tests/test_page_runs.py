@@ -869,5 +869,139 @@ class TestTheWholePlaybookView(PageCase):
                 self.assertNotIn(bad, said)
 
 
+# ----------------------------------------------------------- methods the playbook does not describe
+
+def gap_note(dom):
+    """The block listing methods no entry on screen names, or "" when the page shows none."""
+    found = re.search(r'<details class="papers gaps".*?</details>', dom, re.S)
+    return found.group(0) if found else ""
+
+
+def gap_items(dom):
+    """[(method name, the campaign count shown beside it)] from the note."""
+    out = []
+    for li in re.findall(r"<li>(.*?)</li>", gap_note(dom), re.S):
+        found = re.match(r'\s*(.*?)\s*<span class="meta">([\d,]+)\s+campaign', li, re.S)
+        if found:
+            out.append((found.group(1).replace("&amp;", "&").strip(),
+                        int(found.group(2).replace(",", ""))))
+    return out
+
+
+def gap_methods(dom):
+    return [name for name, _ in gap_items(dom)]
+
+
+def published_db():
+    with io.open(os.path.join(DOCS, "assay_db.json"), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def published_gaps(class_id):
+    """What data/class_readouts.csv published for a class, as the page receives it."""
+    return {g["technology"]: g for g in (published_db()["class_readouts"] or {}).get(class_id, [])}
+
+
+# The classes these two demo proteins actually hold. Spelled out because getting one wrong makes a
+# check pass against the generic entries alone and prove far less than it looks like it proves.
+BRD4_CLASSES = ["epigenetic_reader"]
+HDAC1_CLASSES = ["epigenetic_deacetylase"]
+
+
+class TestMethodsThePlaybookDoesNotDescribe(PageCase):
+    """The page says which methods campaigns used for the target's class that no entry here names.
+
+    The published table carries counts and no verdict; coverage is decided in the page, against the
+    entries it offers for the protein on screen. These tests are mostly about that decision being
+    made correctly and stated honestly, because the claim "we do not have this" is one a reader will
+    believe without being able to check it.
+    """
+
+    def hdac1(self):
+        return self.finished(dump(HARNESS, "#p=HDAC1&a=Q13547&e=inhibition"))
+
+    def brd4(self):
+        return self.finished(dump(HARNESS, "#p=BRD4&a=O60885&e=inhibition"))
+
+    def test_it_appears_and_names_methods(self):
+        got = gap_methods(self.hdac1())
+        self.assertTrue(got, "no gap note rendered for HDAC1")
+        self.assertIn("Radiometric", got)
+
+    def test_a_method_an_entry_on_screen_names_is_not_called_missing(self):
+        """E4 and E9 both name TR-FRET, and they are offered for BRD4. Nothing in the epigenetic
+        eraser entries names it, so HDAC1 sees it listed. Same published row, opposite answers:
+        this is the reason coverage is decided here rather than stored in the table."""
+        self.assertIn("TR-FRET / HTRF", published_gaps(BRD4_CLASSES[0]))
+        self.assertNotIn("TR-FRET / HTRF", gap_methods(self.brd4()))
+        self.assertIn("TR-FRET / HTRF", gap_methods(self.hdac1()))
+
+    def test_every_method_it_names_really_is_named_by_no_entry_offered(self):
+        """The claim, checked against the published playbook rather than against the page's own
+        working: for each listed method, no entry of the protein's classes names it."""
+        db = published_db()
+        pats = {label: re.compile(p, re.I) for label, p in db["readout_labels"]}
+        for classes, dom in ((HDAC1_CLASSES, self.hdac1()), (BRD4_CLASSES, self.brd4())):
+            offered = [a for a in db["assays"] if set(a["classes"]) & (set(classes) | {"generic"})]
+            # A wrong class id would leave only the generic entries here and make the loop below
+            # prove almost nothing, so the fixture is checked before it is used.
+            self.assertGreater(len(offered), 8, classes)
+            self.assertTrue(gap_methods(dom), classes)
+            for name in gap_methods(dom):
+                self.assertIn(name, pats, "the page named a method with no published pattern")
+                hit = [a["entry_id"] for a in offered for item in a["readouts"]
+                       if pats[name].search(item)]
+                self.assertEqual([], hit, "%s is listed as missing but %s names it" % (name, hit))
+
+    def test_a_method_no_entry_names_is_the_only_kind_it_lists(self):
+        """The other direction: every published method the note leaves out is one an entry does
+        name. Without this, a note that simply listed nothing would pass the test above."""
+        db = published_db()
+        pats = {label: re.compile(p, re.I) for label, p in db["readout_labels"]}
+        offered = [a for a in db["assays"]
+                   if set(a["classes"]) & (set(HDAC1_CLASSES) | {"generic"})]
+        shown = set(gap_methods(self.hdac1()))
+        left_out = set(published_gaps(HDAC1_CLASSES[0])) - shown
+        self.assertTrue(left_out, "nothing was left out, so this proves nothing")
+        for name in left_out:
+            hit = [a["entry_id"] for a in offered if any(pats[name].search(i) for i in a["readouts"])]
+            self.assertTrue(hit, "%s is not listed as missing, but no entry names it" % name)
+
+    def test_the_count_is_the_sole_label_one_not_the_bigger_number(self):
+        """`campaigns` counts every campaign that used the method, including ones already on the page
+        under another readout. Quoting it would overstate the gap, often by several times."""
+        published = published_gaps(HDAC1_CLASSES[0])
+        checked = 0
+        for name, shown in gap_items(self.hdac1()):
+            self.assertIn(name, published)
+            checked += 1
+            self.assertEqual(published[name]["sole"], shown)
+            self.assertLessEqual(shown, published[name]["campaigns"])
+        self.assertGreater(checked, 0, "no listed method could be matched to the published table")
+        self.assertTrue(any(published[n]["campaigns"] > published[n]["sole"]
+                            for n, _ in gap_items(self.hdac1())),
+                        "no listed method has a larger campaign count, so this proves nothing")
+
+    def test_it_says_what_the_list_is_and_is_not(self):
+        said = text_of(gap_note(self.hdac1()))
+        self.assertIn("not a recommendation", said)
+        self.assertIn("no entry has been written for it", said)
+
+    def test_it_starts_closed_so_it_cannot_crowd_the_recommendations(self):
+        note = gap_note(self.hdac1())
+        self.assertTrue(note)
+        self.assertNotRegex(note[:60], r"<details[^>]*\sopen")
+
+    def test_the_catalogue_view_shows_no_such_note(self):
+        """No protein is chosen there, so there is no class to be missing anything from."""
+        self.assertEqual("", gap_note(self.finished(dump(HARNESS, drive="#browseopen"))))
+
+    def test_nothing_renders_as_undefined(self):
+        said = text_of(gap_note(self.hdac1()))
+        for bad in ("undefined", "NaN", "[object Object]"):
+            with self.subTest(token=bad):
+                self.assertNotIn(bad, said)
+
+
 if __name__ == "__main__":
     unittest.main()

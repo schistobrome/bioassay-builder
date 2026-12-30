@@ -19,7 +19,7 @@ function expandUsage(u){
 let D;
 try{
   const [db,prots]=await Promise.all([fetch("assay_db.json").then(r=>{if(!r.ok)throw new Error("assay_db.json "+r.status);return r.json()}),fetch("demo_proteins.json").then(r=>{if(!r.ok)throw new Error("demo_proteins.json "+r.status);return r.json()})]);
-  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},condIndex:db.condition_index||{dir:"conditions",folders:{},scopes:{}},probeIndex:db.probe_index||{dir:"probes",genes:[]},meta:db.meta,readoutLabels:db.readout_labels||[],papers:db.papers||{},screening:db.screening_stats||{},
+  D={function_classes:db.function_classes,proteins:prots,cfg:db.config,usageIndex:db.usage_index||{dir:"usage",folders:{},scopes:{}},condIndex:db.condition_index||{dir:"conditions",folders:{},scopes:{}},probeIndex:db.probe_index||{dir:"probes",genes:[]},meta:db.meta,readoutLabels:db.readout_labels||[],classReadouts:db.class_readouts||null,papers:db.papers||{},screening:db.screening_stats||{},
    playbook:db.assays.map(a=>({entry_id:a.entry_id,assay_name:a.assay_name,classes:asStr(a.classes),assay_category:a.assay_category,scope:a.scope,role:a.role,effect:a.effect||"",development_priority:(a.development_priority||{}).text||"",rating_notes:a.rating_notes,measures:a.measures,readouts:asStr(a.readouts),conditions:a.conditions,reagents:a.reagents,rationale:a.rationale,status:(a.review||{}).status||"",plate_formats:asStr(a.plate_formats),sources_doi:asStr((a.sources||[]).map(s=>s.doi)),learn_more_url:(a.mechanism||{}).learn_more_url||"",
      qc_metric:(a.quality||{}).qc_metric||"",dmso_pct:(a.quality||{}).dmso_pct||"",interference:asStr((a.quality||{}).interference),systems:asStr(a.systems),
      /* How many evidence labels the entry carries, which decides whether it can ever show a usage
@@ -553,6 +553,47 @@ function readoutTexts(r,d=0){        /* "Same readout as K1" entries use the rea
    assay_db.json; tools/build_db.py refuses to build when the usage data carries a label with no row there.
    A pattern the browser cannot compile is skipped rather than allowed to stop the page. */
 const TECH=D.readoutLabels.flatMap(([lab,p])=>{try{return [[lab,new RegExp(p,"i")]];}catch(_){console.warn("readout_labels: bad pattern for",lab);return [];}});
+/* ---- methods the playbook does not describe ----
+   D.classReadouts holds counts and no verdict: per function class, the methods public campaigns used and
+   how many campaigns used each. Whether this playbook already covers one is decided HERE, not in the
+   file, for two reasons. It depends on who is looking -- a protein in two classes is offered both
+   classes' entries, so a method either of them names is already on screen -- and a stored verdict would
+   be wrong the moment a readout is added to an entry, in a file measured from caches a clone does not
+   have. A count does not go out of date that way.
+
+   `sole` is the number quoted, not `campaigns`: it counts the campaigns that named this method and no
+   other, so no entry's readout can already be showing them. A campaign's text often yields three
+   technology labels at once, and quoting the larger number would claim as missing a great many
+   campaigns the page is in fact displaying under another readout.
+
+   Display filters are ignored on purpose. The claim is about what this playbook holds for the target,
+   not about what a tick box is hiding this minute. */
+function unlistedMethods(classes,stat){
+  if(!D.classReadouts) return [];
+  const live=classes.filter(c=>stat[c.id]&&stat[c.id].st!=="suppressed").map(c=>c.id);
+  if(!live.length) return [];
+  const named=new Set();
+  for(const r of D.playbook){
+    const cl=split(r.classes);
+    if(!cl.includes("generic")&&!cl.some(c=>live.includes(c))) continue;
+    for(const item of split(r.readouts)) for(const [lab,rx] of TECH) if(rx.test(item)) named.add(lab);
+  }
+  const best=new Map();        /* a method can be counted for two of the protein's classes: take the larger */
+  for(const id of live) for(const g of (D.classReadouts[id]||[])){
+    if(named.has(g.technology)) continue;
+    const prev=best.get(g.technology);
+    if(!prev||g.sole>prev.sole) best.set(g.technology,g);
+  }
+  return [...best.values()].sort((a,b)=>b.sole-a.sole||a.technology.localeCompare(b.technology));
+}
+function gapNote(classes,stat){
+  const gaps=unlistedMethods(classes,stat);
+  if(!gaps.length) return "";
+  const one=gaps.length===1;
+  return `<details class="papers gaps"><summary>${gaps.length} method${one?"":"s"} used on this target's function class ${one?"is":"are"} not in this playbook</summary>
+    <ul>${gaps.map(g=>`<li>${esc(g.technology)} <span class="meta">${g.sole.toLocaleString()} campaign${g.sole===1?"":"s"}</span></li>`).join("")}</ul>
+    <div class="meta">What published campaigns did, not a recommendation: a method is missing here because no entry has been written for it, not because it was judged unsuitable. Each count is campaigns that named that method and no other, so campaigns already shown above under a readout this playbook does list are left out.</div></details>`;
+}
 function readShare(text,u){       /* the usage row of the most-used technology this curated readout names */
   let best=null;
   /* Rank by rShare, the same campaign-first, paper-fallback measure that rankedReadouts sorts by and
@@ -691,6 +732,7 @@ function render(){
     tally.gene>0?`<div class="meta">${esc(S.prot)}: ${tally.gene} assays have ${S.effect}-specific usage data for this protein${tally.class?`, ${tally.class} fall back to the whole function class`:""}${tally.any?`, ${tally.any} only have data pooled over all directions`:""}.</div>`:
     `<div class="exbanner">Few or no ${S.effect} campaigns were found for ${esc(S.prot)}, so usage shares come from the wider function class${tally.any?" or are pooled over all directions":""}. Treat function occurrence as a rough guide here (look for the ⚠ mark).</div>`;
   $("summary").insertAdjacentHTML("beforeend",eNote);
+  $("summary").insertAdjacentHTML("beforeend",gapNote(classes,stat));
   $("flow").innerHTML = ROLES.map(([k,n,d])=>{const g=chosen.filter(x=>mainRole(x.r)===k);return `<a href="#sec-${k}"><b>${n}</b><span>${g.length}</span><small>${d}</small></a>`}).join("");
   const sel=[...S.plates];
   const eq=[], has=k=>S.inst.has(k), anyHand=["multi","disp","nano","handler"].some(has);
